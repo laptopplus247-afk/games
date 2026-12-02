@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ghép Chữ Việt</title>
+<meta name="description" content="Trò chơi xếp âm tiết thành thành ngữ, ca dao và địa danh Việt Nam. Miễn phí, chơi ngay trên trình duyệt.">
+<meta name="theme-color" content="#1f5fd0">
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--ink:#16233a;--mut:#5b6b85;--pri:#1f5fd0;--ok:#1a8f4c;--bad:#d33;--tile:#e8efff;--line:#d5deee}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1624;--card:#18223a;--ink:#e8eefc;--mut:#9aa9c6;--pri:#6b9bff;--ok:#4cd08a;--bad:#ff6b6b;--tile:#22304f;--line:#2c3b5e}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:16px;padding-bottom:40px}
+h1{font-size:22px;margin:4px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.mut{color:var(--mut);font-size:14px}.theme{display:inline-block;background:var(--tile);color:var(--pri);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.slot{min-width:54px;height:48px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;padding:0 8px}
+.slot.f{border-style:solid;border-color:var(--pri);background:var(--tile)}
+.slot.win{border-color:var(--ok);color:var(--ok)}
+button{font:inherit;cursor:pointer}
+.tile{min-width:54px;height:48px;border:0;border-radius:10px;background:var(--tile);color:var(--ink);font-size:18px;font-weight:600;padding:0 12px;box-shadow:0 2px 0 var(--line)}
+.tile:active{transform:translateY(2px)}.tile[disabled]{opacity:.25;box-shadow:none}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.alt{background:transparent;color:var(--pri)}.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.stars{font-size:22px;letter-spacing:2px}.bar{height:8px;background:var(--tile);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--pri)}
+.msg{min-height:22px;margin-top:10px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+footer{margin-top:20px;font-size:13px;color:var(--mut);text-align:center}footer a{color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.grid button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.grid button.d{background:var(--ok);color:#fff;border-color:var(--ok)}.grid button.c{border-color:var(--pri);border-width:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Ghép Chữ Việt</h1><span class="mut" id="prog"></span></div>
+<div class="bar"><i id="barf" style="width:0"></i></div>
+<div class="card" id="game">
+ <span class="theme" id="theme"></span>
+ <p class="mut" id="clue" style="margin:8px 0 0"></p>
+ <div class="slots" id="slots"></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="msg" id="msg"></div>
+ <div class="row">
+  <button class="btn alt" id="undo">Xoá chữ cuối</button>
+  <button class="btn alt" id="hint">Gợi ý (<span id="hl"></span>)</button>
+  <button class="btn" id="next" style="display:none">Câu tiếp</button>
+ </div>
+</div>
+<div class="card"><b>Chọn câu</b><div class="grid" id="grid"></div></div>
+<footer>Chơi miễn phí, không cần tài khoản. Tiến độ lưu ngay trên máy bạn.<br>
+Trò chơi do cửa hàng <a href="https://laptopplus.vn" target="_blank" rel="noopener">laptopplus.vn</a> làm.</footer>
+</main>
+<script>
+// Mỗi mục: [chủ đề, gợi ý nghĩa, đáp án]. Sắp theo độ dài tăng dần.
+const RAW=[
+["Địa danh","Thủ đô nghìn năm văn hiến","Hà Nội"],["Địa danh","Thành phố biển miền Trung có cầu Rồng","Đà Nẵng"],["Địa danh","Đảo ngọc lớn nhất nước ta","Phú Quốc"],["Địa danh","Thành phố ngàn hoa","Đà Lạt"],["Địa danh","Thị trấn trong mây miền Tây Bắc","Sa Pa"],["Địa danh","Mũi đất cực Nam Tổ quốc","Mũi Cà Mau"],["Địa danh","Kỳ quan thiên nhiên thế giới ở miền Bắc, nhiều đảo đá vôi","Vịnh Hạ Long"],["Địa danh","Đô thị cổ miền Trung nổi tiếng đèn lồng","Phố Cổ Hội An"],["Địa danh","Kinh đô cuối cùng của triều Nguyễn","Cố Đô Huế"],["Địa danh","Hồ giữa Hà Nội gắn với tích trả gươm","Hồ Gươm"],["Địa danh","Trường đại học đầu tiên của nước ta","Văn Miếu Quốc Tử Giám"],["Địa danh","Ngôi chùa có kiến trúc như bông sen giữa Hà Nội","Chùa Một Cột"],["Địa danh","Thác lớn nằm ở biên giới Cao Bằng","Thác Bản Giốc"],["Địa danh","Quần thể di sản đi thuyền qua hang, núi đá vôi","Tràng An Ninh Bình"],
+["Thành ngữ","Làm việc chậm nhưng đáng tin","Chậm mà chắc"],["Thành ngữ","Hiểu biết hạn hẹp mà tưởng mình giỏi","Ếch ngồi đáy giếng"],["Thành ngữ","Cứ đứng đó chờ may mắn tự đến","Há miệng chờ sung"],["Thành ngữ","Sống tốt sẽ được đáp lại tử tế","Ở hiền gặp lành"],["Thành ngữ","Kiên trì sẽ thành công","Nước chảy đá mòn"],["Thành ngữ","Người kém hiểu biết mà hay nói to, khoe khoang","Thùng rỗng kêu to"],["Thành ngữ","Lời ngọt dễ làm người ta sa bẫy","Mật ngọt chết ruồi"],["Thành ngữ","Phẩm chất bên trong quan trọng hơn vẻ bề ngoài","Tốt gỗ hơn tốt nước sơn"],["Thành ngữ","Biết ơn người đã giúp mình","Ăn quả nhớ kẻ trồng cây"],["Thành ngữ","Nhớ cội nguồn của mình","Uống nước nhớ nguồn"],["Thành ngữ","Người khá giả giúp đỡ người khó khăn","Lá lành đùm lá rách"],["Thành ngữ","Một người gặp chuyện, cả tập thể chịu ảnh hưởng","Một con ngựa đau cả tàu bỏ cỏ"],["Thành ngữ","Tích góp từng chút sẽ có nhiều","Kiến tha lâu cũng đầy tổ"],["Thành ngữ","Làm quen tay còn hơn biết nhiều mà ít làm","Trăm hay không bằng tay quen"],["Thành ngữ","Sống nhờ vào đâu thì gắn bó, bảo vệ nơi ấy","Ăn cây nào rào cây nấy"],["Thành ngữ","Tránh nạn này lại gặp nạn khác nặng hơn","Tránh vỏ dưa gặp vỏ dừa"],["Thành ngữ","Có kiên trì rèn luyện mới thành công","Có công mài sắt có ngày nên kim"],["Thành ngữ","Đi nhiều biết nhiều","Đi một ngày đàng học một sàng khôn"],["Thành ngữ","Ở gần người xấu dễ hư, gần người tốt dễ tiến bộ","Gần mực thì đen gần đèn thì rạng"],["Thành ngữ","Nói điều gì cũng phải có căn cứ","Nói có sách mách có chứng"],
+["Ca dao","Lời nhắc đoàn kết giữa những người cùng quê","Bầu ơi thương lấy bí cùng"],["Ca dao","Công ơn người cha","Công cha như núi Thái Sơn"],["Ca dao","Công ơn người mẹ","Nghĩa mẹ như nước trong nguồn chảy ra"],["Ca dao","Đoàn kết thì làm nên việc lớn","Một cây làm chẳng nên non ba cây chụm lại nên hòn núi cao"],["Thành ngữ","Lời dạy về lòng nhân ái","Thương người như thể thương thân"],["Ca dao","Dù khác nhau nhưng cùng chung một nhà, một đất nước (vế sau của câu \"Bầu ơi thương lấy bí cùng\")","Tuy rằng khác giống nhưng chung một giàn"],["Thành ngữ","Làm điều xấu sẽ nhận hậu quả nặng hơn","Gieo gió gặt bão"],["Thành ngữ","Có quyết tâm thì làm nên","Có chí thì nên"],["Thành ngữ","Thất bại là bài học dẫn tới thành công","Thất bại là mẹ thành công"],["Thành ngữ","Thế hệ sau nối tiếp thế hệ trước","Tre già măng mọc"],["Thành ngữ","Nhường nhịn thì yên ổn","Một điều nhịn chín điều lành"],["Thành ngữ","Người thân cùng cảnh ngộ phải che chở nhau","Môi hở răng lạnh"],["Thành ngữ","Dù nghèo vẫn giữ phẩm giá","Đói cho sạch rách cho thơm"],["Thành ngữ","Đến nơi nào theo phong tục nơi ấy","Nhập gia tùy tục"],["Thành ngữ","Tai họa thường không đến một mình","Họa vô đơn chí"],["Thành ngữ","Tính nết quan trọng hơn vẻ đẹp","Cái nết đánh chết cái đẹp"],["Thành ngữ","Người không có chính kiến, theo chiều thuận lợi","Gió chiều nào che chiều ấy"],["Thành ngữ","Việc nhỏ đều đặn lâu ngày có tác dụng lớn","Mưa dầm thấm lâu"],["Thành ngữ","Lúc lên lúc xuống thất thường","Lên voi xuống chó"],["Thành ngữ","Sát giờ mới cuống cuồng","Nước đến chân mới nhảy"],["Thành ngữ","Mất rồi mới lo phòng ngừa","Mất bò mới lo làm chuồng"],["Thành ngữ","Vô ơn, phản lại người giúp mình","Ăn cháo đá bát"],["Thành ngữ","Mọi việc lúc bắt đầu thường khó","Vạn sự khởi đầu nan"],["Thành ngữ","Vợ chồng hòa thuận thì việc khó cũng xong","Thuận vợ thuận chồng tát bể Đông cũng cạn"],["Thành ngữ","Anh em gắn bó máu thịt","Anh em như thể tay chân"],["Thành ngữ","Lười biếng, không làm gì","Ăn không ngồi rồi"],["Thành ngữ","Không hài lòng với cái mình có","Đứng núi này trông núi nọ"],["Thành ngữ","Bỗng gặp hoàn cảnh sung túc","Chuột sa chĩnh gạo"],["Thành ngữ","Giúp đỡ người sau lại hại mình","Nuôi ong tay áo"],["Thành ngữ","Kẻ mạnh hiếp kẻ yếu","Cá lớn nuốt cá bé"],["Thành ngữ","Nói chuyện kín cũng có thể bị lộ","Tai vách mạch rừng"],["Thành ngữ","Vị trí càng cao càng dễ bị tổn thương","Trèo cao ngã đau"],["Thành ngữ","Những người na ná nhau, không hơn kém","Cá mè một lứa"],["Thành ngữ","Làm theo ý người khác nên hỏng việc","Đẽo cày giữa đường"],["Thành ngữ","Cuộc sống nhiều thăng trầm","Ba chìm bảy nổi"],["Thành ngữ","Của ít nhưng làm ra vất vả","Của một đồng công một nén"],["Thành ngữ","Chớ chê cười người khác kẻo mình cũng bị chê","Cười người hôm trước hôm sau người cười"],["Thành ngữ","Khoe cái tốt, giấu cái xấu","Tốt khoe xấu che"],["Thành ngữ","Ghen tị với người hơn mình","Trâu buộc ghét trâu ăn"],["Thành ngữ","Làm lụng vất vả của người nông dân","Một nắng hai sương"],["Thành ngữ","Mỗi người một ý kiến khác nhau","Chín người mười ý"],["Thành ngữ","Hàng xóm gần quan trọng hơn họ hàng xa","Bán anh em xa mua láng giềng gần"],["Thành ngữ","Hòa thuận là quý nhất","Dĩ hòa vi quý"],["Thành ngữ","Có ăn no mới làm được việc lớn","Có thực mới vực được đạo"],["Thành ngữ","Biết cư xử cho phải phép khi ăn uống, ngồi chung","Ăn trông nồi ngồi trông hướng"],["Thành ngữ","Người ngay thẳng không sợ điều tiếng","Cây ngay không sợ chết đứng"],["Thành ngữ","Làm việc xấu sớm muộn cũng bị lộ","Đi đêm có ngày gặp ma"],["Thành ngữ","Kính trọng người già thì được phúc","Kính lão đắc thọ"],["Thành ngữ","Học đạo đức trước rồi mới học kiến thức","Tiên học lễ hậu học văn"],["Thành ngữ","Khó khăn mới thử được sức người","Lửa thử vàng gian nan thử sức"],["Thành ngữ","Đi lâu mới biết ai tài giỏi","Đường dài mới biết ngựa hay"],["Thành ngữ","Lời góp ý khó nghe mà có ích","Thuốc đắng dã tật"],["Thành ngữ","Gặp khó khăn lại nghĩ ra cách hay","Cái khó ló cái khôn"],["Thành ngữ","Thích cái mới mà bỏ cái cũ","Có mới nới cũ"],["Địa danh","Tên quen thuộc của thành phố lớn nhất phía Nam","Sài Gòn"],["Địa danh","Thành phố biển miền Trung, có vịnh đẹp","Nha Trang"],["Địa danh","Thành phố trung tâm miền Tây Nam Bộ","Cần Thơ"],["Địa danh","Thành phố cảng nổi tiếng hoa phượng đỏ","Hải Phòng"],["Địa danh","Hòn đảo lớn nhất quần đảo Cát Bà","Đảo Cát Bà"],["Địa danh","Con đèo nối Huế với Đà Nẵng","Đèo Hải Vân"],["Địa danh","Hang động lớn bậc nhất thế giới ở miền Trung","Hang Sơn Đoòng"],["Địa danh","Nổi tiếng ruộng bậc thang miền núi phía Bắc","Mù Cang Chải"],["Địa danh","Chợ họp trên sông ở Cần Thơ","Chợ Nổi Cái Răng"],["Địa danh","Công viên địa chất toàn cầu ở vùng cực Bắc","Cao Nguyên Đá Đồng Văn"],["Ca dao","Lời khuyên giữ vững chí hướng","Ai ơi giữ chí cho bền dù ai xoay hướng đổi nền mặc ai"],["Ca dao","Nhắc quý hạt cơm vì người làm ra vất vả","Ai ơi bưng bát cơm đầy dẻo thơm một hạt đắng cay muôn phần"],["Ca dao","Ca ngợi hoa sen","Trong đầm gì đẹp bằng sen lá xanh bông trắng lại chen nhị vàng"],["Ca dao","Người cùng một nước phải thương yêu nhau","Nhiễu điều phủ lấy giá gương người trong một nước phải thương nhau cùng"]
+];
+const LV=RAW.map(([t,c,a])=>({t,c,a,w:a.split(" ")})).sort((x,y)=>x.w.length-y.w.length);
+const K="ghepchuviet-v1";let S={done:{},cur:0,hints:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const $=i=>document.getElementById(i);let L,picked,tiles,used,hintsUsed,solved;
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function load(n){S.cur=n;save();L=LV[n];picked=[];used=new Set();hintsUsed=0;solved=false;
+ let t=L.w.map((w,i)=>({w,i}));do{tiles=sh(t)}while(L.w.length>1&&tiles.every((x,i)=>x.i===i));
+ $("theme").textContent=L.t+" · "+L.w.length+" chữ";$("clue").textContent="Gợi ý: "+L.c;$("msg").textContent="";$("msg").className="msg";$("next").style.display="none";render()}
+function render(){
+ $("slots").innerHTML="";L.w.forEach((w,i)=>{const d=document.createElement("div");d.className="slot"+(picked[i]?" f":"")+(solved?" win":"");d.textContent=picked[i]||"";$("slots").appendChild(d)});
+ $("tiles").innerHTML="";tiles.forEach(t=>{const b=document.createElement("button");b.className="tile";b.textContent=t.w;b.disabled=used.has(t.i)||solved;b.onclick=()=>pick(t,b);$("tiles").appendChild(b)});
+ const left=Math.max(0,3-hintsUsed);$("hl").textContent="còn "+left;$("hint").disabled=left===0||solved;
+ const n=LV.filter(l=>S.done[l.a]).length;$("prog").textContent=n+"/"+LV.length+" câu";$("barf").style.width=(100*n/LV.length)+"%";
+ $("grid").innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.textContent=i+1;if(S.done[l.a])b.className="d";if(i===S.cur)b.className+=" c";b.onclick=()=>load(i);$("grid").appendChild(b)})}
+function pick(t,b){if(solved)return;const need=L.w[picked.length];
+ if(t.w===need){picked.push(t.w);used.add(t.i);
+  if(picked.length===L.w.length){solved=true;const stars=hintsUsed===0?3:hintsUsed===1?2:1;S.done[L.a]=Math.max(S.done[L.a]||0,stars);save();
+   $("msg").className="msg ok";$("msg").innerHTML="Đúng rồi! <span class='stars'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span>";
+   if(S.cur<LV.length-1)$("next").style.display="";else $("msg").innerHTML+="<br>Bạn đã chơi hết! Sẽ có thêm câu mới.";}
+  else{$("msg").textContent="";}
+ }else{$("msg").className="msg bad";$("msg").textContent="Chưa đúng, thử chữ khác";b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+ render()}
+$("undo").onclick=()=>{if(solved||!picked.length)return;const w=picked.pop();const t=tiles.find(x=>used.has(x.i)&&x.w===w&&[...used].indexOf(x.i)>=0&&!picked.slice(0).includes&&true);
+ // gỡ đúng thẻ đã dùng gần nhất có chữ w
+ const ids=[...used].reverse();for(const id of ids){if(tiles.find(x=>x.i===id).w===w){used.delete(id);break}}
+ $("msg").textContent="";render()};
+$("hint").onclick=()=>{if(solved||hintsUsed>=3)return;const need=L.w[picked.length];const t=tiles.find(x=>!used.has(x.i)&&x.w===need);hintsUsed++;pick(t)};
+$("next").onclick=()=>load(Math.min(S.cur+1,LV.length-1));
+let start=LV.findIndex(l=>!S.done[l.a]);if(start<0)start=S.cur;if(start<0)start=0;load(start);
+</script>
+</body>
+</html>
