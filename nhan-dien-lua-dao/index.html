@@ -264,6 +264,8 @@ function badges(){$('#app').innerHTML=`<div class="top"><button class="link" onc
 try{const m=localStorage.getItem('gld_theme');if(m)document.documentElement.dataset.theme=m}catch(e){}
 load();track('open');home();
 try{fetch('noi-dung.json',{cache:'no-cache'}).then(x=>x.ok?x.json():[]).then(a=>{if(!Array.isArray(a)||!a.length)return;let n=0;a.forEach(q=>{if(q&&q.k&&q.lv>=1&&q.lv<=5&&q.t&&q.w&&q.tip&&(q.s?(Array.isArray(q.o)&&q.o.length===4):true)){Q.push(q);n++}});if(n&&!G)home()}).catch(()=>{})}catch(e){}
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"nhan-dien-lua-dao",height:document.documentElement.scrollHeight},"*")}catch(e){}}
+addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
 </script>
 </body>
 </html>
