@@ -50,6 +50,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 #toasts{position:fixed;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:9;pointer-events:none}.toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw;text-align:center}
 .link{background:none;border:0;color:var(--pri);text-decoration:underline;padding:6px;font-size:14px}
 ul.rules{margin:6px 0 0;padding-left:20px}ul.rules li{margin:4px 0}
+html.in-frame body{min-height:0}
 footer{margin-top:20px;text-align:center}footer a{color:var(--pri)}
 </style>
 </head>
@@ -264,8 +265,10 @@ function badges(){$('#app').innerHTML=`<div class="top"><button class="link" onc
 try{const m=localStorage.getItem('gld_theme');if(m)document.documentElement.dataset.theme=m}catch(e){}
 load();track('open');home();
 try{fetch('noi-dung.json',{cache:'no-cache'}).then(x=>x.ok?x.json():[]).then(a=>{if(!Array.isArray(a)||!a.length)return;let n=0;a.forEach(q=>{if(q&&q.k&&q.lv>=1&&q.lv<=5&&q.t&&q.w&&q.tip&&(q.s?(Array.isArray(q.o)&&q.o.length===4):true)){Q.push(q);n++}});if(n&&!G)home()}).catch(()=>{})}catch(e){}
-function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"nhan-dien-lua-dao",height:document.documentElement.scrollHeight},"*")}catch(e){}}
+try{if(window.parent!==window)document.documentElement.classList.add("in-frame")}catch(e){}
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"nhan-dien-lua-dao",height:document.body.offsetHeight},"*")}catch(e){}}
 addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
+setInterval(reportH,1000);addEventListener("message",e=>{if(e.data&&e.data.type==="game-height-request")reportH()});reportH();
 </script>
 </body>
 </html>
