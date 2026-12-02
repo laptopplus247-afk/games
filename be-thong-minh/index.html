@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bé Thông Minh</title>
+<meta name="description" content="6 trò chơi rèn trí nhớ, quan sát, đếm số và tư duy cho bé 4 đến 8 tuổi. Miễn phí, không quảng cáo, không thu thập thông tin của bé.">
+<meta name="theme-color" content="#ff8a3d">
+<style>
+:root{--bg:#fff6e8;--card:#fff;--ink:#3a2a1a;--mut:#7b6a58;--pri:#ff8a3d;--ok:#22a45d;--bad:#e8590c;--tile:#ffe7c7;--line:#f1d5ae}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1812;--card:#2a2219;--ink:#fbeedd;--mut:#c9b79f;--pri:#ffa45f;--ok:#4cd08a;--bad:#ff8a5c;--tile:#3b2f20;--line:#4a3b27}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:16px;padding-bottom:40px}
+h1{font-size:26px;margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
+.mut{color:var(--mut);font-size:15px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:0;background:var(--pri);color:#fff;border-radius:14px;padding:14px 20px;font-weight:700;font-size:18px;min-height:56px}
+.btn.alt{background:var(--tile);color:var(--ink)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.gbtn{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center;min-height:120px;font-weight:700}
+.gbtn .e{font-size:44px;display:block}.gbtn small{display:block;font-weight:400;color:var(--mut);margin-top:4px}
+.lv{display:flex;gap:8px;margin-top:8px}.lv button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:52px;font-weight:700}
+.lv button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.q{font-size:20px;font-weight:700;text-align:center;margin:6px 0 14px}
+.big{font-size:56px;line-height:1.2;text-align:center;word-break:keep-all}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.opt{background:var(--tile);border:2px solid var(--line);border-radius:16px;min-height:84px;font-size:40px;font-weight:700}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.shadow{filter:brightness(0) opacity(.85)}
+.field{position:relative;height:230px;background:var(--tile);border-radius:16px;overflow:hidden}
+.field span{position:absolute;font-size:34px}
+.cards{display:grid;gap:8px;margin-top:8px}
+.mc{aspect-ratio:1;border:2px solid var(--line);border-radius:14px;background:var(--pri);font-size:36px;display:flex;align-items:center;justify-content:center;color:#fff}
+.mc.up{background:var(--card);color:var(--ink)}.mc.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.bar{height:10px;background:var(--tile);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.msg{min-height:30px;margin-top:10px;font-weight:700;text-align:center;font-size:20px}
+.stars{font-size:40px;text-align:center;letter-spacing:4px}
+.hide{display:none!important}
+footer{margin-top:20px;font-size:13px;color:var(--mut);text-align:center;line-height:1.5}
+.gate{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.gate .card{max-width:340px;width:100%}.gate input{font:inherit;font-size:22px;width:100%;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
+a{color:var(--pri)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="title">🧠 Bé Thông Minh</h1><button class="btn alt" id="snd" aria-label="Bật tắt âm thanh">🔊</button></div>
+
+<section id="home">
+ <p class="mut">Chọn trò chơi và độ tuổi của bé. Không tính giờ, không bị thua, bé cứ chơi thoải mái.</p>
+ <div class="lv" id="age">
+  <button data-a="1" class="on">Bé 4–5 tuổi</button><button data-a="2">Bé 6–8 tuổi</button>
+ </div>
+ <div class="menu" id="menu"></div>
+ <div class="card"><div class="mut">Số sao bé đã nhận được trên máy này</div><div class="stars" id="total">⭐ 0</div></div>
+</section>
+
+<section id="play" class="hide">
+ <div class="top"><button class="btn alt" id="back">← Về</button><span class="mut" id="prog"></span></div>
+ <div class="bar" style="margin-top:10px"><i id="barf" style="width:0"></i></div>
+ <div class="card" id="stage"></div>
+ <div class="msg" id="msg"></div>
+</section>
+
+<section id="end" class="hide">
+ <div class="card"><div class="stars" id="es"></div><p class="q" id="et"></p>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">Chơi lại</button><button class="btn alt" id="home2">Chọn trò khác</button></div></div>
+</section>
+
+<footer>Không quảng cáo. Không thu thập tên, ảnh, vị trí hay thông tin cá nhân của bé. Điểm sao chỉ lưu ngay trên máy này.<br>
+<a href="#" id="shop">Dành cho phụ huynh: laptop học tập cho bé</a></footer>
+</main>
+<div class="gate hide" id="gate"><div class="card"><b>Dành cho người lớn</b><p class="mut" id="gq"></p><input id="ga" inputmode="numeric" autocomplete="off"><div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="gok">Mở</button><button class="btn alt" id="gno">Đóng</button></div></div></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const R=n=>Math.floor(Math.random()*n);
+const pick=(a,n)=>{const c=a.slice(),o=[];while(o.length<n&&c.length)o.push(c.splice(R(c.length),1)[0]);return o};
+const shuffle=a=>pick(a,a.length);
+let age=1,cur=null,round=0,good=0,lock=false,mute=false;
+const ROUNDS=8;
+function speak(){ // đọc to câu hỏi cho bé 4-5 tuổi chưa đọc được, dùng giọng có sẵn của máy, tắt bằng nút 🔊
+  try{if(mute||age!==1||!window.speechSynthesis)return;speechSynthesis.cancel();
+  const t=(document.querySelector("#stage .q")||{}).textContent;if(!t)return;
+  const u=new SpeechSynthesisUtterance(t);u.lang="vi-VN";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// âm thanh nhỏ bằng WebAudio, không tải tệp nào
+let ac=null;
+function beep(ok){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880]:[300]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,t+i*.12);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.2);o.connect(g);g.connect(ac.destination);o.start(t+i*.12);o.stop(t+i*.12+.22)})}catch(e){}}
+
+const SETS={
+ trai:["🍎","🍌","🍇","🍊","🍓","🍉","🍐","🍒"],
+ rau:["🥕","🌽","🥦","🍆","🥔","🥬"],
+ dat:["🐶","🐱","🐰","🐻","🐼","🦁","🐮","🐷"],
+ bien:["🐟","🐙","🐳","🦀","🐬","🦈"],
+ bay:["🐦","🦋","🐝","🦉","🦅","🐞"],
+ xe:["🚗","🚌","🚲","🚂","✈️","🚁","🚢","🏍️"],
+ do:["⚽","🎈","🎁","🧸","🎺","🥁"]
+};
+const ALL=[].concat(...Object.values(SETS));
+const ANIM=[].concat(SETS.dat,SETS.bien,SETS.bay);
+
+function opts(correct,wrongs,cls){ // tạo 3 nút lựa chọn
+  const list=shuffle([correct].concat(wrongs));
+  return `<div class="opts">${list.map(v=>`<button class="opt ${cls||""}" data-v="${v}">${v}</button>`).join("")}</div>`;
+}
+function bindOpts(correct){
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(lock)return;const ok=String(b.dataset.v)===String(correct);
+    answer(ok,b);
+  });
+}
+
+const GAMES=[
+ {id:"nho",e:"🃏",n:"Lật hình giống nhau",d:"Rèn trí nhớ",run:gNho},
+ {id:"tiep",e:"🔁",n:"Tiếp theo là gì?",d:"Tìm quy luật",run:gTiep},
+ {id:"dem",e:"🔢",n:"Đếm hình",d:"Đếm và nhận biết số",run:gDem},
+ {id:"lac",e:"🕵️",n:"Ai lạc loài?",d:"Phân loại, quan sát",run:gLac},
+ {id:"bong",e:"👤",n:"Cái bóng của ai?",d:"Nhìn hình dạng",run:gBong},
+ {id:"tinh",e:"➕",n:"Tính nhẩm vui",d:"Cộng trừ nhỏ",run:gTinh}
+];
+
+function gTiep(st){
+  let seq,ans,wr;
+  if(age===1){
+    const [a,b,c]=pick(ALL,3);
+    const pats=[[a,b,a,b,a,"?"],[a,a,b,a,a,"?"],[a,b,c,a,b,"?"]];
+    const i=R(pats.length);seq=pats[i];ans=[b,b,c][i];
+    wr=pick(ALL.filter(x=>x!==ans),2);
+  }else{
+    const t=R(3);let s,k;
+    if(t===0){k=2+R(4);s=1+R(5);seq=[0,1,2,3,4].map(i=>s+i*k);ans=s+5*k}
+    else if(t===1){k=1+R(3);s=2+R(4);seq=[0,1,2,3,4].map(i=>s+i*k*(i+1)/ (i+1)*1);seq=[s,s+k,s+3*k,s+6*k,s+10*k];ans=s+15*k}
+    else{s=1+R(3);seq=[s,s*2,s*4,s*8,s*16];ans=s*32}
+    wr=pick([ans+1,ans-1,ans+2,ans-2,ans+3].filter(x=>x>0&&x!==ans),2);
+    seq=seq.concat(["?"]);
+  }
+  st.innerHTML=`<div class="q">Hình hoặc số nào đi tiếp?</div><div class="big">${seq.join(" ")}</div>`+opts(ans,wr);
+  bindOpts(ans);
+}
+function gDem(st){
+  const [lo,hi]=age===1?[1,5]:[5,14];const n=lo+R(hi-lo+1);const em=pick(ALL,1)[0];
+  const pos=[];let guard=0;
+  while(pos.length<n&&guard++<500){const p=[R(86),R(78)];if(pos.every(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*1.4)>16))pos.push(p)}
+  const n2=pos.length; // nếu hết chỗ thì đếm theo số thật đã đặt
+  st.innerHTML=`<div class="q">Có bao nhiêu hình ${em}?</div><div class="field">${pos.map(p=>`<span style="left:${p[0]}%;top:${p[1]}%">${em}</span>`).join("")}</div>`+
+   opts(n2,pick([n2-2,n2-1,n2+1,n2+2].filter(x=>x>0),2));
+  bindOpts(n2);
+}
+const LBL={trai:"trái cây",rau:"rau củ",dat:"thú bốn chân",bien:"con vật sống dưới nước",bay:"con vật biết bay",xe:"phương tiện",do:"đồ chơi"};
+function gLac(st){
+  let a,b;
+  if(age===1){[a,b]=pick(["trai","dat","xe","do"],2)}
+  else{[a,b]=[["dat","bien"],["dat","bay"],["bay","bien"],["trai","rau"],["rau","trai"],["bien","dat"]][R(6)]}
+  const main=SETS[a],odd=pick(SETS[b],1)[0];
+  const n=age===1?6:9;const items=pick(main,Math.min(n-1,main.length));
+  while(items.length<n-1)items.push(pick(main,1)[0]);
+  const all=shuffle(items.concat([odd]));
+  const q=age===1?"Bấm vào hình khác nhóm với các hình còn lại":`Các hình đều là ${LBL[a]}, trừ một hình. Bấm vào hình khác nhóm`;
+  st.innerHTML=`<div class="q">${q}</div><div class="opts">${all.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join("")}</div>`;
+  bindOpts(odd);
+}
+function gBong(st){
+  const n=age===1?3:4;const [t,...o]=pick(["🐘","🦒","🐢","🐟","🦋","🚗","✈️","🚲","🍌","🦀","🐙","🐇","🚂","🦆"],n);
+  const list=shuffle([t].concat(o));
+  st.innerHTML=`<div class="q">Cái bóng nào là của hình này?</div><div class="big">${t}</div><div class="opts" style="grid-template-columns:repeat(${n>3?2:3},1fr)">${list.map(v=>`<button class="opt" data-v="${v}"><span class="shadow">${v}</span></button>`).join("")}</div>`;
+  bindOpts(t);
+}
+function gTinh(st){
+  let a,b,op,ans;
+  if(age===1){a=1+R(5);b=1+R(4);op="+";ans=a+b}
+  else{op=R(2)?"+":"−";a=3+R(15);b=1+R(Math.min(a,12));ans=op==="+"?a+b:a-b}
+  const em=pick(ALL,1)[0];
+  const vis=age===1?`<div class="big">${em.repeat(a)} + ${em.repeat(b)}</div>`:"";
+  st.innerHTML=`<div class="q">${a} ${op} ${b} = ?</div>${vis}`+opts(ans,pick([ans-2,ans-1,ans+1,ans+2,ans+3].filter(x=>x>=0&&x!==ans),2));
+  bindOpts(ans);
+}
+function gNho(st){
+  const pairs=age===1?3:6;const cols=age===1?3:4;
+  const sym=pick(ALL,pairs);const deck=shuffle(sym.concat(sym));
+  st.innerHTML=`<div class="q">Lật 2 thẻ giống nhau</div><div class="cards" style="grid-template-columns:repeat(${cols},1fr)">${deck.map((v,i)=>`<button class="mc" data-i="${i}" data-v="${v}">❓</button>`).join("")}</div>`;
+  let open=[],found=0;
+  st.querySelectorAll(".mc").forEach(b=>b.onclick=()=>{
+    if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
+    b.classList.add("up");b.textContent=b.dataset.v;open.push(b);
+    if(open.length===2){lock=true;const [x,y]=open;open=[];
+      if(x.dataset.v===y.dataset.v){beep(true);setTimeout(()=>{x.className=y.className="mc done";found++;lock=false;if(found===pairs)finishRound(true)},350)}
+      else{setTimeout(()=>{[x,y].forEach(c=>{c.classList.remove("up");c.textContent="❓"});lock=false},900)}
+    }
+  });
+}
+
+function answer(ok,btn){
+  lock=true;beep(ok);
+  if(ok){btn.classList.add("ok");$("#msg").textContent=pick(["Giỏi quá! 🎉","Đúng rồi! 👏","Tuyệt vời! ⭐","Bé thông minh ghê! 🌟"],1)[0];good++;setTimeout(next,900)}
+  else{btn.classList.add("bad");$("#msg").textContent="Chưa đúng, bé thử lại nhé 💪";setTimeout(()=>{btn.classList.remove("bad");btn.disabled=true;btn.style.opacity=.35;$("#msg").textContent="";lock=false},800)}
+}
+function finishRound(ok){ // dùng cho game lật thẻ
+  $("#msg").textContent="Giỏi quá! 🎉";good++;setTimeout(next,1000);
+}
+function show(id){["home","play","end"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id))}
+function start(g){cur=g;round=0;good=0;show("play");next(true)}
+function next(first){
+  lock=false;$("#msg").textContent="";
+  if(!first)round++;
+  const total=cur.id==="nho"?3:ROUNDS;
+  $("#prog").textContent=`${Math.min(round+1,total)}/${total}`;$("#barf").style.width=(round/total*100)+"%";
+  if(round>=total)return end(total);
+  cur.run($("#stage"));speak();
+}
+function end(total){
+  const stars=Math.max(1,Math.round(good/total*3));
+  const sum=store.get("stars",0)+stars;store.set("stars",sum);
+  $("#es").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("#et").textContent=stars===3?"Xuất sắc! Bé giỏi lắm!":"Bé làm tốt lắm! Chơi lại để được nhiều sao hơn nhé.";
+  show("end");renderHome();
+}
+function renderHome(){
+  $("#total").textContent="⭐ "+store.get("stars",0);
+  $("#menu").innerHTML=GAMES.map(g=>`<button class="gbtn" data-g="${g.id}"><span class="e">${g.e}</span>${g.n}<small>${g.d}</small></button>`).join("");
+  document.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>start(GAMES.find(g=>g.id===b.dataset.g)));
+}
+document.querySelectorAll("#age button").forEach(b=>b.onclick=()=>{age=+b.dataset.a;store.set("age",age);document.querySelectorAll("#age button").forEach(x=>x.classList.toggle("on",x===b))});
+$("#back").onclick=()=>show("home");$("#home2").onclick=()=>show("home");$("#again").onclick=()=>start(cur);
+$("#snd").onclick=()=>{mute=!mute;store.set("mute",mute);$("#snd").textContent=mute?"🔇":"🔊"};
+// cổng phụ huynh: câu toán trẻ nhỏ khó làm
+let gAns=0;
+$("#shop").onclick=e=>{e.preventDefault();const a=17+R(13),b=14+R(13);gAns=a+b;$("#gq").textContent=`Bấm vào ô và gõ kết quả của ${a} + ${b} để mở trang web của cửa hàng.`;$("#ga").value="";$("#gate").classList.remove("hide")};
+$("#gno").onclick=()=>$("#gate").classList.add("hide");
+$("#gok").onclick=()=>{if(+$("#ga").value===gAns){$("#gate").classList.add("hide");window.open("https://laptopplus.vn/?utm_source=be-thong-minh&utm_medium=game&utm_campaign=phu-huynh","_blank","noopener")}else{$("#gq").textContent="Chưa đúng. Nhờ người lớn giúp nhé."}};
+age=store.get("age",1);mute=store.get("mute",false);
+document.querySelectorAll("#age button").forEach(x=>x.classList.toggle("on",+x.dataset.a===age));
+$("#snd").textContent=mute?"🔇":"🔊";
+renderHome();
+</script>
+</body>
+</html>
