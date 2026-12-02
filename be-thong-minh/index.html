@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bé Thông Minh</title>
@@ -44,6 +44,12 @@ footer{margin-top:20px;font-size:13px;color:var(--mut);text-align:center;line-he
 .gate{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .gate .card{max-width:340px;width:100%}.gate input{font:inherit;font-size:22px;width:100%;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
 a{color:var(--pri)}
+.mas{display:flex;align-items:center;gap:12px}.mas .face{font-size:56px;line-height:1}
+.bub{background:var(--tile);border-radius:16px;padding:10px 14px;font-weight:700;flex:1}
+.stat{display:flex;gap:8px;margin-top:12px}.stat div{flex:1;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-weight:700;font-size:15px}
+.dly{width:100%;margin-top:12px;text-align:left;display:flex;align-items:center;gap:12px}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px;font-size:30px;text-align:center}.stk span.lk{filter:grayscale(1) opacity(.25)}
+.pop{animation:pp .5s}@keyframes pp{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -51,12 +57,13 @@ a{color:var(--pri)}
 <div class="top"><h1 id="title">🧠 Bé Thông Minh</h1><button class="btn alt" id="snd" aria-label="Bật tắt âm thanh">🔊</button></div>
 
 <section id="home">
- <p class="mut">Chọn trò chơi và độ tuổi của bé. Không tính giờ, không bị thua, bé cứ chơi thoải mái.</p>
+ <div id="dash"></div>
  <div class="lv" id="age">
   <button data-a="1" class="on">Bé 4–5 tuổi</button><button data-a="2">Bé 6–8 tuổi</button>
  </div>
+ <div id="daily"></div>
  <div class="menu" id="menu"></div>
- <div class="card"><div class="mut">Số sao bé đã nhận được trên máy này</div><div class="stars" id="total">⭐ 0</div></div>
+ <div class="card"><b>Bộ sưu tập hình dán</b> <span class="mut" id="stkn"></span><div class="stk" id="stk"></div><div class="mut" style="margin-top:8px">Cứ 4 sao bé nhận 1 hình dán mới.</div></div>
 </section>
 
 <section id="play" class="hide">
@@ -67,26 +74,27 @@ a{color:var(--pri)}
 </section>
 
 <section id="end" class="hide">
- <div class="card"><div class="stars" id="es"></div><p class="q" id="et"></p>
+ <div class="card"><div class="stars" id="es"></div><div class="big pop" id="eg"></div><p class="q" id="et"></p>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">Chơi lại</button><button class="btn alt" id="home2">Chọn trò khác</button></div></div>
 </section>
 
-<footer>Không quảng cáo. Không thu thập tên, ảnh, vị trí hay thông tin cá nhân của bé. Điểm sao chỉ lưu ngay trên máy này.<br>
+<footer>Không quảng cáo. Không thu thập tên, ảnh, vị trí hay thông tin cá nhân của bé. Sao, hình dán và ngày chơi chỉ lưu ngay trên máy này.<br>
 <a href="#" id="shop">Dành cho phụ huynh: laptop học tập cho bé</a></footer>
 </main>
+<div class="gate hide" id="rest"><div class="card" style="text-align:center"><div class="big">🦉🌿</div><b>Bé đã chơi một lúc rồi.</b><p class="mut">Mình nghỉ mắt một chút nhé. Bé nhìn ra xa, nhìn cái cây hoặc ngoài cửa sổ.</p><button class="btn" id="rok" disabled>Nghỉ 20 giây...</button> <button class="btn alt" id="rhome">Về trang chủ</button></div></div>
 <div class="gate hide" id="gate"><div class="card"><b>Dành cho người lớn</b><p class="mut" id="gq"></p><input id="ga" inputmode="numeric" autocomplete="off"><div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="gok">Mở</button><button class="btn alt" id="gno">Đóng</button></div></div></div>
 
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
-const R=n=>Math.floor(Math.random()*n);
+let rnd=Math.random;const R=n=>Math.floor(rnd()*n);
 const pick=(a,n)=>{const c=a.slice(),o=[];while(o.length<n&&c.length)o.push(c.splice(R(c.length),1)[0]);return o};
 const shuffle=a=>pick(a,a.length);
 let age=1,cur=null,round=0,good=0,lock=false,mute=false;
 const ROUNDS=8;
 function speak(){ // đọc to câu hỏi cho bé 4-5 tuổi chưa đọc được, dùng giọng có sẵn của máy, tắt bằng nút 🔊
   try{if(mute||age!==1||!window.speechSynthesis)return;speechSynthesis.cancel();
-  const t=(document.querySelector("#stage .q")||{}).textContent;if(!t)return;
+  let t=(document.querySelector("#stage .q")||{}).textContent;if(!t)return;t=t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/\+/g," cộng ").replace(/−/g," trừ ").replace(/=/g," bằng ").replace(/\?/g," ?").trim();if(!t)return;
   const u=new SpeechSynthesisUtterance(t);u.lang="vi-VN";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -149,7 +157,7 @@ function gDem(st){
   const pos=[];let guard=0;
   while(pos.length<n&&guard++<500){const p=[R(86),R(78)];if(pos.every(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*1.4)>16))pos.push(p)}
   const n2=pos.length; // nếu hết chỗ thì đếm theo số thật đã đặt
-  st.innerHTML=`<div class="q">Có bao nhiêu hình ${em}?</div><div class="field">${pos.map(p=>`<span style="left:${p[0]}%;top:${p[1]}%">${em}</span>`).join("")}</div>`+
+  st.innerHTML=`<div class="q">Có bao nhiêu hình giống hình này? ${em}</div><div class="field">${pos.map(p=>`<span style="left:${p[0]}%;top:${p[1]}%">${em}</span>`).join("")}</div>`+
    opts(n2,pick([n2-2,n2-1,n2+1,n2+2].filter(x=>x>0),2));
   bindOpts(n2);
 }
@@ -204,27 +212,71 @@ function answer(ok,btn){
 function finishRound(ok){ // dùng cho game lật thẻ
   $("#msg").textContent="Giỏi quá! 🎉";good++;setTimeout(next,1000);
 }
+const TITLES=["Bé Chăm Chỉ","Bé Tò Mò","Bé Khéo Tay","Bé Giỏi Giang","Bé Thông Thái","Bé Siêu Nhân","Bé Thiên Tài"];
+const STK=["🌈","🦄","🚀","🎨","🧩","🐳","🌻","🍀","🎈","👑","🏆","🌟"];
+const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const seedOf=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return h};
+function streakNow(){const l=store.get("last","");return(l===dkey()||l===yest())?store.get("streak",0):0}
+function touchStreak(){const t=dkey(),l=store.get("last","");if(l===t)return;store.set("streak",l===yest()?store.get("streak",0)+1:1);store.set("last",t)}
+const DAILYG=["tiep","dem","lac","bong","tinh"];
+const DAILY={id:"daily",run(st){const g=GAMES.find(x=>x.id===DAILYG[round%5]);rnd=mul(seedOf(dkey())*7+round*13+age);try{g.run(st)}finally{rnd=Math.random}}};
+// nhắc nghỉ mắt sau khoảng 15 phút chơi, bé không bị phạt gì
+let t0=0;const REST_MS=15*60000;
+function restDue(cb){
+  if(!t0)t0=Date.now();
+  if(Date.now()-t0<(window.REST_MS||REST_MS))return false;
+  $("#rest").classList.remove("hide");const b=$("#rok");b.disabled=true;let n=20;b.textContent="Nghỉ "+n+" giây...";
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);b.disabled=false;b.textContent="Chơi tiếp"}else b.textContent="Nghỉ "+n+" giây..."},window.REST_TICK||1000);
+  b.onclick=()=>{$("#rest").classList.add("hide");t0=Date.now();cb()};
+  $("#rhome").onclick=()=>{clearInterval(iv);$("#rest").classList.add("hide");t0=0;show("home")};
+  return true;
+}
 function show(id){["home","play","end"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id))}
-function start(g){cur=g;round=0;good=0;show("play");next(true)}
+function start(g){cur=g;round=0;good=0;if(!t0)t0=Date.now();show("play");next(true)}
 function next(first){
   lock=false;$("#msg").textContent="";
   if(!first)round++;
-  const total=cur.id==="nho"?3:ROUNDS;
+  const total=cur.id==="nho"?3:cur.id==="daily"?5:ROUNDS;
+  if(!first&&round<total&&restDue(()=>next(true)))return;
   $("#prog").textContent=`${Math.min(round+1,total)}/${total}`;$("#barf").style.width=(round/total*100)+"%";
   if(round>=total)return end(total);
   cur.run($("#stage"));speak();
 }
 function end(total){
   const stars=Math.max(1,Math.round(good/total*3));
-  const sum=store.get("stars",0)+stars;store.set("stars",sum);
+  const before=store.get("stars",0);let gain=stars;
+  touchStreak();
+  if(cur.id==="daily"&&store.get("daily","")!==dkey()){store.set("daily",dkey());gain+=2}
+  const sum=before+gain;store.set("stars",sum);
+  const newStk=Math.min(12,Math.floor(sum/4))>Math.min(12,Math.floor(before/4));
+  const lvUp=Math.floor(sum/10)>Math.floor(before/10);
   $("#es").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
-  $("#et").textContent=stars===3?"Xuất sắc! Bé giỏi lắm!":"Bé làm tốt lắm! Chơi lại để được nhiều sao hơn nhé.";
+  let t=stars===3?"Xuất sắc! Bé giỏi lắm!":"Bé làm tốt lắm! Chơi lại để được nhiều sao hơn nhé.";
+  if(cur.id==="daily"){t="Bé làm tốt lắm! Ngày mai có câu mới nhé!";if(gain>stars)t+=" Bé nhận thêm 2 sao thử thách hôm nay!"}
+  $("#eg").textContent="";
+  if(newStk){const k=Math.min(12,Math.floor(sum/4))-1;$("#eg").textContent=STK[k];t+=` Bé có hình dán mới ${STK[k]}!`}
+  if(lvUp)t+=` Bé lên bậc mới: ${TITLES[Math.min(TITLES.length-1,Math.floor(sum/10))]}!`;
+  if(newStk||lvUp){setTimeout(()=>beep(true),200);setTimeout(()=>beep(true),500)}
+  $("#et").textContent=t;
+  $("#again").classList.toggle("hide",cur.id==="daily");
   show("end");renderHome();
 }
 function renderHome(){
-  $("#total").textContent="⭐ "+store.get("stars",0);
+  const sum=store.get("stars",0),st=streakNow(),done=store.get("daily","")===dkey(),last=store.get("last","");
+  let say="Chào bé! Mình cùng chơi nhé!";
+  if(!done)say="Chào bé! Hôm nay có thử thách mới đó, bé thử nhé!";
+  else if(st>=3)say=`Bé chơi ${st} ngày liền rồi, giỏi quá!`;
+  if(last&&last!==dkey()&&last!==yest())say="Chào mừng bé quay lại! Mình chơi tiếp nhé!";
+  $("#dash").innerHTML=`<div class="mas"><div class="face">🦉</div><div class="bub">${say}</div></div>
+  <div class="stat"><div>Bậc<br>${TITLES[Math.min(TITLES.length-1,Math.floor(sum/10))]}</div><div>⭐ ${sum}<br><span class="mut">${sum>=60?"Bé đã lên bậc cao nhất!":"còn "+(10-sum%10)+" sao lên bậc"}</span></div><div>🔥 ${st}<br><span class="mut">ngày liền</span></div></div>`;
+  $("#daily").innerHTML=done?`<div class="card mut">✅ Bé đã xong thử thách hôm nay. Ngày mai có câu mới nhé!</div>`:`<button class="btn dly" id="dbtn"><span style="font-size:40px">🎯</span><span>Thử thách hôm nay<br><small>5 câu, xong được thêm 2 sao</small></span></button>`;
+  if(!done)$("#dbtn").onclick=()=>start(DAILY);
   $("#menu").innerHTML=GAMES.map(g=>`<button class="gbtn" data-g="${g.id}"><span class="e">${g.e}</span>${g.n}<small>${g.d}</small></button>`).join("");
   document.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>start(GAMES.find(g=>g.id===b.dataset.g)));
+  const n=Math.min(12,Math.floor(sum/4));$("#stkn").textContent=n>=12?"Bé sưu tập đủ 12 hình dán!":`${n}/12`;
+  $("#stk").innerHTML=STK.map((x,i)=>`<span class="${i<n?"":"lk"}">${x}</span>`).join("");
 }
 document.querySelectorAll("#age button").forEach(b=>b.onclick=()=>{age=+b.dataset.a;store.set("age",age);document.querySelectorAll("#age button").forEach(x=>x.classList.toggle("on",x===b))});
 $("#back").onclick=()=>show("home");$("#home2").onclick=()=>show("home");$("#again").onclick=()=>start(cur);
