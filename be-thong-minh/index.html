@@ -34,7 +34,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .field{position:relative;height:230px;background:var(--tile);border-radius:16px;overflow:hidden}
 .field span{position:absolute;font-size:34px}
 .cards{display:grid;gap:8px;margin-top:8px}
-.mc{aspect-ratio:1;border:2px solid var(--line);border-radius:14px;background:var(--pri);font-size:36px;display:flex;align-items:center;justify-content:center;color:#fff}
+.mc{min-width:0;padding:0;aspect-ratio:1;border:2px solid var(--line);border-radius:14px;background:var(--pri);font-size:36px;display:flex;align-items:center;justify-content:center;color:#fff}
 .mc.up{background:var(--card);color:var(--ink)}.mc.done{background:var(--ok);color:#fff;border-color:var(--ok)}
 .bar{height:10px;background:var(--tile);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
 .msg{min-height:30px;margin-top:10px;font-weight:700;text-align:center;font-size:20px}
@@ -48,7 +48,7 @@ a{color:var(--pri)}
 .bub{background:var(--tile);border-radius:16px;padding:10px 14px;font-weight:700;flex:1}
 .stat{display:flex;gap:8px;margin-top:12px}.stat div{flex:1;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-weight:700;font-size:15px}
 .dly{width:100%;margin-top:12px;text-align:left;display:flex;align-items:center;gap:12px}
-.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px;font-size:30px;text-align:center}.stk span.lk{filter:grayscale(1) opacity(.25)}
+.stk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px;font-size:26px;text-align:center}.stk span.lk{filter:grayscale(1) opacity(.25)}
 .pop{animation:pp .5s}@keyframes pp{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 </style>
 </head>
@@ -62,8 +62,10 @@ a{color:var(--pri)}
   <button data-a="1" class="on">Bé 4–5 tuổi</button><button data-a="2">Bé 6–8 tuổi</button>
  </div>
  <div id="daily"></div>
+ <div class="card" id="theme"></div>
  <div class="menu" id="menu"></div>
  <div class="card"><b>Bộ sưu tập hình dán</b> <span class="mut" id="stkn"></span><div class="stk" id="stk"></div><div class="mut" style="margin-top:8px">Cứ 4 sao bé nhận 1 hình dán mới.</div></div>
+ <div class="card"><b>Có gì mới</b><div id="news"></div></div>
 </section>
 
 <section id="play" class="hide">
@@ -111,12 +113,41 @@ const SETS={
  xe:["🚗","🚌","🚲","🚂","✈️","🚁","🚢","🏍️"],
  do:["⚽","🎈","🎁","🧸","🎺","🥁"]
 };
-const ALL=[].concat(...Object.values(SETS));
+let ALL=[].concat(...Object.values(SETS));
 const ANIM=[].concat(SETS.dat,SETS.bien,SETS.bay);
 
-function opts(correct,wrongs,cls){ // tạo 3 nút lựa chọn
+// ===== cấp độ: mỗi trò có cấp 1..MAXL, thắng (đúng ngay lần đầu ≥ 75%) thì lên cấp, không bao giờ bị tụt =====
+const MAXL=10;let L=1;
+const lvGet=id=>store.get("lv_"+id,age===2?4:1);
+const X2={xeDat:["🚗","🚌","🚲","🚂","🏍️","🚜","🚐","🚚","🚛","🛵"],xeKhong:["✈️","🚁","🚀","🛩️"]};
+const getSet=k=>SETS[k]||X2[k];
+const LBL={trai:"trái cây",rau:"rau củ",dat:"thú bốn chân",bien:"con vật sống dưới nước",bay:"con vật biết bay",xe:"phương tiện",do:"đồ chơi",xeDat:"phương tiện đi trên mặt đất",xeKhong:"phương tiện bay"};
+// chủ đề tuần: tự đổi theo tuần, hình của chủ đề xuất hiện nhiều hơn
+const THEMES=[["Trái cây","🍎","trai"],["Thú cưng và thú rừng","🐻","dat"],["Biển xanh","🌊","bien"],["Xe cộ","🚒","xe"],["Đồ chơi","🧸","do"],["Chim và côn trùng","🦋","bay"],["Rau củ","🥕","rau"]];
+const weekNo=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,1))/604800000)};
+const THEME=THEMES[weekNo()%THEMES.length];
+function em(n){ // n hình khác nhau, khoảng một nửa lấy từ chủ đề tuần
+  const ts=SETS[THEME[2]];const t=pick(ts,Math.min(Math.ceil(n/2),ts.length));
+  return shuffle(t.concat(pick(ALL.filter(x=>!t.includes(x)),Math.max(0,n-t.length))));
+}
+let NEWS=[["02/12/2026","10 cấp độ cho mọi trò, thử thách hằng ngày, 24 hình dán"]];
+const NEWSET=new Set(); // hình mới trong 7 ngày gần nhất
+const parseD=t=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(t);return m?new Date(+m[3],+m[2]-1,+m[1]):new Date(t)};
+const isNew=t=>(Date.now()-parseD(t))/864e5<=7;
+// nội dung mới mỗi tuần: thêm vào tệp noi-dung.json cạnh game, không cần sửa mã
+function loadExtra(){
+  try{fetch("noi-dung.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return;const today=dkey();
+    (d.hinh||[]).forEach(([k,e,from])=>{if(from<=today&&getSet(k)&&!getSet(k).includes(e)){getSet(k).push(e);if((Date.now()-new Date(from))/864e5<=7)NEWSET.add(e)}});
+    ALL=[].concat(...Object.values(SETS));
+    if(d.tin)NEWS=d.tin.filter(x=>parseD(x[0])<=new Date()).concat(NEWS);
+    renderHome()}).catch(()=>{})}catch(e){}
+}
+
+function opts(correct,wrongs,cls){
   const list=shuffle([correct].concat(wrongs));
-  return `<div class="opts">${list.map(v=>`<button class="opt ${cls||""}" data-v="${v}">${v}</button>`).join("")}</div>`;
+  const c=list.length===4?2:Math.min(3,list.length);
+  return `<div class="opts" style="grid-template-columns:repeat(${c},1fr)">${list.map(v=>`<button class="opt ${cls||""}" data-v="${v}">${v}</button>`).join("")}</div>`;
 }
 function bindOpts(correct){
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
@@ -124,6 +155,7 @@ function bindOpts(correct){
     answer(ok,b);
   });
 }
+const near=(a,ds)=>pick(ds.map(d=>a+d).filter(x=>x>=0&&x!==a),ds.length);
 
 const GAMES=[
  {id:"nho",e:"🃏",n:"Lật hình giống nhau",d:"Rèn trí nhớ",run:gNho},
@@ -131,89 +163,117 @@ const GAMES=[
  {id:"dem",e:"🔢",n:"Đếm hình",d:"Đếm và nhận biết số",run:gDem},
  {id:"lac",e:"🕵️",n:"Ai lạc loài?",d:"Phân loại, quan sát",run:gLac},
  {id:"bong",e:"👤",n:"Cái bóng của ai?",d:"Nhìn hình dạng",run:gBong},
- {id:"tinh",e:"➕",n:"Tính nhẩm vui",d:"Cộng trừ nhỏ",run:gTinh}
+ {id:"tinh",e:"➕",n:"Tính nhẩm vui",d:"Cộng trừ nhân nhỏ",run:gTinh}
 ];
 
+function numSeq(){ // dãy số 6 phần tử theo cấp (L>=4)
+  const r=(a,b)=>a+R(b-a+1);let s0,k,a,b;
+  if(L===4){k=r(1,5);s0=r(1,10);return[0,1,2,3,4,5].map(i=>s0+i*k)}
+  if(L===5){k=r(5,10);s0=r(10,30);return R(2)?[0,1,2,3,4,5].map(i=>s0+i*k):[0,1,2,3,4,5].map(i=>s0+60-i*k)}
+  if(L===6){a=r(1,5);b=a+r(1,4);s0=r(1,9);const o=[s0];for(let i=0;i<5;i++)o.push(o[i]+(i%2?b:a));return o}
+  if(L===7){k=r(1,3);s0=r(1,5);return[0,1,2,3,4,5].map(i=>s0+k*i*(i+1)/2)}
+  if(L===8){k=r(2,3);s0=r(1,3);return[0,1,2,3,4,5].map(i=>s0*Math.pow(k,i))}
+  if(L===9){if(R(2))return[1,2,3,4,5,6].map(i=>i*i);a=r(1,4);b=r(1,4);const o=[a,b];for(let i=0;i<4;i++)o.push(o[i]+o[i+1]);return o}
+  s0=r(2,4);const d=R(2)?1:-1;const o=[s0];for(let i=0;i<5;i++)o.push(o[i]*2+d);return o;
+}
 function gTiep(st){
   let seq,ans,wr;
-  if(age===1){
-    const [a,b,c]=pick(ALL,3);
-    const pats=[[a,b,a,b,a,"?"],[a,a,b,a,a,"?"],[a,b,c,a,b,"?"]];
-    const i=R(pats.length);seq=pats[i];ans=[b,b,c][i];
-    wr=pick(ALL.filter(x=>x!==ans),2);
+  if(L<=3){
+    const [a,b,c]=em(3);
+    const units=L===1?[[a,b]]:L===2?[[a,a,b],[a,b,c]]:[[a,b,b,c],[a,b,c,c],[a,b,a,c]];
+    const u=units[R(units.length)];const len=Math.max(4,u.length*2)+R(u.length);
+    seq=Array.from({length:len},(_,i)=>u[i%u.length]);ans=u[len%u.length];
+    wr=pick(ALL.filter(x=>x!==ans),L<3?2:3);
+    if(L>=3&&!wr.some(x=>u.includes(x))){wr[0]=u.find(x=>x!==ans)||wr[0]}
   }else{
-    const t=R(3);let s,k;
-    if(t===0){k=2+R(4);s=1+R(5);seq=[0,1,2,3,4].map(i=>s+i*k);ans=s+5*k}
-    else if(t===1){k=1+R(3);s=2+R(4);seq=[0,1,2,3,4].map(i=>s+i*k*(i+1)/ (i+1)*1);seq=[s,s+k,s+3*k,s+6*k,s+10*k];ans=s+15*k}
-    else{s=1+R(3);seq=[s,s*2,s*4,s*8,s*16];ans=s*32}
-    wr=pick([ans+1,ans-1,ans+2,ans-2,ans+3].filter(x=>x>0&&x!==ans),2);
-    seq=seq.concat(["?"]);
+    const q=numSeq();ans=q[5];seq=q.slice(0,5);
+    wr=near(ans,L>=8?[-1,1,-2,2,3,-3]:[-1,1,-2,2,3]).filter(x=>x>0).slice(0,L>=5?3:2);
   }
-  st.innerHTML=`<div class="q">Hình hoặc số nào đi tiếp?</div><div class="big">${seq.join(" ")}</div>`+opts(ans,wr);
+  seq=seq.concat(["?"]);
+  st.innerHTML=`<div class="q">Hình hoặc số nào đi tiếp?</div><div class="big" style="font-size:${seq.length>7?40:56}px">${seq.join(" ")}</div>`+opts(ans,wr);
   bindOpts(ans);
 }
 function gDem(st){
-  const [lo,hi]=age===1?[1,5]:[5,14];const n=lo+R(hi-lo+1);const em=pick(ALL,1)[0];
-  const pos=[];let guard=0;
-  while(pos.length<n&&guard++<500){const p=[R(86),R(78)];if(pos.every(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*1.4)>16))pos.push(p)}
-  const n2=pos.length; // nếu hết chỗ thì đếm theo số thật đã đặt
-  st.innerHTML=`<div class="q">Có bao nhiêu hình giống hình này? ${em}</div><div class="field">${pos.map(p=>`<span style="left:${p[0]}%;top:${p[1]}%">${em}</span>`).join("")}</div>`+
-   opts(n2,pick([n2-2,n2-1,n2+1,n2+2].filter(x=>x>0),2));
-  bindOpts(n2);
+  const T=[[1,3],[2,5],[3,7],[4,9],[5,11],[6,13],[8,15],[10,18],[12,21],[14,25]][L-1];
+  const n=T[0]+R(T[1]-T[0]+1);const [e1,e2]=em(2);
+  const dis=L>=5?Math.min(8,L-3):0;
+  const pos=[];let md=22;
+  const place=(cnt,tag)=>{let g=0;while(cnt>0&&g++<4000){if(g%150===0)md=Math.max(6,md-2);const p=[R(88),R(80)];if(pos.every(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*1.3)>md)){pos.push([p[0],p[1],tag]);cnt--}}};
+  place(n,e1);const placed=pos.length;place(dis,e2);
+  const h=L>=7?280:230;
+  st.innerHTML=`<div class="q">Có bao nhiêu hình ${e1}?${dis?" (không đếm hình khác)":""}</div><div class="field" style="height:${h}px">${shuffle(pos).map(p=>`<span style="left:${p[0]}%;top:${p[1]}%">${p[2]}</span>`).join("")}</div>`+
+   opts(placed,near(placed,[-2,-1,1,2,3]).slice(0,L>=6?3:2));
+  bindOpts(placed);
 }
-const LBL={trai:"trái cây",rau:"rau củ",dat:"thú bốn chân",bien:"con vật sống dưới nước",bay:"con vật biết bay",xe:"phương tiện",do:"đồ chơi"};
 function gLac(st){
-  let a,b;
-  if(age===1){[a,b]=pick(["trai","dat","xe","do"],2)}
-  else{[a,b]=[["dat","bien"],["dat","bay"],["bay","bien"],["trai","rau"],["rau","trai"],["bien","dat"]][R(6)]}
-  const main=SETS[a],odd=pick(SETS[b],1)[0];
-  const n=age===1?6:9;const items=pick(main,Math.min(n-1,main.length));
+  let pair;
+  if(L<=3)pair=pick(["trai","dat","xe","do"],2);
+  else if(L<=6)pair=[["dat","bien"],["dat","bay"],["bay","bien"],["bien","dat"]][R(4)];
+  else if(L<=8)pair=[["trai","rau"],["rau","trai"],["bay","dat"],["bien","bay"]][R(4)];
+  else pair=[["xeDat","xeKhong"],["xeKhong","xeDat"],["dat","bay"],["rau","trai"]][R(4)];
+  const [a,b]=pair;const main=getSet(a),odd=pick(getSet(b),1)[0];
+  const n=[5,6,7,8,9,9,10,10,11,11][L-1];
+  const items=pick(main,Math.min(n-1,main.length));
   while(items.length<n-1)items.push(pick(main,1)[0]);
   const all=shuffle(items.concat([odd]));
-  const q=age===1?"Bấm vào hình khác nhóm với các hình còn lại":`Các hình đều là ${LBL[a]}, trừ một hình. Bấm vào hình khác nhóm`;
-  st.innerHTML=`<div class="q">${q}</div><div class="opts">${all.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join("")}</div>`;
+  const q=L<=3?"Bấm vào hình khác nhóm với các hình còn lại":`Các hình đều là ${LBL[a]}, trừ một hình. Bấm vào hình khác nhóm`;
+  const c=n>9?4:3;
+  st.innerHTML=`<div class="q">${q}</div><div class="opts" style="grid-template-columns:repeat(${c},1fr)">${all.map(v=>`<button class="opt" data-v="${v}" style="min-height:${n>9?66:84}px;font-size:${n>9?32:40}px">${v}</button>`).join("")}</div>`;
   bindOpts(odd);
 }
+const SHAPES=["🐘","🦒","🐢","🐟","🦋","🚗","✈️","🚲","🍌","🦀","🐙","🐇","🚂","🦆"];
 function gBong(st){
-  const n=age===1?3:4;const [t,...o]=pick(["🐘","🦒","🐢","🐟","🦋","🚗","✈️","🚲","🍌","🦀","🐙","🐇","🚂","🦆"],n);
+  const n=[3,3,3,4,4,4,5,5,5,5][L-1];
+  const pool=[...new Set(L>=7?SETS.dat.concat(SHAPES):SHAPES)];
+  const [t,...o]=pick(pool,n);
   const list=shuffle([t].concat(o));
-  st.innerHTML=`<div class="q">Cái bóng nào là của hình này?</div><div class="big">${t}</div><div class="opts" style="grid-template-columns:repeat(${n>3?2:3},1fr)">${list.map(v=>`<button class="opt" data-v="${v}"><span class="shadow">${v}</span></button>`).join("")}</div>`;
+  const c=n===4?2:3;
+  st.innerHTML=`<div class="q">Cái bóng nào là của hình này?</div><div class="big">${t}</div><div class="opts" style="grid-template-columns:repeat(${c},1fr)">${list.map(v=>`<button class="opt" data-v="${v}"><span class="shadow">${v}</span></button>`).join("")}</div>`;
   bindOpts(t);
 }
 function gTinh(st){
-  let a,b,op,ans;
-  if(age===1){a=1+R(5);b=1+R(4);op="+";ans=a+b}
-  else{op=R(2)?"+":"−";a=3+R(15);b=1+R(Math.min(a,12));ans=op==="+"?a+b:a-b}
-  const em=pick(ALL,1)[0];
-  const vis=age===1?`<div class="big">${em.repeat(a)} + ${em.repeat(b)}</div>`:"";
-  st.innerHTML=`<div class="q">${a} ${op} ${b} = ?</div>${vis}`+opts(ans,pick([ans-2,ans-1,ans+1,ans+2,ans+3].filter(x=>x>=0&&x!==ans),2));
+  const r=(a,b)=>a+R(b-a+1);let a,b,c,txt,ans,vis="";
+  const E=pick(ALL,1)[0];
+  if(L<=2){a=r(1,L===1?3:5);b=r(1,L===1?2:3);ans=a+b;txt=`${a} + ${b}`;vis=`<div class="big">${E.repeat(a)} + ${E.repeat(b)}</div>`}
+  else if(L===3){a=r(2,8);b=r(1,10-a);ans=a+b;txt=`${a} + ${b}`}
+  else if(L===4){a=r(4,10);b=r(1,a);ans=a-b;txt=`${a} − ${b}`}
+  else if(L===5){if(R(2)){a=r(5,14);b=r(3,20-a);ans=a+b;txt=`${a} + ${b}`}else{a=r(10,20);b=r(3,9);ans=a-b;txt=`${a} − ${b}`}}
+  else if(L===6){a=r(11,45);b=r(3,9);if(R(2)){ans=a+b;txt=`${a} + ${b}`}else{ans=a-b;txt=`${a} − ${b}`}}
+  else if(L===7){if(R(2)){a=r(12,60);b=r(11,39);ans=a+b;txt=`${a} + ${b}`}else{a=r(40,99);b=r(11,a-10);ans=a-b;txt=`${a} − ${b}`}}
+  else if(L===8){a=pick([2,5,10],1)[0];b=r(2,6);ans=a*b;txt=`${a} × ${b}`}
+  else if(L===9){a=r(2,9);b=r(2,9);ans=a*b;txt=`${a} × ${b}`}
+  else{if(R(2)){a=r(5,30);b=r(3,20);c=r(2,10);ans=a+b-c;txt=`${a} + ${b} − ${c}`}else{a=r(2,9);b=r(2,9);c=r(1,15);ans=a*b+c;txt=`${a} × ${b} + ${c}`}}
+  const ds=L>=6?[-10,-1,1,2,10,-2]:[-2,-1,1,2,3];
+  st.innerHTML=`<div class="q">${txt} = ?</div>${vis}`+opts(ans,near(ans,ds).slice(0,L>=5?3:2));
   bindOpts(ans);
 }
+let mism=0;
 function gNho(st){
-  const pairs=age===1?3:6;const cols=age===1?3:4;
-  const sym=pick(ALL,pairs);const deck=shuffle(sym.concat(sym));
-  st.innerHTML=`<div class="q">Lật 2 thẻ giống nhau</div><div class="cards" style="grid-template-columns:repeat(${cols},1fr)">${deck.map((v,i)=>`<button class="mc" data-i="${i}" data-v="${v}">❓</button>`).join("")}</div>`;
+  const pairs=[3,4,5,6,6,8,8,10,10,12][L-1];const cols=[3,4,4,4,4,4,4,5,5,6][L-1];
+  const sym=em(pairs);const deck=shuffle(sym.concat(sym));mism=0;
+  st.innerHTML=`<div class="q">Lật 2 thẻ giống nhau</div><div class="cards" style="grid-template-columns:repeat(${cols},1fr)">${deck.map((v,i)=>`<button class="mc" style="font-size:${pairs>=8?26:36}px" data-i="${i}" data-v="${v}">❓</button>`).join("")}</div>`;
   let open=[],found=0;
   st.querySelectorAll(".mc").forEach(b=>b.onclick=()=>{
     if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
     b.classList.add("up");b.textContent=b.dataset.v;open.push(b);
     if(open.length===2){lock=true;const [x,y]=open;open=[];
-      if(x.dataset.v===y.dataset.v){beep(true);setTimeout(()=>{x.className=y.className="mc done";found++;lock=false;if(found===pairs)finishRound(true)},350)}
-      else{setTimeout(()=>{[x,y].forEach(c=>{c.classList.remove("up");c.textContent="❓"});lock=false},900)}
+      if(x.dataset.v===y.dataset.v){beep(true);setTimeout(()=>{x.className=y.className="mc done";found++;lock=false;if(found===pairs)finishRound(mism<=pairs)},350)}
+      else{mism++;setTimeout(()=>{[x,y].forEach(c=>{c.classList.remove("up");c.textContent="❓"});lock=false},900)}
     }
   });
 }
 
+let tried=false;
 function answer(ok,btn){
   lock=true;beep(ok);
-  if(ok){btn.classList.add("ok");$("#msg").textContent=pick(["Giỏi quá! 🎉","Đúng rồi! 👏","Tuyệt vời! ⭐","Bé thông minh ghê! 🌟"],1)[0];good++;setTimeout(next,900)}
-  else{btn.classList.add("bad");$("#msg").textContent="Chưa đúng, bé thử lại nhé 💪";setTimeout(()=>{btn.classList.remove("bad");btn.disabled=true;btn.style.opacity=.35;$("#msg").textContent="";lock=false},800)}
+  if(ok){btn.classList.add("ok");$("#msg").textContent=pick(["Giỏi quá! 🎉","Đúng rồi! 👏","Tuyệt vời! ⭐","Bé thông minh ghê! 🌟"],1)[0];if(!tried)good++;setTimeout(next,900)}
+  else{tried=true;btn.classList.add("bad");$("#msg").textContent="Chưa đúng, bé thử lại nhé 💪";setTimeout(()=>{btn.classList.remove("bad");btn.disabled=true;btn.style.opacity=.35;$("#msg").textContent="";lock=false},800)}
 }
 function finishRound(ok){ // dùng cho game lật thẻ
-  $("#msg").textContent="Giỏi quá! 🎉";good++;setTimeout(next,1000);
+  $("#msg").textContent="Giỏi quá! 🎉";if(ok)good++;setTimeout(next,1000);
 }
-const TITLES=["Bé Chăm Chỉ","Bé Tò Mò","Bé Khéo Tay","Bé Giỏi Giang","Bé Thông Thái","Bé Siêu Nhân","Bé Thiên Tài"];
-const STK=["🌈","🦄","🚀","🎨","🧩","🐳","🌻","🍀","🎈","👑","🏆","🌟"];
+const TITLES=["Bé Chăm Chỉ","Bé Tò Mò","Bé Khéo Tay","Bé Giỏi Giang","Bé Thông Thái","Bé Siêu Nhân","Bé Thiên Tài"];const TOP=(TITLES.length-1)*10;
+const STK=["🌈","🦄","🚀","🎨","🧩","🐳","🌻","🍀","🎈","👑","🏆","🌟","🐯","🐬","🍭","🎡","⛄","🦖","🌙","🎹","🔭","🏰","🪁","💎"];const NS=STK.length;
 const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -221,7 +281,7 @@ const seedOf=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return h};
 function streakNow(){const l=store.get("last","");return(l===dkey()||l===yest())?store.get("streak",0):0}
 function touchStreak(){const t=dkey(),l=store.get("last","");if(l===t)return;store.set("streak",l===yest()?store.get("streak",0)+1:1);store.set("last",t)}
 const DAILYG=["tiep","dem","lac","bong","tinh"];
-const DAILY={id:"daily",run(st){const g=GAMES.find(x=>x.id===DAILYG[round%5]);rnd=mul(seedOf(dkey())*7+round*13+age);try{g.run(st)}finally{rnd=Math.random}}};
+const DAILY={id:"daily",run(st){const g=GAMES.find(x=>x.id===DAILYG[round%5]);rnd=mul(seedOf(dkey())*7+round*13+age);L=lvGet(g.id);try{g.run(st)}finally{rnd=Math.random}}};
 // nhắc nghỉ mắt sau khoảng 15 phút chơi, bé không bị phạt gì
 let t0=0;const REST_MS=15*60000;
 function restDue(cb){
@@ -234,13 +294,13 @@ function restDue(cb){
   return true;
 }
 function show(id){["home","play","end"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id))}
-function start(g){cur=g;round=0;good=0;if(!t0)t0=Date.now();show("play");next(true)}
+function start(g){cur=g;round=0;good=0;tried=false;L=g.id==="daily"?1:lvGet(g.id);if(!t0)t0=Date.now();show("play");next(true)}
 function next(first){
-  lock=false;$("#msg").textContent="";
+  lock=false;tried=false;$("#msg").textContent="";
   if(!first)round++;
-  const total=cur.id==="nho"?3:cur.id==="daily"?5:ROUNDS;
+  const total=cur.id==="nho"?(L>=6?2:3):cur.id==="daily"?5:ROUNDS;
   if(!first&&round<total&&restDue(()=>next(true)))return;
-  $("#prog").textContent=`${Math.min(round+1,total)}/${total}`;$("#barf").style.width=(round/total*100)+"%";
+  $("#prog").textContent=`${Math.min(round+1,total)}/${total}`+(cur.id==="daily"?" · Thử thách":` · Cấp ${L}`);$("#barf").style.width=(round/total*100)+"%";
   if(round>=total)return end(total);
   cur.run($("#stage"));speak();
 }
@@ -250,17 +310,20 @@ function end(total){
   touchStreak();
   if(cur.id==="daily"&&store.get("daily","")!==dkey()){store.set("daily",dkey());gain+=2}
   const sum=before+gain;store.set("stars",sum);
-  const newStk=Math.min(12,Math.floor(sum/4))>Math.min(12,Math.floor(before/4));
+  const newStk=Math.min(NS,Math.floor(sum/4))>Math.min(NS,Math.floor(before/4));
   const lvUp=Math.floor(sum/10)>Math.floor(before/10);
+  let gl=false;
+  if(cur.id!=="daily"&&good/total>=.75&&L<MAXL){store.set("lv_"+cur.id,L+1);gl=true}
   $("#es").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
   let t=stars===3?"Xuất sắc! Bé giỏi lắm!":"Bé làm tốt lắm! Chơi lại để được nhiều sao hơn nhé.";
   if(cur.id==="daily"){t="Bé làm tốt lắm! Ngày mai có câu mới nhé!";if(gain>stars)t+=" Bé nhận thêm 2 sao thử thách hôm nay!"}
   $("#eg").textContent="";
-  if(newStk){const k=Math.min(12,Math.floor(sum/4))-1;$("#eg").textContent=STK[k];t+=` Bé có hình dán mới ${STK[k]}!`}
+  if(newStk){const k=Math.min(NS,Math.floor(sum/4))-1;$("#eg").textContent=STK[k];t+=` Bé có hình dán mới ${STK[k]}!`}
+  if(cur.id!=="daily"){t=gl?`Bé qua cấp ${L} rồi! Bé lên cấp ${L+1}!`:(good/total>=.75?`Bé đã đến cấp cao nhất (${MAXL})! Mỗi tuần Cú sẽ thêm hình mới.`:`Bé làm tốt lắm! Đúng ngay lần đầu từ ${Math.ceil(total*.75)}/${total} câu là lên cấp nhé.`)+(stars===3?" Xuất sắc!":"")}
   if(lvUp)t+=` Bé lên bậc mới: ${TITLES[Math.min(TITLES.length-1,Math.floor(sum/10))]}!`;
-  if(newStk||lvUp){setTimeout(()=>beep(true),200);setTimeout(()=>beep(true),500)}
+  if(gl||newStk||lvUp){setTimeout(()=>beep(true),200);setTimeout(()=>beep(true),500)}
   $("#et").textContent=t;
-  $("#again").classList.toggle("hide",cur.id==="daily");
+  $("#again").classList.toggle("hide",cur.id==="daily");$("#again").textContent=gl?"Chơi cấp mới":"Chơi lại";
   show("end");renderHome();
 }
 function renderHome(){
@@ -270,12 +333,14 @@ function renderHome(){
   else if(st>=3)say=`Bé chơi ${st} ngày liền rồi, giỏi quá!`;
   if(last&&last!==dkey()&&last!==yest())say="Chào mừng bé quay lại! Mình chơi tiếp nhé!";
   $("#dash").innerHTML=`<div class="mas"><div class="face">🦉</div><div class="bub">${say}</div></div>
-  <div class="stat"><div>Bậc<br>${TITLES[Math.min(TITLES.length-1,Math.floor(sum/10))]}</div><div>⭐ ${sum}<br><span class="mut">${sum>=60?"Bé đã lên bậc cao nhất!":"còn "+(10-sum%10)+" sao lên bậc"}</span></div><div>🔥 ${st}<br><span class="mut">ngày liền</span></div></div>`;
+  <div class="stat"><div>Bậc<br>${TITLES[Math.min(TITLES.length-1,Math.floor(sum/10))]}</div><div>⭐ ${sum}<br><span class="mut">${sum>=TOP?"Bé đã lên bậc cao nhất!":"còn "+(10-sum%10)+" sao lên bậc"}</span></div><div>🔥 ${st}<br><span class="mut">ngày liền</span></div></div>`;
   $("#daily").innerHTML=done?`<div class="card mut">✅ Bé đã xong thử thách hôm nay. Ngày mai có câu mới nhé!</div>`:`<button class="btn dly" id="dbtn"><span style="font-size:40px">🎯</span><span>Thử thách hôm nay<br><small>5 câu, xong được thêm 2 sao</small></span></button>`;
   if(!done)$("#dbtn").onclick=()=>start(DAILY);
-  $("#menu").innerHTML=GAMES.map(g=>`<button class="gbtn" data-g="${g.id}"><span class="e">${g.e}</span>${g.n}<small>${g.d}</small></button>`).join("");
+  $("#theme").innerHTML=`<b>Chủ đề tuần này: ${THEME[1]} ${THEME[0]}</b><div class="mut">Hình của chủ đề xuất hiện nhiều hơn trong các trò. Chủ đề đổi mỗi tuần.</div>`;
+  $("#news").innerHTML=NEWS.slice(0,3).map(x=>`<div class="mut">${isNew(x[0])?"<b style='color:var(--pri)'>MỚI</b> ":""}${x[0]}: ${x[1]}</div>`).join("")+(NEWSET.size?`<div style="margin-top:6px">Hình mới tuần này: ${[...NEWSET].join(" ")}</div>`:"");
+  $("#menu").innerHTML=GAMES.map(g=>`<button class="gbtn" data-g="${g.id}"><span class="e">${g.e}</span>${g.n}<small>${g.d}<br><b>Cấp ${lvGet(g.id)}/${MAXL}</b></small></button>`).join("");
   document.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>start(GAMES.find(g=>g.id===b.dataset.g)));
-  const n=Math.min(12,Math.floor(sum/4));$("#stkn").textContent=n>=12?"Bé sưu tập đủ 12 hình dán!":`${n}/12`;
+  const n=Math.min(NS,Math.floor(sum/4));$("#stkn").textContent=n>=NS?`Bé sưu tập đủ ${NS} hình dán!`:`${n}/${NS}`;
   $("#stk").innerHTML=STK.map((x,i)=>`<span class="${i<n?"":"lk"}">${x}</span>`).join("");
 }
 document.querySelectorAll("#age button").forEach(b=>b.onclick=()=>{age=+b.dataset.a;store.set("age",age);document.querySelectorAll("#age button").forEach(x=>x.classList.toggle("on",x===b))});
@@ -289,7 +354,7 @@ $("#gok").onclick=()=>{if(+$("#ga").value===gAns){$("#gate").classList.add("hide
 age=store.get("age",1);mute=store.get("mute",false);
 document.querySelectorAll("#age button").forEach(x=>x.classList.toggle("on",+x.dataset.a===age));
 $("#snd").textContent=mute?"🔇":"🔊";
-renderHome();
+renderHome();loadExtra();
 </script>
 </body>
 </html>
