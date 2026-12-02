@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gõ Phím Việt - luyện gõ 10 ngón, Telex, VNI, phím tắt Word</title>
@@ -34,6 +34,12 @@ button{font:inherit;cursor:pointer}
 .hint{font:16px ui-monospace,Consolas,monospace;color:var(--pri)}
 .editor{border:2px solid var(--line);border-radius:12px;min-height:110px;padding:10px;background:#fff;color:#111;font-size:17px;margin-top:10px}
 .chk{list-style:none;padding:0;margin:8px 0}.chk li{padding:4px 0}.chk li.ok{color:var(--ok);font-weight:600}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mas{font-size:44px;line-height:1}
+.say{flex:1;min-width:180px;background:var(--tile);border-radius:12px;padding:8px 12px;font-size:14px}
+.xp{height:8px;background:var(--tile);border-radius:9px;overflow:hidden;margin-top:4px;width:150px}.xp i{display:block;height:100%;background:var(--pri)}
+.pill{display:inline-block;background:var(--tile);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pri);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:9;box-shadow:0 4px 14px #0004}
+.lv.lock{opacity:.5}.stars2{letter-spacing:2px}
 .warn{background:var(--hi);border-radius:10px;padding:10px;margin-top:10px;display:none;color:var(--ink)}
 .fall{position:relative;height:300px;background:var(--tile);border-radius:12px;overflow:hidden;margin-top:10px}
 .w{position:absolute;padding:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:99px;font:600 18px ui-monospace,Consolas,monospace}
@@ -47,6 +53,7 @@ a{color:var(--pri)}
 <h1>⌨️ Gõ Phím Việt</h1>
 <div class="mut">Luyện gõ 10 ngón, gõ tiếng Việt Telex / VNI, phím tắt và bài tập soạn thảo kiểu Word. Miễn phí, không cần cài, dùng bàn phím máy tính.</div>
 <div class="warn">Game cần bàn phím thật. Hãy mở trang này trên laptop hoặc máy tính để chơi.</div>
+<div class="card bar" id="bar"></div>
 <div class="tabs" id="tabs"></div>
 <div id="view"></div>
 <div class="card mut" id="foot">
@@ -144,6 +151,38 @@ function toKeys(word,mode){ // từ có dấu -> chuỗi phím (để hiển th�
 }
 function toKeysSentence(s,mode){return s.split(' ').map(w=>toKeys(w,mode)).join(' ')}
 
+
+/* ---------- hồ sơ, âm thanh, thưởng ---------- */
+const TITLES=['Tập sự','Học việc','Nhân viên văn phòng','Thư ký','Cao thủ gõ phím','Bậc thầy bàn phím'];
+const MASCOT=['🐣','🐥','🦉','🦅','🦚','🐲'];
+const BADGES={3:'Chuỗi 3 ngày',7:'Chuỗi 7 ngày',30:'Chuỗi 30 ngày'};
+function prof(){return Object.assign({xp:0,streak:0,last:'',best:0,badges:[],daily:{},sound:true},store.get('prof',{}))}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function lvOf(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,cur:xp,need}}
+function band(l){return Math.min(5,Math.floor((l-1)/3))}
+let AC=null;
+function beep(f,d,t,delay,vol){const p=prof();if(!p.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;const st=AC.currentTime+(delay||0);g.gain.setValueAtTime(vol||0.08,st);g.gain.exponentialRampToValueAtTime(0.0001,st+d);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+d)}catch(e){}}
+const SFX={tick:()=>beep(620,.05,'square',0,.03),bad:()=>beep(160,.15,'sawtooth',0,.06),ok:()=>{beep(660,.12);beep(880,.15,'sine',.1)},win:()=>[523,659,784,1046].forEach((f,i)=>beep(f,.18,'triangle',i*.1)),lvl:()=>[392,523,659,784,1046].forEach((f,i)=>beep(f,.2,'triangle',i*.09))};
+function sfx(n){SFX[n]&&SFX[n]()}
+let sayTimer=null;
+function say(t){const e=$('#say');if(!e)return;e.textContent=t}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function renderBar(){const p=prof(),L=lvOf(p.xp),b=band(L.l);
+ const live=p.last===dayKey()||p.last===dayKey(new Date(Date.now()-864e5))?p.streak:0;
+ $('#bar').innerHTML=`<div class="mas" title="Chú Phím">${MASCOT[b]}</div><div><b>Cấp ${L.l} · ${TITLES[b]}</b><div class="xp"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></div><div class="mut">${L.cur}/${L.need} điểm</div></div>
+ <div><span class="pill">🔥 Chuỗi ${live} ngày</span>${p.badges.map(x=>`<span class="pill" title="${BADGES[x]}">🏅${x}</span>`).join('')}<button class="tab" id="snd">${p.sound?'🔊':'🔇'}</button></div>
+ <div class="say" id="say">${esc(window.__say||'Chào bạn! Mỗi ngày gõ một chút là tiến bộ.')}</div>`;
+ $('#snd').onclick=()=>{const q=prof();q.sound=!q.sound;store.set('prof',q);renderBar();if(q.sound)sfx('ok')}}
+function reward(xp,msg){const p=prof(),b0=lvOf(p.xp).l;p.xp+=xp;
+ const today=dayKey();let newBadge=null;
+ if(p.last!==today){p.streak=(p.last===dayKey(new Date(Date.now()-864e5)))?p.streak+1:1;p.last=today;p.best=Math.max(p.best,p.streak);if(BADGES[p.streak]&&!p.badges.includes(p.streak)){p.badges.push(p.streak);newBadge=p.streak}}
+ store.set('prof',p);const b1=lvOf(p.xp).l;
+ window.__say=msg||'Giỏi lắm!';
+ if(b1>b0){sfx('lvl');window.__say=`Lên cấp ${b1}! Danh hiệu: ${TITLES[band(b1)]}.`;toast('🎉 Lên cấp '+b1)}
+ else sfx('win');
+ if(newBadge){toast('🏅 Huy hiệu '+BADGES[newBadge])}
+ renderBar();track('xp',{xp,level:b1,streak:p.streak});return xp}
+
 /* ---------- bàn phím ảo ---------- */
 const ROWS=['`1234567890-=','qwertyuiop[]','asdfghjkl;\'','zxcvbnm,./'];
 const FINGER={};
@@ -179,23 +218,71 @@ const KN={ArrowRight:'→',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓'};
 function kName(k,m){return (m.ctrl?'Ctrl + ':'')+(m.shift?'Shift + ':'')+(k.length===1?k.toUpperCase():(KN[k]||k))}
 
 /* ---------- khung chính ---------- */
-const TABS=[['go10','Luyện 10 ngón'],['telex','Gõ Telex'],['vni','Gõ VNI'],['mua','Mưa chữ'],['phimtat','Phím tắt'],['soan','Bài soạn thảo']];
+const TABS=[['hom','Hôm nay'],['go10','Luyện 10 ngón'],['telex','Gõ Telex'],['vni','Gõ VNI'],['mua','Mưa chữ'],['phimtat','Phím tắt'],['soan','Bài soạn thảo']];
 let cur=null,cleanup=null;
 function mountTabs(){ $('#tabs').innerHTML=TABS.map(t=>`<button class="tab" data-t="${t[0]}">${t[1]}</button>`).join('');
  $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b)go(b.dataset.t)}}
 function go(t){ if(cleanup){cleanup();cleanup=null}
  cur=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  track('open',{tab:t});
- ({go10:viewGo10,telex:()=>viewVi('telex'),vni:()=>viewVi('vni'),mua:viewMua,phimtat:viewPhimTat,soan:viewSoan})[t]();
+ const TIPS={hom:'Mỗi ngày có 1 câu mới cho mọi người. Làm xong nhớ khoe với bạn nhé!',go10:'Đặt ngón trỏ lên phím F và J, đừng nhìn xuống bàn phím.',telex:'Dấu gõ ngay sau chữ cái: vieetj ra việt.',vni:'Số 6 7 8 9 tạo â ơ ă đ, số 1 đến 5 là dấu.',mua:'Gõ nhanh trước khi từ chạm đáy!',phimtat:'Phím tắt giúp làm Word nhanh hơn nhiều.',soan:'Thử làm giống như soạn văn bản thật.'};
+ window.__say=TIPS[t];renderBar();
+ ({hom:viewHom,go10:viewGo10,telex:()=>viewVi('telex'),vni:()=>viewVi('vni'),mua:viewMua,phimtat:viewPhimTat,soan:viewSoan})[t]();
 }
 function onKey(fn){const h=e=>fn(e);window.addEventListener('keydown',h,true);const prev=cleanup;cleanup=()=>{window.removeEventListener('keydown',h,true);prev&&prev()}}
+
+
+/* ---------- 0. Thử thách hôm nay ---------- */
+const DAILY=['Có công mài sắt có ngày nên kim','Học một biết mười','Đi một ngày đàng học một sàng khôn','Có chí thì nên','Ăn quả nhớ kẻ trồng cây','Uống nước nhớ nguồn','Lá lành đùm lá rách','Thất bại là mẹ thành công','Không thầy đố mày làm nên','Gần mực thì đen gần đèn thì rạng','Một cây làm chẳng nên non ba cây chụm lại nên hòn núi cao','Nước chảy đá mòn','Tốt gỗ hơn tốt nước sơn','Có làm thì mới có ăn','Chậm mà chắc','Hãy lưu tệp trước khi tắt máy tính','Bản quyền phần mềm giúp máy chạy an toàn','Gõ đúng mười ngón giúp làm việc nhanh hơn','Sao lưu dữ liệu quan trọng mỗi tuần','Đặt mật khẩu mạnh để bảo vệ tài khoản','Hà Nội mùa thu rất đẹp','Cảm ơn bạn đã luyện tập hôm nay','Mỗi ngày tiến bộ một chút','Kiên trì luyện tập sẽ gõ nhanh hơn','Học gõ phím cũng cần thời gian','Chúc bạn một ngày làm việc hiệu quả','Hãy nghỉ mắt sau hai mươi phút nhìn màn hình','Ngồi thẳng lưng khi gõ phím','Cẩn tắc vô áy náy','Có thực mới vực được đạo'];
+function dayNum(d){d=d||new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function viewHom(){
+ const today=dayKey(),sentence=DAILY[dayNum()%DAILY.length],p=prof(),done=p.daily[today];
+ let mode=store.get('dmode','telex');
+ const box=$('#view');
+ const tail=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+ const showDone=r=>{
+  box.innerHTML=`<div class="card"><h2>Thử thách hôm nay ${today.split('-').reverse().join('/')}</h2><div class="out" style="font-size:22px">${esc(sentence)}</div>
+  <div style="font-size:30px;margin-top:8px">${'⭐'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div><div class="mut">${r.secs} giây · ${r.wrong} từ sai · chuỗi ${prof().streak} ngày</div><div class="text" style="font-size:26px">${r.grid}</div>
+  <div class="row" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cp">Sao chép kết quả</button><button class="btn alt" id="dl">Tải ảnh chia sẻ</button><button class="btn alt" id="sh">Thách bạn</button></div>
+  <div class="mut" style="margin-top:10px">Câu mới sau <b id="cd">${tail()}</b>. Ai cũng gõ cùng một câu, rủ bạn bè so sao nhé!</div></div>`;
+  const url=location.href.split('?')[0].split('#')[0];
+  const text=`Gõ Phím Việt ${today.split('-').reverse().join('/')} ${'⭐'.repeat(r.stars)}\n${r.grid}\n${r.secs} giây, chuỗi ${prof().streak} ngày 🔥\nThử sức: ${url}`;
+  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(text);toast('Đã sao chép, dán vào Zalo/Facebook nhé')}catch(e){prompt('Sao chép:',text)}track('share',{kind:'copy'})};
+  $('#sh').onclick=()=>{if(navigator.share){navigator.share({title:'Gõ Phím Việt',text:'Thử gõ câu hôm nay xem nào!',url}).catch(()=>{})}else{try{navigator.clipboard.writeText('Thử gõ câu hôm nay xem nào! '+url);toast('Đã sao chép lời thách')}catch(e){}}track('share',{kind:'challenge'})};
+  $('#dl').onclick=()=>{const c=document.createElement('canvas');c.width=600;c.height=420;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,600,420);gr.addColorStop(0,'#1f5fd0');gr.addColorStop(1,'#6b9bff');g.fillStyle=gr;g.fillRect(0,0,600,420);g.fillStyle='#fff';g.textAlign='center';g.font='bold 34px sans-serif';g.fillText('Gõ Phím Việt',300,60);g.font='20px sans-serif';g.fillText(today.split('-').reverse().join('/'),300,92);g.font='48px sans-serif';g.fillText('⭐'.repeat(r.stars)+'☆'.repeat(3-r.stars),300,170);g.font='40px sans-serif';g.fillText(r.grid,300,240);g.font='bold 26px sans-serif';g.fillText(`${r.secs} giây · chuỗi ${prof().streak} ngày 🔥`,300,300);g.font='18px sans-serif';g.fillText(url.replace('https://',''),300,380);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='go-phim-viet-'+today+'.png';a.click()});track('share',{kind:'image'})};
+  const iv=setInterval(()=>{const e=$('#cd');if(e)e.textContent=tail()},1000);const c2=cleanup;cleanup=()=>{clearInterval(iv);c2&&c2()};
+ };
+ if(done){showDone(done);return}
+ let raw='',t0=0,over=false;
+ const render=()=>{
+  const keys=toKeysSentence(sentence,mode),shown=compose(raw,mode);
+  box.innerHTML=`<div class="card"><h2>Thử thách hôm nay ${today.split('-').reverse().join('/')}</h2><div class="mut">Mỗi ngày một câu, chỉ chơi 1 lần. Gõ xong nhấn Enter. Kiểu gõ: <button class="tab ${mode==='telex'?'on':''}" data-m="telex">Telex</button> <button class="tab ${mode==='vni'?'on':''}" data-m="vni">VNI</button></div>
+  <div class="out" style="font-size:24px;margin-top:10px">${esc(sentence)}</div><div class="hint">${esc(keys)}</div>
+  <div class="text" style="font-size:24px;margin-top:10px">${esc(shown)||'&nbsp;'}<span class="c">&nbsp;</span></div>${kbHTML()}</div>`;
+  hiKey(keys[raw.length]);
+  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!t0){mode=b.dataset.m;store.set('dmode',mode);raw='';render()}});
+ };
+ render();
+ onKey(e=>{ if(over||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Backspace'){e.preventDefault();raw=raw.slice(0,-1);render();return}
+  if(e.key==='Enter'){e.preventDefault();if(!raw)return;
+   const got=compose(raw,mode).split(' '),want=sentence.split(' ');let wrong=0;
+   const grid=want.map((w,i)=>{if(got[i]===w)return '🟩';wrong++;return '🟥'}).join('')+(got.length>want.length?'🟥':'');if(got.length>want.length)wrong++;
+   const secs=Math.max(1,Math.round((Date.now()-t0)/1000));const keysN=toKeysSentence(sentence,mode).length;
+   const stars=wrong===0?(secs<=keysN*0.6?3:2):1;const res={stars,secs,wrong,grid};
+   over=true;const q=prof();q.daily[today]=res;store.set('prof',q);track('finish',{mode:'daily',stars,secs,wrong});
+   reward(30+stars*10,stars===3?'Tuyệt vời, 3 sao!':stars===2?'Chuẩn rồi, thêm chút tốc độ nữa là 3 sao.':'Hoàn thành! Mai thử lại để đạt sao cao hơn.');
+   showDone(res);return}
+  if(e.key.length===1){e.preventDefault();if(!t0)t0=Date.now();raw+=e.key;sfx('tick');render()}});
+}
 
 /* ---------- 1. luyện 10 ngón ---------- */
 function viewGo10(){
  const best=store.get('best',{});
- $('#view').innerHTML=`<div class="card"><h2>Chọn bài luyện</h2><div class="mut">Đặt hai ngón trỏ lên phím F và J (có gờ nổi). Nhìn chữ trên màn hình, đừng nhìn xuống phím.</div>
- <div class="grid">${LEVELS.map(l=>`<button class="lv" data-id="${l.id}"><b>${l.name}</b><span>${l.sub}</span><br><span>${best[l.id]?`Tốt nhất: ${best[l.id].wpm} từ/phút, ${best[l.id].acc}%`:'Chưa chơi'}</span></button>`).join('')}</div></div>`;
- $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(b)startGo10(LEVELS.find(l=>l.id===b.dataset.id))}
+ const open=i=>i===0||(best[LEVELS[i-1].id]&&best[LEVELS[i-1].id].acc>=90);
+ $('#view').innerHTML=`<div class="card"><h2>Bản đồ luyện gõ</h2><div class="mut">Đặt hai ngón trỏ lên phím F và J (có gờ nổi). Gõ đúng từ 90% trở lên để mở chặng kế tiếp. 3 sao: chính xác 98% và từ 25 từ/phút.</div>
+ <div class="grid">${LEVELS.map((l,i)=>{const b=best[l.id],ok=open(i);return `<button class="lv ${ok?'':'lock'}" data-id="${l.id}" data-ok="${ok?1:0}"><b>${ok?'':'🔒 '}Chặng ${i+1}: ${l.name}</b><span>${l.sub}</span><br><span class="stars2">${b?'⭐'.repeat(b.stars||1)+'☆'.repeat(3-(b.stars||1)):'☆☆☆'}</span> <span>${b?`${b.wpm} từ/phút, ${b.acc}%`:(ok?'Chưa chơi':'Cần chặng trước đạt 90%')}</span></button>`}).join('')}</div></div>`;
+ $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(b){if(b.dataset.ok==='1')startGo10(LEVELS.find(l=>l.id===b.dataset.id));else{sfx('bad');say('Chặng này đang khóa. Gõ đúng từ 90% ở chặng trước nhé!')}}}
 }
 function startGo10(lv){
  const words=[];const n=lv.id==='cau'?3:14;for(let i=0;i<n;i++)words.push(rnd(lv.pool));
@@ -210,9 +297,9 @@ function startGo10(lv){
  draw();
  onKey(e=>{ if(done||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return; e.preventDefault();
   if(!t0)t0=Date.now();
-  if(e.key===target[pos]){pos++;if(pos>=target.length){done=true;const s=stats();const b=store.get('best',{});if(!b[lv.id]||s.w>b[lv.id].wpm)b[lv.id]={wpm:s.w,acc:s.acc};store.set('best',b);track('finish',{mode:'go10',level:lv.id,wpm:s.w,acc:s.acc});
+  if(e.key===target[pos]){sfx('tick');pos++;if(pos>=target.length){done=true;const s=stats();const b=store.get('best',{});const stars=s.acc>=98&&s.w>=25?3:s.acc>=95?2:1;const old=b[lv.id];if(!old||stars>(old.stars||0)||(stars===(old.stars||0)&&s.w>old.wpm))b[lv.id]={wpm:s.w,acc:s.acc,stars};store.set('best',b);reward(20+Math.round(s.w/2)+stars*5,`Xong chặng với ${stars} sao!`);track('finish',{mode:'go10',level:lv.id,wpm:s.w,acc:s.acc});
     tx.innerHTML+=`<div style="margin-top:10px;font:600 18px system-ui">🎉 Xong! ${s.w} từ/phút, chính xác ${s.acc}%. ${s.acc>=95?'Rất tốt!':'Hãy gõ chậm lại để ít lỗi hơn.'}</div>`;hiKey(null);return}}
-  else{err++;tx.classList.add('x')}
+  else{err++;sfx('bad');tx.classList.add('x')}
   setTimeout(()=>tx.classList.remove('x'),150);draw();stats()});
  $('#back').onclick=()=>go('go10');$('#again').onclick=()=>startGo10(lv);
 }
@@ -233,7 +320,7 @@ function startVi(mode,l){
  let idx=0,raw='',ok=0,wrong=0,t0=0;
  const box=$('#play');
  const render=()=>{
-  if(idx>=list.length){const m=(Date.now()-t0)/60000;box.innerHTML=`<h2>🎉 Xong ${list.length} cụm từ</h2><div class="mut">Đúng ${ok}/${list.length}, sai ${wrong} lần, ${Math.round((Date.now()-t0)/1000)} giây.</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">Chơi tiếp</button></div>`;track('finish',{mode,level:l,ok,wrong});$('#nx').onclick=()=>startVi(mode,l);hiKey(null);return}
+  if(idx>=list.length){const m=(Date.now()-t0)/60000;box.innerHTML=`<h2>🎉 Xong ${list.length} cụm từ</h2><div class="mut">Đúng ${ok}/${list.length}, sai ${wrong} lần, ${Math.round((Date.now()-t0)/1000)} giây.</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">Chơi tiếp</button></div>`;track('finish',{mode,level:l,ok,wrong});reward(10*ok+5*l,ok===list.length?'Gõ chuẩn không sai chữ nào!':'Cố lên, lần sau sẽ chuẩn hơn.');$('#nx').onclick=()=>startVi(mode,l);hiKey(null);return}
   const t=list[idx],keys=toKeysSentence(t,mode),shown=compose(raw,mode);
   box.innerHTML=`<div class="mut">Cụm ${idx+1}/${list.length}</div><div class="out">${esc(t)}</div><div class="hint">Phím cần gõ: ${esc(keys)}</div>
   <div class="text" style="font-size:24px;margin-top:10px">${esc(shown)||'&nbsp;'}<span class="c">&nbsp;</span></div>
@@ -243,7 +330,7 @@ function startVi(mode,l){
  render();
  onKey(e=>{ if(idx>=list.length||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Backspace'){e.preventDefault();raw=raw.slice(0,-1);render();return}
-  if(e.key==='Enter'){e.preventDefault();if(!t0)t0=Date.now();if(compose(raw,mode)===list[idx]){ok++;idx++;raw=''}else{wrong++;raw=''}render();return}
+  if(e.key==='Enter'){e.preventDefault();if(!t0)t0=Date.now();if(compose(raw,mode)===list[idx]){ok++;idx++;raw='';sfx('ok')}else{wrong++;raw='';sfx('bad')}render();return}
   if(e.key.length===1){e.preventDefault();if(!t0)t0=Date.now();raw+=e.key;
    if(compose(raw,mode)===list[idx]&&raw.replace(/ /g,'').length>=toKeysSentence(list[idx],mode).replace(/ /g,'').length-1){/* gõ đủ, chờ Enter */}
    render()}});
@@ -260,7 +347,7 @@ function viewMua(){
  const fall=$('#fall');
  const upd=()=>{$('#sc').textContent=score;$('#lf').textContent=life;$('#inp').textContent=typed||' ';
   items.forEach(it=>{const t=it.w;let m=0;while(m<typed.length&&typed[m]===t[m])m++;it.el.innerHTML=`<span class="d">${esc(t.slice(0,typed&&t.startsWith(typed)?typed.length:0))}</span>${esc(t.slice(typed&&t.startsWith(typed)?typed.length:0))}`})};
- const end=()=>{run=false;clearInterval(timer);if(score>store.get('mua',0)){store.set('mua',score);$('#bs').textContent=score}track('finish',{mode:'mua',score});fall.innerHTML=`<div style="padding:40px;text-align:center;font-size:22px;font-weight:700">Hết mạng! Điểm: ${score}</div>`};
+ const end=()=>{run=false;clearInterval(timer);if(score>store.get('mua',0)){store.set('mua',score);$('#bs').textContent=score}track('finish',{mode:'mua',score});reward(Math.round(score/20)+5,'Mưa chữ kết thúc!');fall.innerHTML=`<div style="padding:40px;text-align:center;font-size:22px;font-weight:700">Hết mạng! Điểm: ${score}</div>`};
  const tick=()=>{spawn++;if(spawn%Math.max(12,40-Math.floor(score/50))===0){const w=rnd(pool);const el=document.createElement('div');el.className='w';el.textContent=w;const x=Math.random()*(fall.clientWidth-130);el.style.left=x+'px';el.style.top='0px';fall.appendChild(el);items.push({w,el,y:0})}
   for(const it of items){it.y+=speed+Math.min(score/400,1.2);it.el.style.top=it.y+'px';}
   const lost=items.filter(it=>it.y>fall.clientHeight-34);
@@ -269,7 +356,7 @@ function viewMua(){
  $('#st').onclick=start;
  const prev=cleanup;onKey(e=>{ if(!run||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Backspace'){e.preventDefault();typed=typed.slice(0,-1);upd();return}
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();const hit=items.find(i=>i.w===typed);if(hit){hit.el.remove();items=items.filter(i=>i!==hit);score+=10*hit.w.length}typed='';upd();return}
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();const hit=items.find(i=>i.w===typed);if(hit){hit.el.remove();items=items.filter(i=>i!==hit);score+=10*hit.w.length;sfx('ok')}typed='';upd();return}
   if(e.key.length===1){e.preventDefault();typed+=e.key.toLowerCase();upd()}});
  const c2=cleanup;cleanup=()=>{clearInterval(timer);c2&&c2()};
 }
@@ -279,7 +366,7 @@ function viewPhimTat(){
  const order=[...SHORTCUTS].sort(()=>Math.random()-.5).slice(0,10);
  let i=0,ok=0,miss=0,t0=Date.now();
  const box=()=>$('#view');
- const render=()=>{ if(i>=order.length){const best=store.get('pt',0);if(ok>best)store.set('pt',ok);track('finish',{mode:'phimtat',ok});
+ const render=()=>{ if(i>=order.length){const best=store.get('pt',0);if(ok>best)store.set('pt',ok);track('finish',{mode:'phimtat',ok});reward(5*ok+10,`Đúng ngay ${ok}/10 phím tắt.`);
    box().innerHTML=`<div class="card"><h2>🎉 Xong 10 phím tắt</h2><div class="mut">Đúng ngay ${ok}/10 · ${Math.round((Date.now()-t0)/1000)} giây · kỷ lục ${Math.max(best,ok)}/10</div><div class="row" style="margin-top:12px"><button class="btn" id="re">Chơi lại</button></div></div>`;$('#re').onclick=viewPhimTat;return}
   const s=order[i];
   box().innerHTML=`<div class="card"><div class="mut">Câu ${i+1}/10</div><h2>Bạn muốn: <u>${s[0]}</u></h2><div class="mut">Hãy nhấn đúng tổ hợp phím tắt (giống trong Word, Excel, Notepad).</div><div class="text" id="rs" style="font-size:22px">Đang chờ bạn nhấn phím...</div><div class="mut" style="margin-top:8px">Bí: nhấn phím <b>?</b> để xem đáp án (không tính điểm).</div></div>`};
@@ -292,8 +379,8 @@ function viewPhimTat(){
   if(e.key==='?'){hinted=true;$('#rs').textContent='Đáp án: '+kName(key,m);return}
   const pk=e.key.length===1?e.key.toLowerCase():e.key;
   const good=pk.toLowerCase()===key.toLowerCase()&&!!e.ctrlKey===!!m.ctrl&&!!e.shiftKey===!!m.shift;
-  if(good){if(!hinted&&!s.miss)ok++;i++;hinted=false;render()}
-  else{s.miss=true;miss++;$('#rs').textContent='Bạn nhấn: '+kName(pk,{ctrl:e.ctrlKey,shift:e.shiftKey})+' - chưa đúng, thử lại.'}
+  if(good){sfx('ok');if(!hinted&&!s.miss)ok++;i++;hinted=false;render()}
+  else{sfx('bad');s.miss=true;miss++;$('#rs').textContent='Bạn nhấn: '+kName(pk,{ctrl:e.ctrlKey,shift:e.shiftKey})+' - chưa đúng, thử lại.'}
  });
 }
 
@@ -315,12 +402,12 @@ function viewSoan(){
  <div class="mut" style="margin-top:8px">Muốn dùng Word, Excel bản quyền đầy đủ trên máy? <a href="https://laptopplus.vn/?utm_source=go-phim-viet&utm_medium=game&utm_campaign=office" target="_blank" rel="noopener">Xem phần mềm Office tại laptopplus.vn</a>.</div></div>`;
  const ed=$('#ed');let finished=false;
  const check=()=>{let n=0;TASKS.forEach((x,i)=>{const li=$('#t'+i);const g=x.ok(ed.innerHTML,ed.innerText);if(g){n++}li.classList.toggle('ok',g);li.firstChild.textContent=(g?'☑ ':'☐ ')+li.textContent.slice(2)});
-  $('#msg').textContent=`Hoàn thành ${n}/${TASKS.length} việc`;if(n===TASKS.length&&!finished){finished=true;$('#msg').textContent='🎉 Xuất sắc! Bạn đã làm đủ 6 việc soạn thảo cơ bản.';track('finish',{mode:'soan'})}};
+  $('#msg').textContent=`Hoàn thành ${n}/${TASKS.length} việc`;if(n===TASKS.length&&!finished){finished=true;$('#msg').textContent='🎉 Xuất sắc! Bạn đã làm đủ 6 việc soạn thảo cơ bản.';track('finish',{mode:'soan'});reward(40,'Bạn soạn thảo rất chuẩn!')}};
  ed.addEventListener('input',check);document.addEventListener('selectionchange',()=>{if(cur==='soan')check()});
  setInterval(()=>{},1e9);
 }
 
-mountTabs();go('go10');
+mountTabs();renderBar();go('hom');
 if(typeof window!=='undefined')window.__gpv={compose,toKeysSentence,composeWord};
 </script>
 </body>
