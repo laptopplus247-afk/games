@@ -355,6 +355,8 @@ age=store.get("age",1);mute=store.get("mute",false);
 document.querySelectorAll("#age button").forEach(x=>x.classList.toggle("on",+x.dataset.a===age));
 $("#snd").textContent=mute?"🔇":"🔊";
 renderHome();loadExtra();
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"be-thong-minh",height:document.documentElement.scrollHeight},"*")}catch(e){}}
+addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
 </script>
 </body>
 </html>
