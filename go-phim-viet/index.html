@@ -11,6 +11,7 @@
 :root{--bg:#f4f7fc;--card:#fff;--ink:#16233a;--mut:#5b6b85;--pri:#1f5fd0;--ok:#1a8f4c;--bad:#d33;--tile:#e8efff;--line:#d5deee;--hi:#ffe08a}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1624;--card:#18223a;--ink:#e8eefc;--mut:#9aa9c6;--pri:#6b9bff;--ok:#4cd08a;--bad:#ff6b6b;--tile:#22304f;--line:#2c3b5e;--hi:#7a5d00}}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center}
+html.emb body{min-height:0}
 main{width:100%;max-width:860px;padding:16px 16px 48px}
 h1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:0 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
@@ -39,7 +40,7 @@ button{font:inherit;cursor:pointer}
 .xp{height:8px;background:var(--tile);border-radius:9px;overflow:hidden;margin-top:4px;width:150px}.xp i{display:block;height:100%;background:var(--pri)}
 .pill{display:inline-block;background:var(--tile);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pri);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:9;box-shadow:0 4px 14px #0004}
-.lv.lock{opacity:.5}.stars2{letter-spacing:2px}
+.lv.lock,.tab.lock{opacity:.5}.stars2{letter-spacing:2px}
 .warn{background:var(--hi);border-radius:10px;padding:10px;margin-top:10px;display:none;color:var(--ink)}
 .fall{position:relative;height:300px;background:var(--tile);border-radius:12px;overflow:hidden;margin-top:10px}
 .w{position:absolute;padding:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:99px;font:600 18px ui-monospace,Consolas,monospace}
@@ -63,6 +64,7 @@ Bạn đang học để đi làm hoặc đi học? Máy cũ chạy Windows ổn 
 </main>
 <script>
 "use strict";
+try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){}
 /* ---------- tiện ích ---------- */
 const $=(s,r=document)=>r.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('gpv_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gpv_'+k,JSON.stringify(v))}catch(e){}}};
@@ -198,24 +200,28 @@ function hiKey(c){document.querySelectorAll('.k.n').forEach(e=>e.classList.remov
 const LEVELS=[
  {id:'hang-co-so',name:'Hàng phím cơ sở',sub:'a s d f  j k l ;',pool:['asdf','jkl;','fjdk','sla;','dad','fall','ask','lass','flask','salad','add','alas','dash','flash']},
  {id:'hang-tren',name:'Hàng phím trên',sub:'q w e r t y u i o p',pool:['water','tower','quiet','report','prefer','type','power','write','you','tree','pure','port','pretty','where']},
- {id:'hang-duoi',name:'Hàng phím dưới',sub:'z x c v b n m',pool:['zoom','box','vibe','cabin','mix','combo','climb','banana','brave','next','vector','canvas','excel','zinc']},
+ {id:'hang-duoi',name:'Hàng phím dưới',sub:'z x c v b n m',pool:['zoom','box','vibe','cabin','mix','combo','climb','banana','brave','next','vector','canvas','zinc','maze']},
  {id:'tu-thong-dung',name:'Từ thông dụng',sub:'tiếng Anh văn phòng',pool:['file','folder','print','copy','paste','email','window','table','save','format','search','laptop','keyboard','office','document','word','sheet','slide']},
  {id:'so',name:'Hàng số và dấu',sub:'0-9 , . ;',pool:['2025','1234','7890','56,40','3.14','100;200','45-67','2026','0909','12,5','88.9','1a2b']},
- {id:'cau',name:'Câu hoàn chỉnh',sub:'câu tiếng Anh',pool:['the quick brown fox jumps over the lazy dog','pack my box with five dozen liquor jugs','how vexingly quick daft zebras jump','sphinx of black quartz judge my vow','practice makes perfect every day']}
+ {id:'cau',name:'Câu hoàn chỉnh',sub:'câu tiếng Anh',n:3,pool:['the quick brown fox jumps over the lazy dog','pack my box with five dozen liquor jugs','how vexingly quick daft zebras jump','sphinx of black quartz judge my vow','practice makes perfect every day']},
+ {id:'nhanh-1',name:'Tốc độ 15',sub:'20 từ, đạt 15 từ/phút',n:20,goal:15,pool:['file','folder','print','copy','paste','email','window','table','save','format','search','laptop','keyboard','office','document','word','sheet','slide','water','power','write','report','quiet','vector','canvas']},
+ {id:'dau-cau',name:'Chữ hoa và dấu câu',sub:'Shift, dấu phẩy, chấm, hỏi',n:3,goal:15,pool:['Hello, world!','Please save the file, then print it.','Is this the final report? Yes, it is.','Dear Sir, I am writing to apply for the job.','Total: 1,250 USD (tax included).','Meeting at 9:30 on Monday; bring your laptop.']},
+ {id:'nhanh-2',name:'Tốc độ 25',sub:'25 từ, đạt 25 từ/phút',n:25,goal:25,pool:['keyboard','document','calendar','password','internet','network','monitor','printer','browser','software','storage','battery','graphics','windows','download','update','install','shortcut','spreadsheet','presentation']},
+ {id:'chuyen-gia',name:'Chuyên gia 40',sub:'3 câu dài, đạt 40 từ/phút',n:3,goal:40,pool:['a good typist keeps the eyes on the screen and lets the fingers find the keys by feel','regular practice every single day builds speed and accuracy much faster than long rare sessions','before you send the report please check the numbers, save a copy, and back up the folder']}
 ];
 const VI={
- easy:['xin chào','cảm ơn','Việt Nam','Hà Nội','máy tính','bàn phím','học tập','văn bản','tài liệu','thành phố','con người','công việc','gia đình','bạn bè','sức khỏe'],
- mid:['trường đại học','soạn thảo văn bản','bảng tính điện tử','phần mềm bản quyền','màn hình cảm ứng','Đường phố Hà Nội','Nguyễn Thị Hương','chúc mừng năm mới','thông tin cá nhân','lập trình viên'],
- hard:['Người Việt Nam yêu nước','thư viện quốc gia','bản quyền phần mềm','quản lý cửa hàng','nghiệp vụ kế toán','khuyến mãi đặc biệt','hướng dẫn sử dụng','tuyển sinh đại học','chuyên nghiệp tận tâm']
+ easy:['học sinh','giáo viên','cô giáo','bố mẹ','ngôi nhà','buổi sáng','đồng hồ','cái bàn','quyển sách','chiếc mũ','xin chào','cảm ơn','Việt Nam','Hà Nội','máy tính','bàn phím','học tập','văn bản','tài liệu','thành phố','con người','công việc','gia đình','bạn bè','sức khỏe'],
+ mid:['trường tiểu học','nhà hàng ngon','mùa xuân ấm áp','sân bay Nội Bài','cuộc sống mới','bữa cơm gia đình','tình bạn đẹp','con đường quen thuộc','buổi hòa nhạc','Thành phố Hồ Chí Minh','trường đại học','soạn thảo văn bản','bảng tính điện tử','phần mềm bản quyền','màn hình cảm ứng','Đường phố Hà Nội','Nguyễn Thị Hương','chúc mừng năm mới','thông tin cá nhân','lập trình viên'],
+ hard:['trí tuệ nhân tạo','công nghệ thông tin','kỹ năng giao tiếp','chương trình khuyến mãi','dịch vụ chăm sóc khách hàng','thương hiệu uy tín','bảo hành chính hãng','thanh toán khi nhận hàng','Người Việt Nam yêu nước','thư viện quốc gia','bản quyền phần mềm','quản lý cửa hàng','nghiệp vụ kế toán','khuyến mãi đặc biệt','hướng dẫn sử dụng','tuyển sinh đại học','chuyên nghiệp tận tâm']
 };
-const SHORTCUTS=[
- ['Sao chép','c',{ctrl:1}],['Dán','v',{ctrl:1}],['Cắt','x',{ctrl:1}],['Hoàn tác (quay lại bước trước)','z',{ctrl:1}],['Làm lại (Redo)','y',{ctrl:1}],
- ['Chọn tất cả','a',{ctrl:1}],['In đậm','b',{ctrl:1}],['In nghiêng','i',{ctrl:1}],['Gạch chân','u',{ctrl:1}],['Lưu tệp','s',{ctrl:1}],
- ['Tìm kiếm trong văn bản','f',{ctrl:1}],['In tài liệu','p',{ctrl:1}],['Về đầu dòng','Home',{}],['Về cuối dòng','End',{}],['Chọn từ con trỏ đến cuối dòng','End',{shift:1}],
- ['Về đầu văn bản','Home',{ctrl:1}],['Nhảy sang từ kế (qua phải)','ArrowRight',{ctrl:1}],['Chọn cả từ bên phải','ArrowRight',{ctrl:1,shift:1}]
+const PACKS=[
+ {name:'Cơ bản',sub:'sao chép, dán, lưu, in',list:[['Sao chép','c',{ctrl:1}],['Dán','v',{ctrl:1}],['Cắt','x',{ctrl:1}],['Hoàn tác (quay lại bước trước)','z',{ctrl:1}],['Làm lại (Redo)','y',{ctrl:1}],['Chọn tất cả','a',{ctrl:1}],['In đậm','b',{ctrl:1}],['In nghiêng','i',{ctrl:1}],['Gạch chân','u',{ctrl:1}],['Lưu tệp','s',{ctrl:1}],['Tìm kiếm trong văn bản','f',{ctrl:1}],['In tài liệu','p',{ctrl:1}]]},
+ {name:'Di chuyển và chọn',sub:'Home, End, Shift, Ctrl + mũi tên',list:[['Về đầu dòng','Home',{}],['Về cuối dòng','End',{}],['Chọn từ con trỏ đến cuối dòng','End',{shift:1}],['Về đầu văn bản','Home',{ctrl:1}],['Về cuối văn bản','End',{ctrl:1}],['Nhảy sang từ kế (qua phải)','ArrowRight',{ctrl:1}],['Nhảy về từ trước (qua trái)','ArrowLeft',{ctrl:1}],['Chọn cả từ bên phải','ArrowRight',{ctrl:1,shift:1}],['Chọn cả từ bên trái','ArrowLeft',{ctrl:1,shift:1}],['Chọn từ con trỏ đến đầu văn bản','Home',{ctrl:1,shift:1}],['Chọn từ con trỏ đến cuối văn bản','End',{ctrl:1,shift:1}],['Xóa cả từ phía trước','Backspace',{ctrl:1}],['Xóa cả từ phía sau','Delete',{ctrl:1}]]},
+ {name:'Word nâng cao',sub:'căn lề, thay thế, ngắt trang',list:[['Căn giữa đoạn','e',{ctrl:1}],['Thay thế chữ','h',{ctrl:1}],['Chèn liên kết','k',{ctrl:1}],['Ngắt sang trang mới','Enter',{ctrl:1}],['Mở tệp','o',{ctrl:1}],['Lưu tệp','s',{ctrl:1}],['Hoàn tác','z',{ctrl:1}],['Làm lại','y',{ctrl:1}],['Xóa cả từ phía trước','Backspace',{ctrl:1}]]},
+ {name:'Excel',sub:'ô, hàng, cột, bộ lọc',list:[['Sửa nội dung trong ô','F2',{}],['Lặp lại thao tác vừa làm','F4',{}],['Chọn cả cột','Space',{ctrl:1}],['Chọn cả hàng','Space',{shift:1}],['Về ô A1','Home',{ctrl:1}],['Nhảy tới ô cuối vùng dữ liệu','End',{ctrl:1}],['Nhảy xuống cuối vùng dữ liệu','ArrowDown',{ctrl:1}],['Nhảy sang phải cuối vùng dữ liệu','ArrowRight',{ctrl:1}],['Bật tắt bộ lọc','l',{ctrl:1,shift:1}],['Điền nội dung ô trên xuống ô dưới','d',{ctrl:1}],['Mở hộp định dạng ô','1',{ctrl:1}]]}
 ];
-const KN={ArrowRight:'→',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓'};
-function kName(k,m){return (m.ctrl?'Ctrl + ':'')+(m.shift?'Shift + ':'')+(k.length===1?k.toUpperCase():(KN[k]||k))}
+const KN={ArrowRight:'→',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',Space:'Cách'};
+function kName(k,m){return (m.ctrl?'Ctrl + ':'')+(m.shift?'Shift + ':'')+(KN[k]||(k.length===1?k.toUpperCase():k))}
 
 /* ---------- khung chính ---------- */
 const TABS=[['hom','Hôm nay'],['go10','Luyện 10 ngón'],['telex','Gõ Telex'],['vni','Gõ VNI'],['mua','Mưa chữ'],['phimtat','Phím tắt'],['soan','Bài soạn thảo']];
@@ -234,9 +240,11 @@ function onKey(fn){const h=e=>fn(e);window.addEventListener('keydown',h,true);co
 
 /* ---------- 0. Thử thách hôm nay ---------- */
 const DAILY=['Có công mài sắt có ngày nên kim','Học một biết mười','Đi một ngày đàng học một sàng khôn','Có chí thì nên','Ăn quả nhớ kẻ trồng cây','Uống nước nhớ nguồn','Lá lành đùm lá rách','Thất bại là mẹ thành công','Không thầy đố mày làm nên','Gần mực thì đen gần đèn thì rạng','Một cây làm chẳng nên non ba cây chụm lại nên hòn núi cao','Nước chảy đá mòn','Tốt gỗ hơn tốt nước sơn','Có làm thì mới có ăn','Chậm mà chắc','Hãy lưu tệp trước khi tắt máy tính','Bản quyền phần mềm giúp máy chạy an toàn','Gõ đúng mười ngón giúp làm việc nhanh hơn','Sao lưu dữ liệu quan trọng mỗi tuần','Đặt mật khẩu mạnh để bảo vệ tài khoản','Hà Nội mùa thu rất đẹp','Cảm ơn bạn đã luyện tập hôm nay','Mỗi ngày tiến bộ một chút','Kiên trì luyện tập sẽ gõ nhanh hơn','Học gõ phím cũng cần thời gian','Chúc bạn một ngày làm việc hiệu quả','Hãy nghỉ mắt sau hai mươi phút nhìn màn hình','Ngồi thẳng lưng khi gõ phím','Cẩn tắc vô áy náy','Có thực mới vực được đạo'];
+const D0=Math.floor(Date.UTC(2026,11,2)/864e5);
+function dailyOf(){const i=Math.max(0,dayNum()-D0+(D0%30));return DAILY[i<DAILY.length?i:i%DAILY.length]}
 function dayNum(d){d=d||new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 function viewHom(){
- const today=dayKey(),sentence=DAILY[dayNum()%DAILY.length],p=prof(),done=p.daily[today];
+ const today=dayKey(),sentence=dailyOf(),p=prof(),done=p.daily[today];
  let mode=store.get('dmode','telex');
  const box=$('#view');
  const tail=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
@@ -270,23 +278,24 @@ function viewHom(){
    const grid=want.map((w,i)=>{if(got[i]===w)return '🟩';wrong++;return '🟥'}).join('')+(got.length>want.length?'🟥':'');if(got.length>want.length)wrong++;
    const secs=Math.max(1,Math.round((Date.now()-t0)/1000));const keysN=toKeysSentence(sentence,mode).length;
    const stars=wrong===0?(secs<=keysN*0.6?3:2):1;const res={stars,secs,wrong,grid};
-   over=true;const q=prof();q.daily[today]=res;store.set('prof',q);track('finish',{mode:'daily',stars,secs,wrong});
+   over=true;const q=prof();q.daily[today]=res;store.set('prof',q);track('finish',{mode:'daily',stars,secs,wrong});track('daily_complete',{stars,secs,wrong,streak:prof().streak});
    reward(30+stars*10,stars===3?'Tuyệt vời, 3 sao!':stars===2?'Chuẩn rồi, thêm chút tốc độ nữa là 3 sao.':'Hoàn thành! Mai thử lại để đạt sao cao hơn.');
    showDone(res);return}
-  if(e.key.length===1){e.preventDefault();if(!t0)t0=Date.now();raw+=e.key;sfx('tick');render()}});
+  if(e.key.length===1){e.preventDefault();if(!t0){t0=Date.now();track('daily_start',{})}raw+=e.key;sfx('tick');render()}});
 }
 
 /* ---------- 1. luyện 10 ngón ---------- */
 function viewGo10(){
  const best=store.get('best',{});
- const open=i=>i===0||(best[LEVELS[i-1].id]&&best[LEVELS[i-1].id].acc>=90);
- $('#view').innerHTML=`<div class="card"><h2>Bản đồ luyện gõ</h2><div class="mut">Đặt hai ngón trỏ lên phím F và J (có gờ nổi). Gõ đúng từ 90% trở lên để mở chặng kế tiếp. 3 sao: chính xác 98% và từ 25 từ/phút.</div>
- <div class="grid">${LEVELS.map((l,i)=>{const b=best[l.id],ok=open(i);return `<button class="lv ${ok?'':'lock'}" data-id="${l.id}" data-ok="${ok?1:0}"><b>${ok?'':'🔒 '}Chặng ${i+1}: ${l.name}</b><span>${l.sub}</span><br><span class="stars2">${b?'⭐'.repeat(b.stars||1)+'☆'.repeat(3-(b.stars||1)):'☆☆☆'}</span> <span>${b?`${b.wpm} từ/phút, ${b.acc}%`:(ok?'Chưa chơi':'Cần chặng trước đạt 90%')}</span></button>`}).join('')}</div></div>`;
+ const passed=b=>b&&(b.pass!==undefined?b.pass:b.acc>=90);const open=i=>i===0||passed(best[LEVELS[i-1].id]);
+ $('#view').innerHTML=`<div class="card"><h2>Bản đồ luyện gõ</h2><div class="mut">Đặt hai ngón trỏ lên phím F và J (có gờ nổi). Gõ đúng từ 90% và đạt mục tiêu tốc độ để mở chặng kế tiếp. Càng về sau càng nhiều chữ, càng cần nhanh. 3 sao: chính xác 98% và vượt mục tiêu.</div>
+ <div class="grid">${LEVELS.map((l,i)=>{const b=best[l.id],ok=open(i);return `<button class="lv ${ok?'':'lock'}" data-id="${l.id}" data-ok="${ok?1:0}"><b>${ok?'':'🔒 '}Chặng ${i+1}: ${l.name}</b><span>${l.sub}</span><br><span class="stars2">${b?'⭐'.repeat(b.stars||1)+'☆'.repeat(3-(b.stars||1)):'☆☆☆'}</span> <span>${b?`${b.wpm} từ/phút, ${b.acc}%`:(ok?'Chưa chơi':'Cần qua chặng trước')}</span>${l.goal?`<br><span>Mục tiêu ${l.goal} từ/phút</span>`:''}</button>`}).join('')}</div></div>`;
  $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(b){if(b.dataset.ok==='1')startGo10(LEVELS.find(l=>l.id===b.dataset.id));else{sfx('bad');say('Chặng này đang khóa. Gõ đúng từ 90% ở chặng trước nhé!')}}}
 }
 function startGo10(lv){
- const words=[];const n=lv.id==='cau'?3:14;for(let i=0;i<n;i++)words.push(rnd(lv.pool));
- const target=words.join(lv.id==='cau'?' ':' ');
+ if(cleanup){cleanup();cleanup=null}
+ const words=[];const n=lv.n||14;for(let i=0;i<n;i++)words.push(rnd(lv.pool));
+ const target=words.join(' ');track('level_start',{mode:'go10',level:lv.id});
  let pos=0,err=0,t0=0,done=false;
  $('#view').innerHTML=`<div class="card"><h2>${lv.name}</h2><div class="text" id="tx"></div>
  <div class="stat"><div><b id="s1">0</b>từ/phút</div><div><b id="s2">100%</b>chính xác</div><div><b id="s3">0</b>lỗi</div></div>${kbHTML()}
@@ -297,118 +306,189 @@ function startGo10(lv){
  draw();
  onKey(e=>{ if(done||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return; e.preventDefault();
   if(!t0)t0=Date.now();
-  if(e.key===target[pos]){sfx('tick');pos++;if(pos>=target.length){done=true;const s=stats();const b=store.get('best',{});const stars=s.acc>=98&&s.w>=25?3:s.acc>=95?2:1;const old=b[lv.id];if(!old||stars>(old.stars||0)||(stars===(old.stars||0)&&s.w>old.wpm))b[lv.id]={wpm:s.w,acc:s.acc,stars};store.set('best',b);reward(20+Math.round(s.w/2)+stars*5,`Xong chặng với ${stars} sao!`);track('finish',{mode:'go10',level:lv.id,wpm:s.w,acc:s.acc});
-    tx.innerHTML+=`<div style="margin-top:10px;font:600 18px system-ui">🎉 Xong! ${s.w} từ/phút, chính xác ${s.acc}%. ${s.acc>=95?'Rất tốt!':'Hãy gõ chậm lại để ít lỗi hơn.'}</div>`;hiKey(null);return}}
+  if(e.key===target[pos]){sfx('tick');pos++;if(pos>=target.length){done=true;const s=stats();const b=store.get('best',{});const goal=lv.goal||0;const pass=s.acc>=90&&s.w>=goal;const stars=!pass?0:(s.acc>=98&&s.w>=Math.max(25,goal+5)?3:s.acc>=95?2:1);const old=b[lv.id];const sc=x=>(x.pass?1000:0)+(x.stars||0)*100+x.wpm;const cand={wpm:s.w,acc:s.acc,stars,pass};if(!old||sc(cand)>sc(old))b[lv.id]=cand;track('level_complete',{mode:'go10',level:lv.id,wpm:s.w,acc:s.acc,stars,pass});if(pass&&!old)track('tier_unlock',{mode:'go10',level:lv.id});store.set('best',b);reward(20+Math.round(s.w/2)+stars*5,pass?`Qua chặng với ${stars} sao!`:`Chưa qua: cần chính xác 90% và ${goal||0} từ/phút. Thử lại nhé!`);track('finish',{mode:'go10',level:lv.id,wpm:s.w,acc:s.acc});
+    tx.innerHTML+=`<div style="margin-top:10px;font:600 18px system-ui">🎉 Xong! ${s.w} từ/phút, chính xác ${s.acc}%. ${pass?'Qua chặng, chặng kế đã mở!':(s.acc<90?'Hãy gõ chậm lại để ít lỗi hơn.':'Đủ chính xác, cần gõ nhanh hơn.')}</div>`;hiKey(null);return}}
   else{err++;sfx('bad');tx.classList.add('x')}
   setTimeout(()=>tx.classList.remove('x'),150);draw();stats()});
  $('#back').onclick=()=>go('go10');$('#again').onclick=()=>startGo10(lv);
 }
 
-/* ---------- 2/3. Telex / VNI ---------- */
+/* ---------- 2/3. Telex / VNI: 12 chặng ---------- */
+const POOL={p1:VI.easy,p2:VI.mid,p3:VI.hard,p4:DAILY};
+const NEWC={p1:0,p2:0,p3:0,p4:0,mua:0};
+const STAGES=[
+ {p:'p1',n:4,hint:1,kb:1,t:0,name:'Từ đơn giản'},{p:'p1',n:5,hint:1,kb:1,t:0,name:'Thêm vài từ'},{p:'p1',n:6,hint:1,kb:0,t:0,name:'Bỏ bàn phím ảo'},
+ {p:'p2',n:5,hint:1,kb:1,t:0,name:'Cụm từ'},{p:'p2',n:5,hint:1,kb:0,t:0,name:'Cụm từ, không bàn phím'},{p:'p2',n:6,hint:0,kb:0,t:0,name:'Không gợi ý phím'},
+ {p:'p3',n:5,hint:0,kb:0,t:30,name:'Chạy đua 30 giây'},{p:'p3',n:6,hint:0,kb:0,t:24,name:'Chạy đua 24 giây'},{p:'p3',n:6,hint:0,kb:0,t:18,name:'Chạy đua 18 giây'},
+ {p:'p4',n:3,hint:0,kb:0,t:40,name:'Câu dài'},{p:'p4',n:4,hint:0,kb:0,t:32,name:'Câu dài, thời gian ngắn'},{p:'p4',n:5,hint:0,kb:0,t:26,name:'Cao thủ gõ tiếng Việt'}];
 function viewVi(mode){
  const name=mode==='telex'?'Telex':'VNI';
  const guide=mode==='telex'?'aa=â, aw=ă, ee=ê, oo=ô, ow=ơ, uw=ư, dd=đ · dấu: s=sắc, f=huyền, r=hỏi, x=ngã, j=nặng':'a6=â, e6=ê, o6=ô, a8=ă, o7=ơ, u7=ư, d9=đ · dấu: 1=sắc, 2=huyền, 3=hỏi, 4=ngã, 5=nặng';
- const lvl=store.get('vilvl_'+mode,0);
- $('#view').innerHTML=`<div class="card"><h2>Gõ tiếng Việt kiểu ${name}</h2><div class="mut">Game có sẵn bộ gõ ${name} riêng nên không cần bật Unikey. Gõ chữ cái và dấu liền sau từ, ví dụ ${mode==='telex'?'"vieetj" hoặc "vieejt" ra "việt"':'"vie6t5" ra "việt"'}.<br>${guide}</div>
- <div class="row" id="lvl" style="display:flex;gap:6px;margin-top:10px"><button class="tab" data-l="0">Dễ</button><button class="tab" data-l="1">Vừa</button><button class="tab" data-l="2">Khó</button></div></div>
- <div class="card" id="play"></div>`;
- const setL=l=>{store.set('vilvl_'+mode,l);document.querySelectorAll('#lvl .tab').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));startVi(mode,l)};
- $('#lvl').onclick=e=>{const b=e.target.closest('.tab');if(b)setL(+b.dataset.l)};setL(lvl);
+ const rec=store.get('vs_'+mode,{});
+ const open=i=>i===0||(rec[i-1]||0)>=2;
+ $('#view').innerHTML=`<div class="card"><h2>Gõ tiếng Việt kiểu ${name}: 12 chặng</h2><div class="mut">Game có sẵn bộ gõ ${name} riêng nên không cần bật Unikey. ${mode==='telex'?'Ví dụ "vieetj" hoặc "vieejt" ra "việt".':'Ví dụ "vie6t5" ra "việt".'}<br>${guide}<br>Qua chặng khi đúng từ 80% số cụm. Chặng càng cao càng ít gợi ý, càng ít thời gian.</div>
+ <div class="grid">${STAGES.map((g,i)=>`<button class="lv ${open(i)?'':'lock'}" data-i="${i}" data-ok="${open(i)?1:0}"><b>${open(i)?'':'🔒 '}Chặng ${i+1}${NEWC[g.p]?' 🆕':''}</b><span>${g.name}</span><br><span class="stars2">${'⭐'.repeat(rec[i]||0)+'☆'.repeat(3-(rec[i]||0))}</span> <span>${g.n} cụm${g.t?`, ${g.t}s/cụm`:''}</span></button>`).join('')}</div></div>`;
+ $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.ok==='1')startVi(mode,+b.dataset.i);else{sfx('bad');say('Chặng này đang khóa. Qua chặng trước với ít nhất 2 sao nhé!')}}
 }
-function startVi(mode,l){
- const pool=[VI.easy,VI.mid,VI.hard][l];const list=[];while(list.length<5){const w=rnd(pool);if(!list.includes(w))list.push(w)}
- let idx=0,raw='',ok=0,wrong=0,t0=0;
- const box=$('#play');
+function startVi(mode,si){
+ if(cleanup){cleanup();cleanup=null}
+ const S=STAGES[si],pool=POOL[S.p];const list=[];let guard=0;while(list.length<S.n&&guard++<200){const w=rnd(pool);if(!list.includes(w))list.push(w)}
+ let idx=0,raw='',ok=0,wrong=0,left=S.t,tm=null;
+ track('level_start',{mode,stage:si+1});
+ const box=$('#view');
+ const finish=()=>{clearInterval(tm);const stars=ok===S.n?3:ok>=S.n*0.8?2:1;const pass=stars>=2;const rec=store.get('vs_'+mode,{});const first=!(rec[si]>=2)&&pass;if((rec[si]||0)<(pass?stars:0))rec[si]=pass?stars:rec[si]||0;store.set('vs_'+mode,rec);
+  track('level_complete',{mode,stage:si+1,ok,total:S.n,stars,pass});if(first&&si<11)track('tier_unlock',{mode,stage:si+2});
+  reward(10*ok+5*si+(pass?15:0),pass?(stars===3?'Chuẩn không sai chữ nào!':'Qua chặng!'):'Chưa qua, thử lại nhé.');
+  box.innerHTML=`<div class="card"><h2>${pass?'🎉 Qua chặng '+(si+1):'Chưa qua chặng '+(si+1)}</h2><div style="font-size:30px">${'⭐'.repeat(pass?stars:0)+'☆'.repeat(3-(pass?stars:0))}</div><div class="mut">Đúng ${ok}/${S.n} cụm, sai hoặc hết giờ ${wrong}. Cần đúng ít nhất ${Math.ceil(S.n*0.8)}/${S.n}.</div>
+  <div class="row" style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="nx">${pass&&si<11?'Chặng '+(si+2):'Chơi lại'}</button><button class="btn alt" id="mp">Bản đồ chặng</button></div></div>`;
+  $('#nx').onclick=()=>startVi(mode,pass&&si<11?si+1:si);$('#mp').onclick=()=>viewVi(mode);hiKey(null)};
  const render=()=>{
-  if(idx>=list.length){const m=(Date.now()-t0)/60000;box.innerHTML=`<h2>🎉 Xong ${list.length} cụm từ</h2><div class="mut">Đúng ${ok}/${list.length}, sai ${wrong} lần, ${Math.round((Date.now()-t0)/1000)} giây.</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">Chơi tiếp</button></div>`;track('finish',{mode,level:l,ok,wrong});reward(10*ok+5*l,ok===list.length?'Gõ chuẩn không sai chữ nào!':'Cố lên, lần sau sẽ chuẩn hơn.');$('#nx').onclick=()=>startVi(mode,l);hiKey(null);return}
+  if(idx>=list.length){finish();return}
   const t=list[idx],keys=toKeysSentence(t,mode),shown=compose(raw,mode);
-  box.innerHTML=`<div class="mut">Cụm ${idx+1}/${list.length}</div><div class="out">${esc(t)}</div><div class="hint">Phím cần gõ: ${esc(keys)}</div>
+  box.innerHTML=`<div class="card"><div class="mut">Chặng ${si+1}: ${S.name} · Cụm ${idx+1}/${S.n}${S.t?` · còn <b id="tm">${Math.ceil(left)}</b> giây`:''}</div><div class="out">${esc(t)}</div>${S.hint?`<div class="hint">Phím cần gõ: ${esc(keys)}</div>`:'<div class="mut">Không có gợi ý phím: tự nhớ cách gõ nhé!</div>'}
   <div class="text" style="font-size:24px;margin-top:10px">${esc(shown)||'&nbsp;'}<span class="c">&nbsp;</span></div>
-  <div class="mut">Gõ xong nhấn Enter. Xóa lỗi bằng Backspace. Đang gõ: <code>${esc(raw)}</code></div>${kbHTML()}`;
-  hiKey(keys[raw.length]);
+  <div class="mut">Gõ xong nhấn Enter. Xóa lỗi bằng Backspace.</div>${S.kb?kbHTML():''}</div>`;
+  if(S.kb)hiKey(keys[raw.length]);
  };
+ const next=good=>{if(good){ok++;sfx('ok')}else{wrong++;sfx('bad')}idx++;raw='';left=S.t;render()};
  render();
+ if(S.t){tm=setInterval(()=>{left-=0.25;const e=$('#tm');if(e)e.textContent=Math.max(0,Math.ceil(left));if(left<=0&&idx<list.length)next(false)},250)}
  onKey(e=>{ if(idx>=list.length||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Backspace'){e.preventDefault();raw=raw.slice(0,-1);render();return}
-  if(e.key==='Enter'){e.preventDefault();if(!t0)t0=Date.now();if(compose(raw,mode)===list[idx]){ok++;idx++;raw='';sfx('ok')}else{wrong++;raw='';sfx('bad')}render();return}
-  if(e.key.length===1){e.preventDefault();if(!t0)t0=Date.now();raw+=e.key;
-   if(compose(raw,mode)===list[idx]&&raw.replace(/ /g,'').length>=toKeysSentence(list[idx],mode).replace(/ /g,'').length-1){/* gõ đủ, chờ Enter */}
-   render()}});
+  if(e.key==='Enter'){e.preventDefault();next(compose(raw,mode)===list[idx]);return}
+  if(e.key.length===1){e.preventDefault();raw+=e.key;render()}});
+ const c3=cleanup;cleanup=()=>{clearInterval(tm);c3&&c3()};
 }
 
-/* ---------- 4. Mưa chữ ---------- */
+/* ---------- 4. Mưa chữ: 4 mức ---------- */
+const MUAD=[{n:'Dễ',sp:.5,gap:46,min:2,max:5},{n:'Vừa',sp:.8,gap:38,min:5,max:7},{n:'Khó',sp:1.1,gap:30,min:7,max:9},{n:'Siêu khó',sp:1.5,gap:24,min:8,max:14}];
+const MUAX=[];
+function muaWords(d){const all=new Set();LEVELS.forEach(l=>l.pool.forEach(x=>x.split(' ').forEach(w=>{if(/^[a-z]+$/.test(w))all.add(w)})));MUAX.forEach(w=>all.add(w));
+ let a=[...all].filter(w=>w.length>=d.min&&w.length<=d.max);if(d.n==='Siêu khó')a=a.concat(LEVELS[4].pool.filter(x=>/^[0-9a-z]+$/.test(x)));return a.length>5?a:[...all]}
 function viewMua(){
- $('#view').innerHTML=`<div class="card"><h2>Mưa chữ</h2><div class="mut">Từ rơi xuống, gõ đúng từ rồi nhấn khoảng trắng hoặc Enter để xóa. Từ chạm đáy là mất 1 mạng (có 5 mạng).</div>
- <div class="stat"><div><b id="sc">0</b>điểm</div><div><b id="lf">5</b>mạng</div><div><b id="bs">${store.get('mua',0)}</b>kỷ lục</div></div>
- <div class="fall" id="fall"></div><div class="text" id="inp">&nbsp;</div>
- <div class="row" style="margin-top:12px"><button class="btn" id="st">Bắt đầu</button></div></div>`;
- let items=[],score=0,life=5,typed='',timer=null,spawn=0,speed=0.6,run=false;
- const pool=[].concat(LEVELS[3].pool,LEVELS[0].pool.slice(5),LEVELS[1].pool);
+ const rec=store.get('mua2',{});const open=i=>i===0||(rec[MUAD[i-1].n]||0)>=200;
+ $('#view').innerHTML=`<div class="card"><h2>Mưa chữ</h2><div class="mut">Từ rơi xuống, gõ đúng từ rồi nhấn khoảng trắng hoặc Enter để xóa. Từ chạm đáy mất 1 mạng (có 5 mạng). Đạt 200 điểm ở mức trước để mở mức sau. ${NEWC.mua?'🆕 Có từ mới tuần này.':''}</div>
+ <div class="row" id="dl" style="display:flex;gap:6px;margin-top:10px">${MUAD.map((d,i)=>`<button class="tab ${open(i)?'':'lock'}" data-i="${i}">${open(i)?'':'🔒 '}${d.n} <small>(${rec[d.n]||0})</small></button>`).join('')}</div></div><div id="game"></div>`;
+ $('#dl').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;const i=+b.dataset.i;if(!open(i)){sfx('bad');say('Mức này đang khóa. Đạt 200 điểm ở mức trước nhé!');return}startMua(i)};
+}
+function startMua(di){
+ if(cleanup){cleanup();cleanup=null}
+ const D=MUAD[di],pool=muaWords(D);
+ track('level_start',{mode:'mua',level:D.n});
+ $('#game').innerHTML=`<div class="card"><div class="stat"><div><b id="sc">0</b>điểm</div><div><b id="lf">5</b>mạng</div><div><b id="bs">${store.get('mua2',{})[D.n]||0}</b>kỷ lục ${D.n}</div></div>
+ <div class="fall" id="fall"></div><div class="text" id="inp">&nbsp;</div><div class="row" style="margin-top:12px"><button class="btn" id="st">Bắt đầu</button></div></div>`;
+ let items=[],score=0,life=5,typed='',timer=null,spawn=0,run=false;
  const fall=$('#fall');
  const upd=()=>{$('#sc').textContent=score;$('#lf').textContent=life;$('#inp').textContent=typed||' ';
-  items.forEach(it=>{const t=it.w;let m=0;while(m<typed.length&&typed[m]===t[m])m++;it.el.innerHTML=`<span class="d">${esc(t.slice(0,typed&&t.startsWith(typed)?typed.length:0))}</span>${esc(t.slice(typed&&t.startsWith(typed)?typed.length:0))}`})};
- const end=()=>{run=false;clearInterval(timer);if(score>store.get('mua',0)){store.set('mua',score);$('#bs').textContent=score}track('finish',{mode:'mua',score});reward(Math.round(score/20)+5,'Mưa chữ kết thúc!');fall.innerHTML=`<div style="padding:40px;text-align:center;font-size:22px;font-weight:700">Hết mạng! Điểm: ${score}</div>`};
- const tick=()=>{spawn++;if(spawn%Math.max(12,40-Math.floor(score/50))===0){const w=rnd(pool);const el=document.createElement('div');el.className='w';el.textContent=w;const x=Math.random()*(fall.clientWidth-130);el.style.left=x+'px';el.style.top='0px';fall.appendChild(el);items.push({w,el,y:0})}
-  for(const it of items){it.y+=speed+Math.min(score/400,1.2);it.el.style.top=it.y+'px';}
+  items.forEach(it=>{const t=it.w,m=typed&&t.startsWith(typed)?typed.length:0;it.el.innerHTML=`<span class="d">${esc(t.slice(0,m))}</span>${esc(t.slice(m))}`})};
+ const end=()=>{run=false;clearInterval(timer);const rec=store.get('mua2',{});if(score>(rec[D.n]||0)){rec[D.n]=score;store.set('mua2',rec);$('#bs').textContent=score}track('level_complete',{mode:'mua',level:D.n,score});reward(Math.round(score/20)+5+di*5,score>=200?'Mưa chữ: mức kế đã mở!':'Mưa chữ kết thúc!');fall.innerHTML=`<div style="padding:40px;text-align:center;font-size:22px;font-weight:700">Hết mạng! Điểm: ${score}${score>=200&&di<3?'<br>Đã mở mức '+MUAD[di+1].n:''}</div>`};
+ const tick=()=>{spawn++;if(spawn%Math.max(10,D.gap-Math.floor(score/80))===0){const w=rnd(pool);const el=document.createElement('div');el.className='w';el.textContent=w;el.style.left=Math.random()*Math.max(10,fall.clientWidth-30-w.length*13)+'px';el.style.top='0px';fall.appendChild(el);items.push({w,el,y:0})}
+  for(const it of items){it.y+=D.sp+Math.min(score/500,1);it.el.style.top=it.y+'px'}
   const lost=items.filter(it=>it.y>fall.clientHeight-34);
-  if(lost.length){lost.forEach(it=>{it.el.remove();life--});items=items.filter(i=>!lost.includes(i));typed='';upd();if(life<=0)end()}};
- const start=()=>{fall.innerHTML='';items=[];score=0;life=5;typed='';spawn=0;run=true;upd();clearInterval(timer);timer=setInterval(tick,30)};
- $('#st').onclick=start;
- const prev=cleanup;onKey(e=>{ if(!run||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(lost.length){lost.forEach(it=>{it.el.remove();life--});items=items.filter(i=>!lost.includes(i));typed='';sfx('bad');upd();if(life<=0)end()}};
+ $('#st').onclick=()=>{fall.innerHTML='';items=[];score=0;life=5;typed='';spawn=0;run=true;upd();clearInterval(timer);timer=setInterval(tick,30)};
+ onKey(e=>{ if(!run||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Backspace'){e.preventDefault();typed=typed.slice(0,-1);upd();return}
   if(e.key===' '||e.key==='Enter'){e.preventDefault();const hit=items.find(i=>i.w===typed);if(hit){hit.el.remove();items=items.filter(i=>i!==hit);score+=10*hit.w.length;sfx('ok')}typed='';upd();return}
   if(e.key.length===1){e.preventDefault();typed+=e.key.toLowerCase();upd()}});
- const c2=cleanup;cleanup=()=>{clearInterval(timer);c2&&c2()};
+ const c3=cleanup;cleanup=()=>{clearInterval(timer);c3&&c3()};
 }
 
-/* ---------- 5. Phím tắt ---------- */
+/* ---------- 5. Phím tắt: 4 bộ ---------- */
 function viewPhimTat(){
- const order=[...SHORTCUTS].sort(()=>Math.random()-.5).slice(0,10);
- let i=0,ok=0,miss=0,t0=Date.now();
+ const rec=store.get('ptr',{});const open=i=>i===0||(rec[PACKS[i-1].name]||0)>=8;
+ $('#view').innerHTML=`<div class="card"><h2>Phím tắt</h2><div class="mut">Mỗi bộ 10 câu. Đúng ngay từ 8/10 thì mở bộ tiếp theo. Một số trình duyệt giữ riêng vài tổ hợp, nếu phím không ăn hãy nhấn ? xem đáp án rồi qua câu khác.</div>
+ <div class="grid">${PACKS.map((k,i)=>`<button class="lv ${open(i)?'':'lock'}" data-i="${i}" data-ok="${open(i)?1:0}"><b>${open(i)?'':'🔒 '}Bộ ${i+1}: ${k.name}</b><span>${k.sub}</span><br><span>Tốt nhất ${rec[k.name]||0}/10</span></button>`).join('')}</div></div>`;
+ $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.ok==='1')startPT(+b.dataset.i);else{sfx('bad');say('Bộ này đang khóa. Đúng ngay 8/10 ở bộ trước nhé!')}}
+}
+function startPT(pi){
+ if(cleanup){cleanup();cleanup=null}
+ const pack=PACKS[pi],order=[...pack.list].sort(()=>Math.random()-.5).slice(0,10).map(x=>x.slice());
+ let i=0,ok=0,t0=Date.now(),hinted=false;
+ track('level_start',{mode:'phimtat',pack:pi+1});
  const box=()=>$('#view');
- const render=()=>{ if(i>=order.length){const best=store.get('pt',0);if(ok>best)store.set('pt',ok);track('finish',{mode:'phimtat',ok});reward(5*ok+10,`Đúng ngay ${ok}/10 phím tắt.`);
-   box().innerHTML=`<div class="card"><h2>🎉 Xong 10 phím tắt</h2><div class="mut">Đúng ngay ${ok}/10 · ${Math.round((Date.now()-t0)/1000)} giây · kỷ lục ${Math.max(best,ok)}/10</div><div class="row" style="margin-top:12px"><button class="btn" id="re">Chơi lại</button></div></div>`;$('#re').onclick=viewPhimTat;return}
+ const render=()=>{ if(i>=order.length){const rec=store.get('ptr',{});const first=(rec[pack.name]||0)<8&&ok>=8;if(ok>(rec[pack.name]||0)){rec[pack.name]=ok;store.set('ptr',rec)}track('level_complete',{mode:'phimtat',pack:pi+1,ok});if(first&&pi<3)track('tier_unlock',{mode:'phimtat',pack:pi+2});reward(5*ok+10+pi*5,`Đúng ngay ${ok}/10 phím tắt.`);
+   box().innerHTML=`<div class="card"><h2>🎉 Xong bộ ${pack.name}</h2><div class="mut">Đúng ngay ${ok}/10 · ${Math.round((Date.now()-t0)/1000)} giây ${ok>=8&&pi<3?'· đã mở bộ '+PACKS[pi+1].name:''}</div><div class="row" style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="re">Chơi lại</button><button class="btn alt" id="mp">Chọn bộ khác</button></div></div>`;$('#re').onclick=()=>startPT(pi);$('#mp').onclick=viewPhimTat;return}
   const s=order[i];
-  box().innerHTML=`<div class="card"><div class="mut">Câu ${i+1}/10</div><h2>Bạn muốn: <u>${s[0]}</u></h2><div class="mut">Hãy nhấn đúng tổ hợp phím tắt (giống trong Word, Excel, Notepad).</div><div class="text" id="rs" style="font-size:22px">Đang chờ bạn nhấn phím...</div><div class="mut" style="margin-top:8px">Bí: nhấn phím <b>?</b> để xem đáp án (không tính điểm).</div></div>`};
+  box().innerHTML=`<div class="card"><div class="mut">${pack.name} · Câu ${i+1}/10</div><h2>Bạn muốn: <u>${s[0]}</u></h2><div class="mut">Hãy nhấn đúng tổ hợp phím tắt (giống trong Word, Excel).</div><div class="text" id="rs" style="font-size:22px">Đang chờ bạn nhấn phím...</div><div class="mut" style="margin-top:8px">Bí: nhấn phím <b>?</b> để xem đáp án (không tính điểm).</div></div>`};
  render();
- let hinted=false;
  onKey(e=>{ if(i>=order.length)return;
   if(['Control','Shift','Alt','Meta'].includes(e.key))return;
   e.preventDefault();
   const s=order[i],[,key,m]=s;
   if(e.key==='?'){hinted=true;$('#rs').textContent='Đáp án: '+kName(key,m);return}
-  const pk=e.key.length===1?e.key.toLowerCase():e.key;
+  let pk=e.key.length===1?e.key.toLowerCase():e.key;if(pk===' ')pk='Space';
   const good=pk.toLowerCase()===key.toLowerCase()&&!!e.ctrlKey===!!m.ctrl&&!!e.shiftKey===!!m.shift;
   if(good){sfx('ok');if(!hinted&&!s.miss)ok++;i++;hinted=false;render()}
-  else{sfx('bad');s.miss=true;miss++;$('#rs').textContent='Bạn nhấn: '+kName(pk,{ctrl:e.ctrlKey,shift:e.shiftKey})+' - chưa đúng, thử lại.'}
+  else{sfx('bad');s.miss=true;$('#rs').textContent='Bạn nhấn: '+kName(pk,{ctrl:e.ctrlKey,shift:e.shiftKey})+' - chưa đúng, thử lại.'}
  });
 }
 
-/* ---------- 6. Bài soạn thảo ---------- */
-const fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
-const TASKS=[
- {t:'Gõ dòng chữ: <b>BẢNG GIÁ LAPTOP</b> (có dấu hoặc không dấu đều được).',ok:(h,t)=>/BANG GIA LAPTOP/.test(fold(t))},
- {t:'Bôi đen chữ BẢNG GIÁ LAPTOP (kéo chuột hoặc Shift + mũi tên), rồi nhấn <b>Ctrl + B</b> để in đậm.',ok:(h)=>/<(b|strong)[^>]*>[^<]*BANG GIA LAPTOP[^<]*<\/(b|strong)>/i.test(fold(h))},
- {t:'Xuống dòng (Enter), gõ: <b>Xin chào quý khách</b>.',ok:(h,t)=>/BANG GIA LAPTOP[\s\S]*Xin chao quy khach/i.test(fold(t))},
- {t:'Bôi đen dòng "Xin chào quý khách", nhấn <b>Ctrl + C</b>, đưa con trỏ xuống cuối rồi nhấn <b>Ctrl + V</b> để dán (xuất hiện 2 lần).',ok:(h,t)=>(fold(t).match(/Xin chao quy khach/gi)||[]).length>=2},
- {t:'Bôi đen một chữ bất kỳ, nhấn <b>Ctrl + I</b> để in nghiêng.',ok:(h)=>/<(i|em)[^>]*>[^<]+<\/(i|em)>/i.test(h)},
- {t:'Nhấn <b>Ctrl + A</b> chọn tất cả rồi <b>Ctrl + U</b> để gạch chân cả bài.',ok:(h)=>/<u[^>]*>/i.test(h)||/underline/i.test(h)}
+/* ---------- 6. Bài soạn thảo: 3 bài ---------- */
+const fold=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const lines=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
+const SOAN=[
+ {name:'Bài 1: Bảng giá',sub:'gõ, in đậm, sao chép, in nghiêng',tools:0,tasks:[
+  {t:'Gõ dòng chữ: <b>BẢNG GIÁ LAPTOP</b> (có dấu hoặc không dấu đều được).',ok:(h,t)=>/BANG GIA LAPTOP/.test(fold(t))},
+  {t:'Bôi đen chữ BẢNG GIÁ LAPTOP (kéo chuột hoặc Shift + mũi tên), nhấn <b>Ctrl + B</b> để in đậm.',ok:(h)=>/<(b|strong)[^>]*>[^<]*BANG GIA LAPTOP[^<]*<\/(b|strong)>/i.test(fold(h))},
+  {t:'Xuống dòng (Enter), gõ: <b>Xin chào quý khách</b>.',ok:(h,t)=>/BANG GIA LAPTOP[\s\S]*Xin chao quy khach/i.test(fold(t))},
+  {t:'Bôi đen dòng "Xin chào quý khách", nhấn <b>Ctrl + C</b>, đưa con trỏ xuống cuối rồi nhấn <b>Ctrl + V</b> (xuất hiện 2 lần).',ok:(h,t)=>(fold(t).match(/Xin chao quy khach/gi)||[]).length>=2},
+  {t:'Bôi đen một chữ bất kỳ, nhấn <b>Ctrl + I</b> để in nghiêng.',ok:(h)=>/<(i|em)[^>]*>[^<]+<\/(i|em)>/i.test(h)},
+  {t:'Nhấn <b>Ctrl + A</b> chọn tất cả rồi <b>Ctrl + U</b> để gạch chân cả bài.',ok:(h)=>/<u[^>]*>/i.test(h)||/underline/i.test(h)}]},
+ {name:'Bài 2: Thư mời',sub:'căn lề, nhiều dòng, hoàn tác',tools:0,tasks:[
+  {t:'Gõ tiêu đề: <b>THƯ MỜI</b>.',ok:(h,t)=>/THU MOI/.test(fold(t))},
+  {t:'Đặt con trỏ ở dòng tiêu đề, nhấn <b>Ctrl + E</b> để căn giữa.',ok:(h)=>/text-align:\s*center|align="center"|<center/i.test(h)},
+  {t:'Xuống dòng, gõ: <b>Kính gửi Quý khách</b>.',ok:(h,t)=>/THU MOI[\s\S]*Kinh gui Quy khach/i.test(fold(t))},
+  {t:'Gõ thêm ít nhất 2 dòng nội dung bất kỳ (mỗi dòng nhấn Enter).',ok:(h,t)=>lines(t).length>=4},
+  {t:'Bôi đen dòng cuối, nhấn <b>Ctrl + R</b> để căn phải.',ok:(h)=>/text-align:\s*right|align="right"/i.test(h)},
+  {t:'Nhấn <b>Ctrl + A</b> rồi <b>Ctrl + U</b> để gạch chân cả bài.',ok:(h)=>/<u[^>]*>/i.test(h)||/underline/i.test(h)}]},
+ {name:'Bài 3: Báo giá có bảng',sub:'danh sách, bảng, căn lề',tools:1,tasks:[
+  {t:'Gõ tiêu đề <b>BÁO GIÁ</b> và in đậm bằng <b>Ctrl + B</b>.',ok:(h)=>/<(b|strong)[^>]*>[^<]*BAO GIA[^<]*<\/(b|strong)>/i.test(fold(h))},
+  {t:'Xuống dòng, bấm nút <b>Danh sách</b> và gõ 3 mục, mỗi mục một dòng.',ok:(h)=>(h.match(/<li[ >]/gi)||[]).length>=3},
+  {t:'Bấm nút <b>Chèn bảng</b> để thêm bảng 3 cột.',ok:(h)=>/<table/i.test(h)},
+  {t:'Gõ chữ vào ít nhất 3 ô của bảng.',ok:(h)=>{const d=document.createElement('div');d.innerHTML=h;return [...d.querySelectorAll('td,th')].filter(c=>c.textContent.trim()).length>=3}},
+  {t:'Chọn một dòng ngoài bảng, nhấn <b>Ctrl + E</b> để căn giữa.',ok:(h)=>/text-align:\s*center|align="center"|<center/i.test(h)},
+  {t:'Nhấn <b>Ctrl + A</b> rồi <b>Ctrl + I</b> để in nghiêng cả bài.',ok:(h)=>/<(i|em)[^>]*>/i.test(h)}]}
 ];
 function viewSoan(){
- $('#view').innerHTML=`<div class="card"><h2>Bài soạn thảo kiểu Word</h2><div class="mut">Làm lần lượt từng việc trong khung soạn thảo bên dưới. Gõ có dấu (cần bật Unikey hoặc bộ gõ tiếng Việt của Windows) hoặc gõ không dấu đều được tính.</div>
- <ul class="chk" id="chk">${TASKS.map((x,i)=>`<li id="t${i}">☐ ${x.t}</li>`).join('')}</ul>
+ const done=store.get('soan2',[]);const open=i=>i===0||done.includes(i-1);
+ $('#view').innerHTML=`<div class="card"><h2>Bài soạn thảo kiểu Word</h2><div class="mut">3 bài, khó dần. Xong bài trước thì mở bài sau. Gõ có dấu (bật Unikey) hoặc không dấu đều được tính.</div>
+ <div class="grid">${SOAN.map((b,i)=>`<button class="lv ${open(i)?'':'lock'}" data-i="${i}" data-ok="${open(i)?1:0}"><b>${open(i)?'':'🔒 '}${b.name}${done.includes(i)?' ✅':''}</b><span>${b.sub}</span></button>`).join('')}</div></div><div id="sbox"></div>`;
+ $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.ok==='1')startSoan(+b.dataset.i);else{sfx('bad');say('Hãy xong bài trước để mở bài này.')}}
+}
+function startSoan(bi){
+ const B=SOAN[bi];track('level_start',{mode:'soan',bai:bi+1});
+ $('#sbox').innerHTML=`<div class="card"><h2>${B.name}</h2>
+ <ul class="chk" id="chk">${B.tasks.map((x,i)=>`<li id="t${i}">☐ ${x.t}</li>`).join('')}</ul>
+ ${B.tools?'<div class="row" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn alt" id="bl">• Danh sách</button><button class="btn alt" id="bt">▦ Chèn bảng</button></div>':''}
  <div class="editor" id="ed" contenteditable="true" spellcheck="false"></div>
  <div class="mut" style="margin-top:8px" id="msg">Nhấp vào khung và bắt đầu gõ.</div>
  <div class="mut" style="margin-top:8px">Muốn dùng Word, Excel bản quyền đầy đủ trên máy? <a href="https://laptopplus.vn/?utm_source=go-phim-viet&utm_medium=game&utm_campaign=office" target="_blank" rel="noopener">Xem phần mềm Office tại laptopplus.vn</a>.</div></div>`;
  const ed=$('#ed');let finished=false;
- const check=()=>{let n=0;TASKS.forEach((x,i)=>{const li=$('#t'+i);const g=x.ok(ed.innerHTML,ed.innerText);if(g){n++}li.classList.toggle('ok',g);li.firstChild.textContent=(g?'☑ ':'☐ ')+li.textContent.slice(2)});
-  $('#msg').textContent=`Hoàn thành ${n}/${TASKS.length} việc`;if(n===TASKS.length&&!finished){finished=true;$('#msg').textContent='🎉 Xuất sắc! Bạn đã làm đủ 6 việc soạn thảo cơ bản.';track('finish',{mode:'soan'});reward(40,'Bạn soạn thảo rất chuẩn!')}};
- ed.addEventListener('input',check);document.addEventListener('selectionchange',()=>{if(cur==='soan')check()});
- setInterval(()=>{},1e9);
+ const check=()=>{let n=0;B.tasks.forEach((x,i)=>{const li=$('#t'+i);const g=x.ok(ed.innerHTML,ed.innerText);if(g)n++;li.classList.toggle('ok',g);li.firstChild.textContent=(g?'☑ ':'☐ ')+li.textContent.slice(2)});
+  $('#msg').textContent=`Hoàn thành ${n}/${B.tasks.length} việc`;
+  if(n===B.tasks.length&&!finished){finished=true;const d=store.get('soan2',[]);if(!d.includes(bi)){d.push(bi);store.set('soan2',d)}track('level_complete',{mode:'soan',bai:bi+1});reward(40+bi*15,'Bạn soạn thảo rất chuẩn!');$('#msg').textContent='🎉 Xuất sắc! Đã xong '+B.name+(bi<2?', bài kế đã mở.':'.')}};
+ ed.addEventListener('keydown',e=>{if(!e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  const m={e:'justifyCenter',l:'justifyLeft',r:'justifyRight'}[k];if(m){e.preventDefault();document.execCommand(m);check();return}
+  if(k==='b'||k==='i'||k==='u'){setTimeout(check,0)}
+  if(k==='z'){setTimeout(check,0)}});
+ ed.addEventListener('input',check);
+ const sel=()=>{if(cur==='soan'&&$('#ed'))check()};document.addEventListener('selectionchange',sel);
+ const c3=cleanup;cleanup=()=>{document.removeEventListener('selectionchange',sel);c3&&c3()};
+ if(B.tools){$('#bl').onclick=()=>{ed.focus();document.execCommand('insertUnorderedList');check()};
+  $('#bt').onclick=()=>{ed.focus();document.execCommand('insertHTML',false,'<table border="1" style="border-collapse:collapse;width:100%"><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table><p><br></p>');check()}}
 }
 
 mountTabs();renderBar();go('hom');
+// Cập nhật hằng tuần: noi-dung.json cạnh game, dạng [["p1|p2|p3|daily|mua","nội dung","YYYY-MM-DD"],...]; không có tệp thì bỏ qua.
+try{fetch('noi-dung.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(x=>{if(!Array.isArray(x)||!x.length)return;const now=Date.now();let n=0;
+ x.forEach(a=>{if(!a||a.length<2)return;const k=a[0],t=String(a[1]);const fresh=a[2]&&(now-new Date(a[2]).getTime())<7*864e5;
+  if(k==='daily')DAILY.push(t);else if(k==='mua')MUAX.push(t.toLowerCase());else if(POOL[k]&&k!=='p4')POOL[k].push(t);else return;
+  n++;if(fresh)NEWC[k==='daily'?'p4':k]++});
+ if(n){window.__say=`Có ${n} nội dung mới được thêm. Vào chơi thử nhé!`;renderBar();track('content_loaded',{extra:n});if(cur==='telex'||cur==='vni'||cur==='mua')go(cur)}}).catch(()=>{})}catch(e){}
 if(typeof window!=='undefined')window.__gpv={compose,toKeysSentence,composeWord};
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"go-phim-viet",height:document.body.offsetHeight},"*")}catch(e){}}
+addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
 </script>
 </body>
 </html>
