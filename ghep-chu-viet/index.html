@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}
 .msg{min-height:22px;margin-top:10px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
 footer{margin-top:20px;font-size:13px;color:var(--mut);text-align:center}footer a{color:var(--pri)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.grid button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
-.tt{grid-column:1/-1;font-weight:700;font-size:14px;margin-top:6px;color:var(--mut)}.grid button[disabled]{opacity:.35}.grid button.nw{outline:2px solid #ffc72c}.grid button.d{background:var(--ok);color:#fff;border-color:var(--ok)}.grid button.c{border-color:var(--pri);border-width:2px}
+.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.gr button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}.gr button.d{background:var(--ok);color:#fff;border-color:var(--ok)}.gr button.c{border-color:var(--pri);border-width:2px}.gr button[disabled]{opacity:.35}.gr button.nw{outline:2px solid #ffc72c}details{margin-top:6px}summary.tt{cursor:pointer;padding:6px 0}.tt{font-weight:700;font-size:14px;margin-top:6px;color:var(--mut)}.grid button[disabled]{opacity:.35}.grid button.nw{outline:2px solid #ffc72c}.grid button.d{background:var(--ok);color:#fff;border-color:var(--ok)}.grid button.c{border-color:var(--pri);border-width:2px}
 html.in-frame body{min-height:0}
 </style>
 </head>
@@ -53,7 +53,7 @@ html.in-frame body{min-height:0}
   <button class="btn" id="next" style="display:none">Câu tiếp</button>
  </div>
 </div>
-<div class="card"><b>Chọn câu</b><div class="grid" id="grid"></div></div>
+<div class="card"><b>Chọn câu</b><div id="grid"></div></div>
 <footer>Chơi miễn phí, không cần tài khoản. Tiến độ lưu ngay trên máy bạn.<br>
 Trò chơi do cửa hàng <a href="https://laptopplus.vn" target="_blank" rel="noopener">laptopplus.vn</a> làm.</footer>
 </main>
@@ -101,9 +101,12 @@ function render(){
  $("streak").textContent=S.streak>0?"🔥 "+S.streak+" ngày liên tiếp":"Chơi thử thách hôm nay để bắt đầu chuỗi ngày";
  $("snd").textContent=S.snd?"🔊":"🔇";
  const di=dailyIdx(),dd=S.dayDone===today();$("daily").textContent=dd?"Thử thách hôm nay: đã xong ✓":"Thử thách hôm nay";$("daily").className="btn"+(dd?" alt":"");
- $("grid").innerHTML="";let lastT=-1;
- LV.forEach((l,i)=>{if(l.tier!==lastT){lastT=l.tier;const st=tierStat(l.tier),h=document.createElement("div");h.className="tt";h.textContent=TIERS[l.tier].n+" ("+st.d+"/"+st.n+")"+(unlocked(l.tier)?"":" 🔒 cần 80% chặng trước");$("grid").appendChild(h)}
-  const b=document.createElement("button");b.textContent=i+1;if(S.done[l.a])b.className="d";if(i===S.cur)b.className+=" c";if(!unlocked(l.tier))b.disabled=true;if(isNew(l))b.className+=" nw";b.onclick=()=>load(i);$("grid").appendChild(b)})}
+ const openT=window.__ot===undefined?L.tier:window.__ot;$("grid").innerHTML="";
+ for(let k=0;k<TIERS.length;k++){const st=tierStat(k);if(!st.n)continue;const det=document.createElement("details");det.open=(k===openT);det.ontoggle=()=>{if(det.open)window.__ot=k};
+  const sm=document.createElement("summary");sm.className="tt";sm.textContent=TIERS[k].n+" ("+st.d+"/"+st.n+")"+(unlocked(k)?"":" 🔒 cần 80% chặng trước");det.appendChild(sm);
+  const g=document.createElement("div");g.className="gr";
+  LV.forEach((l,i)=>{if(l.tier!==k)return;const b=document.createElement("button");b.textContent=i+1;if(S.done[l.a])b.className="d";if(i===S.cur)b.className+=" c";if(!unlocked(l.tier))b.disabled=true;if(isNew(l))b.className+=" nw";b.onclick=()=>{window.__ot=l.tier;load(i)};g.appendChild(b)});
+  det.appendChild(g);$("grid").appendChild(det)}}
 function pick(t,b){if(solved)return;const need=L.w[picked.length];
  if(t.w===need){picked.push(t.w);used.add(t.i);sndOk();
   if(picked.length===L.w.length){solved=true;sndWin();const stars=hintsUsed===0?3:hintsUsed===1?2:1;S.done[L.a]=Math.max(S.done[L.a]||0,stars);
