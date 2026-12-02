@@ -59,7 +59,9 @@ Bạn đang học để đi làm hoặc đi học? Máy cũ chạy Windows ổn 
 /* ---------- tiện ích ---------- */
 const $=(s,r=document)=>r.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('gpv_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gpv_'+k,JSON.stringify(v))}catch(e){}}};
-function track(name,data){try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:'gpv_'+name},data||{}))}catch(e){}}
+(function(){try{window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};
+ if(!document.querySelector('script[src*="googletagmanager.com/gtag"]')){const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-6YBFKWC19T';document.head.appendChild(g);gtag('js',new Date());gtag('config','G-6YBFKWC19T')}}catch(e){}})();
+function track(name,data){try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:'gpv_'+name},data||{}));if(window.gtag)gtag('event','gpv_'+name,data||{})}catch(e){}}
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 
