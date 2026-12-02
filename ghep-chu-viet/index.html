@@ -7,6 +7,8 @@
 <title>Ghép Chữ Việt</title>
 <meta name="description" content="Trò chơi xếp âm tiết thành thành ngữ, ca dao và địa danh Việt Nam. Miễn phí, chơi ngay trên trình duyệt.">
 <meta name="theme-color" content="#1f5fd0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6YBFKWC19T"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-6YBFKWC19T");</script>
 <style>
 :root{--bg:#f4f7fc;--card:#fff;--ink:#16233a;--mut:#5b6b85;--pri:#1f5fd0;--ok:#1a8f4c;--bad:#d33;--tile:#e8efff;--line:#d5deee}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1624;--card:#18223a;--ink:#e8eefc;--mut:#9aa9c6;--pri:#6b9bff;--ok:#4cd08a;--bad:#ff6b6b;--tile:#22304f;--line:#2c3b5e}}
@@ -62,12 +64,13 @@ const RAW=[
 const LV=RAW.map(([t,c,a])=>({t,c,a,w:a.split(" ")})).sort((x,y)=>x.w.length-y.w.length);
 const K="ghepchuviet-v1";let S={done:{},cur:0,hints:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+function track(n,d){try{const e="gcv_"+n;(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:e},d||{}));if(typeof gtag==="function")gtag("event",e,d||{})}catch(x){}}
 const $=i=>document.getElementById(i);let L,picked,tiles,used,hintsUsed,solved;
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function load(n){S.cur=n;save();L=LV[n];picked=[];used=new Set();hintsUsed=0;solved=false;
  let t=L.w.map((w,i)=>({w,i}));do{tiles=sh(t)}while(L.w.length>1&&tiles.every((x,i)=>x.i===i));
- $("theme").textContent=L.t+" · "+L.w.length+" chữ";$("clue").textContent="Gợi ý: "+L.c;$("msg").textContent="";$("msg").className="msg";$("next").style.display="none";render()}
+ track("level_start",{level:n+1,theme:L.t});$("theme").textContent=L.t+" · "+L.w.length+" chữ";$("clue").textContent="Gợi ý: "+L.c;$("msg").textContent="";$("msg").className="msg";$("next").style.display="none";render()}
 function render(){
  $("slots").innerHTML="";L.w.forEach((w,i)=>{const d=document.createElement("div");d.className="slot"+(picked[i]?" f":"")+(solved?" win":"");d.textContent=picked[i]||"";$("slots").appendChild(d)});
  $("tiles").innerHTML="";tiles.forEach(t=>{const b=document.createElement("button");b.className="tile";b.textContent=t.w;b.disabled=used.has(t.i)||solved;b.onclick=()=>pick(t,b);$("tiles").appendChild(b)});
@@ -76,17 +79,17 @@ function render(){
  $("grid").innerHTML="";LV.forEach((l,i)=>{const b=document.createElement("button");b.textContent=i+1;if(S.done[l.a])b.className="d";if(i===S.cur)b.className+=" c";b.onclick=()=>load(i);$("grid").appendChild(b)})}
 function pick(t,b){if(solved)return;const need=L.w[picked.length];
  if(t.w===need){picked.push(t.w);used.add(t.i);
-  if(picked.length===L.w.length){solved=true;const stars=hintsUsed===0?3:hintsUsed===1?2:1;S.done[L.a]=Math.max(S.done[L.a]||0,stars);save();
+  if(picked.length===L.w.length){solved=true;const stars=hintsUsed===0?3:hintsUsed===1?2:1;S.done[L.a]=Math.max(S.done[L.a]||0,stars);save();track("level_complete",{level:S.cur+1,stars:stars,hints:hintsUsed});
    $("msg").className="msg ok";$("msg").innerHTML="Đúng rồi! <span class='stars'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span>";
    if(S.cur<LV.length-1)$("next").style.display="";else $("msg").innerHTML+="<br>Bạn đã chơi hết! Sẽ có thêm câu mới.";}
   else{$("msg").textContent="";}
- }else{$("msg").className="msg bad";$("msg").textContent="Chưa đúng, thử chữ khác";b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+ }else{track("wrong_tile",{level:S.cur+1});$("msg").className="msg bad";$("msg").textContent="Chưa đúng, thử chữ khác";b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
  render()}
 $("undo").onclick=()=>{if(solved||!picked.length)return;const w=picked.pop();const t=tiles.find(x=>used.has(x.i)&&x.w===w&&[...used].indexOf(x.i)>=0&&!picked.slice(0).includes&&true);
  // gỡ đúng thẻ đã dùng gần nhất có chữ w
  const ids=[...used].reverse();for(const id of ids){if(tiles.find(x=>x.i===id).w===w){used.delete(id);break}}
  $("msg").textContent="";render()};
-$("hint").onclick=()=>{if(solved||hintsUsed>=3)return;const need=L.w[picked.length];const t=tiles.find(x=>!used.has(x.i)&&x.w===need);hintsUsed++;pick(t)};
+$("hint").onclick=()=>{if(solved||hintsUsed>=3)return;const need=L.w[picked.length];const t=tiles.find(x=>!used.has(x.i)&&x.w===need);hintsUsed++;track("hint",{level:S.cur+1});pick(t)};
 $("next").onclick=()=>load(Math.min(S.cur+1,LV.length-1));
 let start=LV.findIndex(l=>!S.done[l.a]);if(start<0)start=S.cur;if(start<0)start=0;load(start);
 </script>
