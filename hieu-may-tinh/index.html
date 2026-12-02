@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hiểu Máy Tính</title>
+<meta name="description" content="Đố kiến thức laptop theo 7 cấp, thử thách mỗi ngày, huy hiệu và gợi ý cấu hình hợp nhu cầu. Miễn phí, chơi ngay trên trình duyệt.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f5fd0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6YBFKWC19T"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-6YBFKWC19T");</script>
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--ink:#16233a;--mut:#5b6b85;--pri:#1f5fd0;--ok:#1a8f4c;--bad:#d33;--tile:#e8efff;--line:#d5deee;--warn:#c77a00}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1624;--card:#18223a;--ink:#e8eefc;--mut:#9aa9c6;--pri:#6b9bff;--ok:#4cd08a;--bad:#ff6b6b;--tile:#22304f;--line:#2c3b5e;--warn:#f0b34a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;line-height:1.45}
+main{width:100%;max-width:540px;padding:16px;padding-bottom:48px}
+h1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:0 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.mut{color:var(--mut);font-size:14px}.pill{display:inline-block;background:var(--tile);color:var(--pri);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:12px;padding:11px 18px;font-weight:600}
+.btn.alt{background:transparent;color:var(--pri)}.btn[disabled]{opacity:.4;cursor:default}
+.btn.sm{padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.bar{height:8px;background:var(--tile);border-radius:99px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:var(--pri);width:0;transition:width .15s linear}
+.bar.t>i.low{background:var(--bad)}
+.lv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.lv[disabled]{opacity:.5;cursor:default}
+.lv b{display:block}.lv .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--tile);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:800}
+.lv.done .n{background:var(--ok);color:#fff}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:16px}
+.opt:hover:not([disabled]){border-color:var(--pri)}
+.opt.sel{border-color:var(--pri);background:var(--tile)}
+.opt.ok{border-color:var(--ok);background:rgba(26,143,76,.12)}.opt.bad{border-color:var(--bad);background:rgba(211,51,51,.12)}
+.opt[disabled]{cursor:default}
+.q{font-size:19px;font-weight:600;margin:10px 0 4px}
+.fb{margin-top:12px;padding:12px;border-radius:12px;background:var(--tile);font-size:15px}
+.fb.ok{border-left:5px solid var(--ok)}.fb.bad{border-left:5px solid var(--bad)}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bd{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;background:var(--card)}
+.bd .e{font-size:28px;display:block}.bd.lock{opacity:.35;filter:grayscale(1)}
+.slotrow{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.slot{display:flex;gap:10px;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%;text-align:left;background:transparent}
+.slot.f{border-style:solid;border-color:var(--pri);background:var(--tile)}
+.slot .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.slot.f .no{background:var(--pri);color:#fff}
+.slot.ok{border-color:var(--ok)}.slot.bad{border-color:var(--bad)}
+.heart{font-size:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:9;max-width:90%}
+a.cta{display:block;text-align:center;text-decoration:none;margin-top:12px}
+footer{margin-top:20px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+"use strict";
+/* ===== Hiểu Máy Tính (G3) — 1 tệp tự chạy, không thu thập thông tin cá nhân ===== */
+const GAME="hieu-may-tinh", SITE="https://laptopplus.vn/";
+function track(n,d){try{const e="gcv_"+n;d=Object.assign({game:GAME},d||{});(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:e},d));if(typeof gtag==="function")gtag("event",e,d)}catch(x){}}
+function ctaUrl(from){return SITE+"?utm_source=game&utm_medium="+GAME+"&utm_campaign=g3&utm_content="+from}
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Lưu trạng thái (chỉ trên máy người chơi) ---------- */
+const KEY="g3_hmt_v1";
+let S={xp:0,passed:{},best:{},badges:{},streak:{n:0,last:""},daily:{},plays:0,mute:false};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- Tiện ích ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){r=r||Math.random;const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+let ac=null;function beep(ok){if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type="sine";o.frequency.value=ok?660:200;g.gain.value=.06;o.start();o.stop(ac.currentTime+(ok?.12:.25))}catch(e){}}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- Kho câu hỏi ---------- */
+/* t: c = chọn 1, tf = đúng/sai, m = chọn nhiều, o = sắp thứ tự (o liệt kê theo thứ tự ĐÚNG) */
+const Q=[
+/* Cấp 1: Nhập môn */
+{l:1,t:"c",q:"RAM trong laptop có nhiệm vụ chính là gì?",o:["Lưu tạm dữ liệu của các chương trình đang chạy","Lưu ảnh và video lâu dài","Cấp điện cho màn hình","Làm mát cho máy"],a:0,e:"RAM là bộ nhớ tạm, rất nhanh, mất dữ liệu khi tắt máy. Ổ cứng mới là nơi lưu lâu dài."},
+{l:1,t:"tf",q:"Khi tắt máy, mọi tệp lưu trên ổ SSD đều bị xóa.",a:false,e:"SSD lưu dữ liệu lâu dài, tắt máy không mất. Thứ mất khi tắt máy là dữ liệu trong RAM."},
+{l:1,t:"c",q:"Đơn vị dung lượng nào lớn nhất?",o:["MB","GB","TB","KB"],a:2,e:"Thứ tự tăng dần: KB, MB, GB, TB. Mỗi bậc gấp khoảng 1000 đến 1024 lần bậc trước."},
+{l:1,t:"c",q:"Laptop ghi \"14 inch\" thì 14 inch là số đo nào?",o:["Chiều rộng thân máy","Đường chéo màn hình","Chiều cao màn hình","Độ dày thân máy"],a:1,e:"Kích thước màn hình tính theo đường chéo. 1 inch bằng khoảng 2,54 cm."},
+{l:1,t:"c",q:"Màn hình Full HD có độ phân giải là bao nhiêu?",o:["1280 x 720","1920 x 1080","2560 x 1440","3840 x 2160"],a:1,e:"Full HD là 1920 x 1080 điểm ảnh. 3840 x 2160 là 4K."},
+{l:1,t:"c",q:"Bộ phận nào được xem là \"bộ não\" xử lý tính toán của máy?",o:["CPU","Loa","Webcam","Bàn di chuột"],a:0,e:"CPU (bộ xử lý trung tâm) thực hiện phần lớn phép tính của máy."},
+{l:1,t:"c",q:"Windows 11 và macOS là ví dụ của thứ gì?",o:["Hệ điều hành","Ổ cứng","Pin","Card mạng"],a:0,e:"Hệ điều hành là phần mềm nền, điều khiển phần cứng và chạy các ứng dụng khác."},
+{l:1,t:"tf",q:"Đầu cắm USB-C cắm ngược hay xuôi đều được.",a:true,e:"Đầu USB-C đối xứng nên không phân biệt chiều cắm. Tuy nhiên không phải cổng USB-C nào cũng hỗ trợ sạc hay xuất hình, cần xem ký hiệu cạnh cổng."},
+{l:1,t:"c",q:"Phím tắt nào dùng để sao chép (copy) trong Windows?",o:["Ctrl + V","Ctrl + C","Ctrl + X","Ctrl + Z"],a:1,e:"Ctrl + C sao chép, Ctrl + V dán, Ctrl + X cắt, Ctrl + Z hoàn tác."},
+{l:1,t:"tf",q:"Pin laptop sẽ chai dần theo thời gian sử dụng.",a:true,e:"Pin lithium nào cũng giảm dung lượng theo số lần sạc và tuổi pin, nên khi xem máy cũ cần kiểm tra pin."},
+{l:1,t:"c",q:"Wi-Fi giúp laptop làm việc gì?",o:["Kết nối mạng không dây","In tài liệu giấy","Sạc pin nhanh hơn","Tăng dung lượng RAM"],a:0,e:"Wi-Fi là kết nối mạng không dây."},
+{l:1,t:"tf",q:"Máy nhiều RAM hơn thì lúc nào cũng nhanh hơn, bất kể ổ cứng và CPU.",a:false,e:"RAM chỉ giúp khi chương trình cần nhiều bộ nhớ. Ổ HDD chậm hay CPU yếu vẫn làm máy ì. Máy nhanh nhờ cả bộ cấu hình cân đối."},
+/* Cấp 2: Cơ bản */
+{l:2,t:"c",q:"Chip Intel Core i5-1135G7: hai chữ số \"11\" đầu dãy 1135 cho biết điều gì?",o:["Thế hệ thứ 11","Có 11 nhân","Xung nhịp 11 GHz","Sản xuất năm 2011"],a:0,e:"Với chip Intel đời mới, 1 hoặc 2 chữ số đầu của dãy số cho biết thế hệ. 1135G7 là thế hệ 11."},
+{l:2,t:"c",q:"Chip Intel có hậu tố U (ví dụ i5-8250U) thường thuộc dòng nào?",o:["Tiết kiệm điện, hợp máy mỏng nhẹ","Hiệu năng rất cao, hợp máy chơi game","Chỉ dùng cho máy chủ","Không có đồ họa tích hợp"],a:0,e:"Dòng U có công suất thấp, ít nóng, pin lâu, hiệu năng vừa đủ cho học tập và văn phòng."},
+{l:2,t:"c",q:"Hậu tố H (ví dụ i7-10750H) thường chỉ dòng chip nào?",o:["Công suất cao, mạnh hơn nhưng nóng và tốn pin hơn","Siêu tiết kiệm điện","Chỉ dùng cho máy bảng","Dòng đã ngừng sản xuất"],a:0,e:"Dòng H thường có công suất khoảng 45W, hợp máy dày hơn có tản nhiệt tốt."},
+{l:2,t:"c",q:"Dùng Windows 11 làm việc hằng ngày, mức RAM tối thiểu nên chọn là bao nhiêu?",o:["2GB","4GB","8GB","1TB"],a:2,e:"Microsoft ghi tối thiểu 4GB, nhưng thực tế mở vài tab trình duyệt là đã ì. 8GB là mức dễ chịu tối thiểu, 16GB thoải mái hơn."},
+{l:2,t:"tf",q:"SSD chuẩn NVMe thường nhanh hơn SSD chuẩn SATA.",a:true,e:"NVMe đi qua đường PCIe nên băng thông cao hơn nhiều so với SATA."},
+{l:2,t:"tf",q:"Thanh RAM DDR4 cắm vừa khe RAM DDR5.",a:false,e:"Hai chuẩn có khe cắm và điện áp khác nhau nên không dùng lẫn."},
+{l:2,t:"c",q:"Màn hình 144Hz: \"Hz\" cho biết điều gì?",o:["Số lần làm mới hình ảnh mỗi giây","Độ sáng màn hình","Số màu hiển thị","Độ phân giải"],a:0,e:"144Hz là làm mới 144 lần mỗi giây, cho chuyển động mượt hơn 60Hz."},
+{l:2,t:"c",q:"Tấm nền IPS nổi tiếng với ưu điểm nào?",o:["Góc nhìn rộng, màu ổn định","Pin tiết kiệm nhất mọi loại","Không bao giờ bị chói","Giá luôn rẻ nhất"],a:0,e:"IPS giữ màu khá đúng khi nhìn nghiêng nên hợp làm việc nhóm, chỉnh ảnh cơ bản."},
+{l:2,t:"tf",q:"Người chỉ làm văn phòng thì máy có card đồ họa rời luôn tốt hơn.",a:false,e:"Văn phòng không cần card rời. Card rời làm máy nặng, nóng và tốn pin hơn."},
+{l:2,t:"c",q:"Chuẩn Wi-Fi 6 còn có tên kỹ thuật là gì?",o:["802.11ax","802.11b","802.11g","802.3"],a:0,e:"Wi-Fi 6 là 802.11ax. Wi-Fi 5 là 802.11ac."},
+{l:2,t:"o",q:"Sắp xếp các đơn vị dung lượng từ NHỎ đến LỚN.",o:["KB","MB","GB","TB"],e:"KB, MB, GB, TB."},
+{l:2,t:"o",q:"Sắp xếp tốc độ truy cập dữ liệu từ CHẬM đến NHANH.",o:["Ổ HDD","SSD chuẩn SATA","SSD chuẩn NVMe","RAM"],e:"Thường là vậy. RAM nhanh nhất nhưng dữ liệu mất khi tắt máy."},
+{l:2,t:"c",q:"Ổ cứng ghi 256GB nhưng Windows hiển thị ít hơn. Nguyên nhân chính?",o:["Hãng tính 1GB = 1000MB còn Windows tính theo 1024, cộng thêm phân vùng hệ thống","Ổ bị lỗi","Máy bị virus","Windows tự xóa bớt dữ liệu"],a:0,e:"Cách tính khác nhau cộng với phân vùng khôi phục làm dung lượng hiển thị thấp hơn nhãn."},
+{l:2,t:"m",q:"Chọn TẤT CẢ thiết bị thuộc nhóm lưu trữ lâu dài.",o:["SSD","HDD","RAM","Thẻ nhớ SD"],a:[0,1,3],e:"RAM là bộ nhớ tạm, mất dữ liệu khi tắt máy."},
+/* Cấp 3: Trung cấp */
+{l:3,t:"c",q:"Dung lượng pin laptop thường được ghi bằng đơn vị nào?",o:["Wh (watt-giờ)","GHz","dpi","ppi"],a:0,e:"Wh càng lớn thì pin chứa càng nhiều năng lượng. Thời lượng thực còn tùy máy dùng bao nhiêu điện."},
+{l:3,t:"c",q:"\"Số chu kỳ sạc\" (cycle count) của pin cho biết điều gì?",o:["Tổng lượng sạc xả đã dùng, tính tương đương số lần đầy 100%","Số lần cắm sạc trong một ngày","Số lần máy khởi động","Tốc độ sạc của củ sạc"],a:0,e:"Cycle count càng cao thì pin càng đã dùng nhiều."},
+{l:3,t:"tf",q:"Máy mỏng nhẹ dòng U luôn chơi game nặng tốt hơn máy dòng H.",a:false,e:"Dòng H công suất cao hơn nên thường chạy tác vụ nặng tốt hơn, đổi lại nóng và tốn pin hơn."},
+{l:3,t:"c",q:"\"Thermal throttling\" là hiện tượng gì?",o:["CPU tự hạ xung nhịp khi quá nóng nên máy chậm lại","Pin tự nạp thêm điện","Màn hình tự tăng sáng","Quạt ngừng quay"],a:0,e:"Máy nóng quá thì chip tự giảm tốc để bảo vệ. Vệ sinh quạt và thay keo tản nhiệt thường giúp cải thiện."},
+{l:3,t:"c",q:"Laptop có RAM \"onboard\" (hàn trên bo mạch) nghĩa là gì?",o:["Không nâng cấp được RAM","Nâng cấp RAM dễ hơn","RAM nhanh gấp đôi","Máy không dùng RAM"],a:0,e:"Nhiều máy mỏng nhẹ hàn sẵn RAM, nên cần chọn đủ dung lượng ngay khi mua."},
+{l:3,t:"c",q:"Yêu cầu nào sau đây có trong điều kiện cài Windows 11 chính thức?",o:["Chip bảo mật TPM 2.0","Có webcam","Có cổng HDMI","Có đèn bàn phím"],a:0,e:"Windows 11 yêu cầu TPM 2.0 cùng một số điều kiện về chip và firmware."},
+{l:3,t:"tf",q:"Màn hình phủ 100% sRGB hiển thị màu đầy đủ hơn màn chỉ phủ khoảng 60% sRGB.",a:true,e:"Độ phủ màu càng cao, màu càng đầy đặn. Làm ảnh nên chọn màn có độ phủ màu tốt."},
+{l:3,t:"m",q:"Dấu hiệu nào cho thấy ổ cứng SSD có thể đang gặp vấn đề? (chọn tất cả)",o:["Máy treo hoặc đơ bất thường, mở tệp rất chậm","Tệp bị lỗi, không đọc được","Công cụ kiểm tra SMART báo cảnh báo sức khỏe ổ","Vỏ máy có vài vết xước"],a:[0,1,2],e:"Vết xước vỏ không liên quan sức khỏe ổ. Ba dấu hiệu còn lại đáng được sao lưu dữ liệu và kiểm tra."},
+{l:3,t:"c",q:"Sinh viên kiến trúc hay dùng phần mềm 3D nặng. Cấu hình nào hợp nhất?",o:["CPU mạnh, RAM từ 16GB, SSD, có card đồ họa tốt","Chip tiết kiệm điện, RAM 4GB, ổ HDD","Máy bảng 8 inch","Chỉ cần màn hình thật to"],a:0,e:"Phần mềm 3D cần cả CPU, RAM, ổ nhanh và đồ họa tốt."},
+{l:3,t:"tf",q:"Cổng Thunderbolt 4 dùng đầu cắm giống USB-C.",a:true,e:"Thunderbolt 4 dùng đầu USB-C, nhưng không phải cổng USB-C nào cũng là Thunderbolt."},
+{l:3,t:"c",q:"Cách có sẵn trong Windows để xem báo cáo pin chi tiết là gì?",o:["Lệnh powercfg /batteryreport","Nhìn màu vỏ máy","Đo bằng thước","Không thể kiểm tra"],a:0,e:"Lệnh này tạo tệp HTML ghi dung lượng thiết kế, dung lượng sạc đầy hiện tại và số chu kỳ."},
+{l:3,t:"tf",q:"Thường xuyên để pin cạn về 0% hoặc cắm sạc đầy 100% liên tục nhiều tháng đều không tốt cho pin lithium về lâu dài.",a:true,e:"Pin bền hơn khi dùng quanh mức 20 đến 80%. Nhiều máy có chế độ giới hạn mức sạc."},
+{l:3,t:"c",q:"BIOS/UEFI là gì?",o:["Phần mềm khởi động cơ bản của bo mạch, chạy trước hệ điều hành","Một loại virus","Ứng dụng văn phòng","Trình duyệt web"],a:0,e:"Trong BIOS/UEFI có thể chọn thứ tự khởi động, bật tắt một số tính năng phần cứng."},
+{l:3,t:"c",q:"Quạt kêu to, máy nóng bất thường. Việc hợp lý đầu tiên là gì?",o:["Vệ sinh bụi quạt tản nhiệt và kiểm tra keo tản nhiệt","Tăng độ sáng màn hình","Cài thêm thật nhiều phần mềm","Tháo hẳn pin vĩnh viễn"],a:0,e:"Bụi và keo khô là nguyên nhân rất phổ biến khiến máy nóng."},
+/* Cấp 4: Nâng cao */
+{l:4,t:"c",q:"Máy A: Core i7 thế hệ 7. Máy B: Core i5 thế hệ 12. Kết luận nào hợp lý?",o:["Phải xem thế hệ và điểm benchmark, i5 đời mới thường vượt i7 đời cũ","i7 luôn nhanh hơn i5","Hai máy bằng nhau","i5 luôn chậm hơn i7"],a:0,e:"Con số 3, 5, 7, 9 chỉ phân khúc trong cùng thế hệ. Khác thế hệ thì không so thẳng được."},
+{l:4,t:"c",q:"Chip Intel từ thế hệ 12 trở đi có điểm kiến trúc nổi bật nào?",o:["Kết hợp nhân hiệu năng (P-core) và nhân tiết kiệm điện (E-core)","Chỉ có 1 nhân","Không cần điện","Không có đồ họa tích hợp"],a:0,e:"Cách chia này giúp vừa mạnh khi cần, vừa tiết kiệm điện khi nhẹ tải."},
+{l:4,t:"c",q:"Card đồ họa tích hợp (iGPU) dùng bộ nhớ nào?",o:["Dùng chung RAM hệ thống","VRAM riêng 16GB","Dùng ổ cứng","Dùng pin"],a:0,e:"Vì dùng chung RAM nên RAM chạy kênh đôi giúp đồ họa tích hợp mượt hơn."},
+{l:4,t:"tf",q:"Hai thanh RAM giống nhau chạy kênh đôi (dual channel) thường cho đồ họa tích hợp mượt hơn một thanh RAM đơn cùng tổng dung lượng.",a:true,e:"Kênh đôi tăng băng thông RAM, có lợi rõ với đồ họa tích hợp."},
+{l:4,t:"c",q:"Khách chọn máy RAM 8GB hàn sẵn, định dùng 5 năm và công việc ngày càng nặng. Lời khuyên hợp lý?",o:["Cân nhắc bản RAM cao hơn ngay từ đầu vì không nâng cấp được sau","Mua rồi nâng cấp RAM sau","RAM không quan trọng","Chỉ cần mua màn lớn"],a:0,e:"Máy hàn RAM không thể thêm sau nên cần dự phòng nhu cầu từ lúc mua."},
+{l:4,t:"c",q:"Báo cáo pin ghi \"sức khỏe 80%\". Điều đó nghĩa là gì?",o:["Dung lượng tối đa hiện tại bằng khoảng 80% lúc mới","Pin đang còn 80% điện","Pin dùng được 80 giờ","Sạc đầy trong 80 phút"],a:0,e:"Sức khỏe pin so dung lượng đầy hiện tại với dung lượng thiết kế."},
+{l:4,t:"tf",q:"Windows 10 đã kết thúc hỗ trợ cập nhật bảo mật tiêu chuẩn miễn phí từ ngày 14/10/2025.",a:true,e:"Vì vậy khi mua máy nên ưu tiên máy chạy được Windows 11, hoặc hiểu rõ phương án cập nhật bảo mật."},
+{l:4,t:"c",q:"Chỉ số SMART ghi số sector bị cấp phát lại (reallocated) tăng liên tục. Ý nghĩa là gì?",o:["Ổ có dấu hiệu hỏng, nên sao lưu dữ liệu và cân nhắc thay","Ổ đang tự tối ưu hóa","Hoàn toàn không đáng lo","Ổ sắp nhanh hơn"],a:0,e:"Sector xấu tăng dần là tín hiệu ổ đang xuống cấp."},
+{l:4,t:"o",q:"Sắp xếp các dòng chip Intel Core cùng thế hệ theo hiệu năng thường TĂNG dần.",o:["Core i3","Core i5","Core i7","Core i9"],e:"Quy ước chung trong cùng thế hệ và cùng dòng công suất."},
+{l:4,t:"tf",q:"Thay keo tản nhiệt mới có thể giúp máy cũ chạy mát hơn.",a:true,e:"Keo tản nhiệt khô theo năm tháng nên dẫn nhiệt kém đi."},
+{l:4,t:"c",q:"Vì sao máy mỏng nhẹ thường dùng chip dòng U (khoảng 15W) thay vì dòng H (khoảng 45W)?",o:["Tản nhiệt và pin hạn chế nên cần chip ít nóng, tiết kiệm điện","Dòng H không chạy được Windows","Dòng U luôn nhanh hơn dòng H","Dòng H không có nhân"],a:0,e:"Thân máy mỏng chỉ tản được lượng nhiệt nhỏ."},
+{l:4,t:"c",q:"Độ bền của SSD thường được nhà sản xuất nêu bằng chỉ số nào?",o:["TBW (tổng lượng dữ liệu được phép ghi)","DPI","Hz","CFM"],a:0,e:"TBW càng lớn thì ổ càng chịu ghi được nhiều."},
+{l:4,t:"m",q:"Hai laptop cùng ghi \"i7\" vẫn có thể chạy khác nhau. Yếu tố nào góp phần? (chọn tất cả)",o:["Thế hệ và dòng chip (U/P/H)","Hệ thống tản nhiệt và giới hạn công suất","RAM đơn kênh hay kênh đôi","Màu sơn vỏ máy"],a:[0,1,2],e:"Màu sơn không ảnh hưởng hiệu năng."},
+{l:4,t:"c",q:"Cổng HDMI 1.4 thường xuất hình 4K ở tốc độ làm mới tối đa khoảng bao nhiêu?",o:["30Hz","120Hz","240Hz","360Hz"],a:0,e:"HDMI 2.0 trở lên mới hỗ trợ 4K 60Hz."},
+/* Cấp 5: Chuyên gia */
+{l:5,t:"c",q:"SSD NVMe PCIe 3.0 x4 có băng thông lý thuyết khoảng bao nhiêu?",o:["Khoảng 4 GB/s","Khoảng 100 MB/s","Khoảng 40 GB/s","Khoảng 10 MB/s"],a:0,e:"PCIe 3.0 x4 khoảng 3,9 GB/s. SATA III chỉ khoảng 600 MB/s lý thuyết."},
+{l:5,t:"c",q:"Tốc độ thực tế tối đa của SSD chuẩn SATA III vào khoảng bao nhiêu?",o:["Khoảng 550 MB/s","Khoảng 5.500 MB/s","Khoảng 55 MB/s","Khoảng 55 GB/s"],a:0,e:"Giao tiếp SATA III bị chặn quanh mức 550 MB/s."},
+{l:5,t:"c",q:"Máy mỏng chạy rất nhanh vài chục giây đầu rồi chậm hẳn khi tải nặng kéo dài. Nguyên nhân phổ biến nhất?",o:["Chip tăng xung ngắn hạn rồi bị giới hạn công suất và nhiệt","Windows tự xóa tệp","Pin tự đổi chuẩn","Màn hình tự tắt"],a:0,e:"Chip có mức công suất tối đa trong thời gian ngắn, sau đó hạ về mức bền vững theo khả năng tản nhiệt."},
+{l:5,t:"c",q:"Khi RAM đầy, Windows dùng gì để tạm thay thế RAM?",o:["Bộ nhớ ảo (pagefile) trên ổ cứng","Pin","Card mạng","Loa"],a:0,e:"Bộ nhớ ảo chậm hơn RAM rất nhiều, nhất là trên ổ HDD."},
+{l:5,t:"c",q:"Máy cũ sạc đầy chỉ dùng được khoảng 1 giờ, báo cáo pin cho thấy dung lượng đầy chỉ còn 45% thiết kế. Kết luận?",o:["Pin đã chai nhiều, nên cân nhắc thay pin","Do màn hình","Do Wi-Fi","Máy vẫn như mới"],a:0,e:"Dung lượng đầy chỉ còn 45% nghĩa là pin đã suy giảm rõ."},
+{l:5,t:"o",q:"Máy không lên hình. Sắp xếp các bước kiểm tra từ nên làm TRƯỚC đến SAU.",o:["Kiểm tra nguồn và củ sạc có cấp điện không","Rút sạc, giữ nút nguồn khoảng 30 giây để xả điện dư rồi thử lại","Cắm màn hình ngoài để xem màn laptop có hỏng không","Tháo thanh RAM, vệ sinh chân tiếp xúc rồi cắm lại","Mới nghi đến bo mạch chủ và đem sửa chuyên sâu"],e:"Đi từ bước rẻ, ít rủi ro đến bước tốn kém."},
+{l:5,t:"m",q:"Khi mua laptop cũ, nên kiểm tra những mục nào? (chọn tất cả)",o:["Tình trạng pin (báo cáo pin)","Sức khỏe ổ cứng (SMART)","Bản lề, bàn phím, cổng kết nối","Màu của hộp đựng"],a:[0,1,2],e:"Ba mục đầu quyết định độ bền khi dùng. Hộp đựng không nói lên chất lượng máy."},
+{l:5,t:"c",q:"Hai laptop cùng chip Core i7 nhưng điểm benchmark chênh nhiều. Lý do hợp lý NHẤT?",o:["Khác giới hạn công suất, tản nhiệt hoặc cấu hình RAM","Khác màu bàn phím","Khác độ dài dây sạc","Khác hãng loa"],a:0,e:"Cùng tên chip nhưng thiết lập công suất và tản nhiệt mỗi máy khác nhau."},
+{l:5,t:"tf",q:"Chip dòng Apple M thường dùng RAM thống nhất gắn liền với chip nên thường không nâng cấp RAM sau khi mua.",a:true,e:"Vì vậy phải chọn đủ RAM ngay từ đầu."},
+{l:5,t:"c",q:"Với chip Intel, thông số PL2 thường là gì?",o:["Mức công suất tối đa trong thời gian ngắn (turbo)","Số cổng USB","Loại RAM","Tốc độ Wi-Fi"],a:0,e:"PL1 là công suất bền vững, PL2 là mức tăng tốc trong thời gian ngắn."},
+{l:5,t:"tf",q:"RAM loại LPDDR5 trên laptop thường được hàn thẳng vào bo mạch nên khó hoặc không thể tháo thay.",a:true,e:"LPDDR tiết kiệm điện, thường dùng trên máy mỏng nhẹ."},
+{l:5,t:"c",q:"Máy chạy ổ HDD cũ. Nâng cấp nào thường mang lại cảm nhận nhanh rõ rệt nhất với chi phí hợp lý (nếu máy hỗ trợ)?",o:["Thay HDD bằng SSD","Đổi miếng dán màn hình","Thay vỏ máy","Thêm loa ngoài"],a:0,e:"SSD cắt ngắn thời gian khởi động và mở ứng dụng rất rõ."},
+/* Cấp 6: Kỹ thuật viên */
+{l:6,t:"c",q:"Máy bật lên có tiếng bíp nhiều hồi và không lên hình. Nguyên nhân thường gặp nhất?",o:["RAM tiếp xúc kém hoặc lỗi","Pin bị chai","Loa bị hỏng","Sai ngôn ngữ hệ điều hành"],a:0,e:"Tiếng bíp là mã tự kiểm tra của BIOS, và RAM lỏng hoặc lỗi là nguyên nhân hay gặp. Tháo ra vệ sinh chân tiếp xúc rồi cắm lại là bước đầu."},
+{l:6,t:"c",q:"Pin có dung lượng thiết kế 50Wh, báo cáo cho thấy dung lượng đầy hiện tại 35Wh. Sức khỏe pin khoảng bao nhiêu?",o:["70%","35%","50%","15%"],a:0,e:"35 chia 50 bằng 0,7, tức khoảng 70%."},
+{l:6,t:"c",q:"Cài Windows nhưng không thấy ổ NVMe trong danh sách. Nguyên nhân thường gặp?",o:["Chế độ lưu trữ trong BIOS (Intel RST/VMD) cần nạp driver hoặc đổi chế độ","Ổ NVMe không dùng được với Windows","Thiếu cổng HDMI","Màn hình quá sáng"],a:0,e:"Một số máy bật chế độ RST/VMD nên bộ cài không thấy ổ nếu thiếu driver tương ứng."},
+{l:6,t:"tf",q:"Khi ổ cứng đang có dấu hiệu hỏng, chạy ngay lệnh chkdsk /r là cách an toàn nhất để giữ dữ liệu.",a:false,e:"Quét sửa lỗi trên ổ đang hỏng có thể làm tình trạng tệ hơn. Việc đầu tiên là sao lưu dữ liệu quan trọng."},
+{l:6,t:"c",q:"Màn hình nhấp nháy hoặc tắt chập chờn khi thay đổi góc mở nắp. Nghi ngờ nhiều nhất?",o:["Cáp màn hình hoặc bản lề bị hỏng","Ổ SSD đầy","Thiếu RAM","Wi-Fi yếu"],a:0,e:"Cáp màn hình chạy qua bản lề nên bị gập nhiều lần có thể đứt ngầm."},
+{l:6,t:"m",q:"Trước khi mở máy thay RAM, nên làm gì? (chọn tất cả)",o:["Tắt máy và rút sạc","Ngắt pin theo hướng dẫn của máy","Xả tĩnh điện bằng cách chạm vào vật kim loại","Kiểm tra máy dùng loại RAM nào (DDR4 hay DDR5, SODIMM)","Cắm sạc để máy giữ nguồn trong lúc thay"],a:[0,1,2,3],e:"Không bao giờ thay linh kiện khi máy còn nguồn điện."},
+{l:6,t:"o",q:"Sắp xếp quy trình cài lại Windows an toàn theo đúng thứ tự.",o:["Sao lưu dữ liệu quan trọng","Tạo USB cài đặt","Vào BIOS chọn khởi động từ USB","Cài Windows","Cài driver và cập nhật hệ thống"],e:"Sao lưu phải làm trước khi đụng tới ổ cứng."},
+{l:6,t:"c",q:"Lệnh sfc /scannow trong Windows dùng để làm gì?",o:["Kiểm tra và sửa tệp hệ thống bị hỏng","Đo nhiệt độ CPU","Xóa virus","Cập nhật BIOS"],a:0,e:"SFC so sánh tệp hệ thống với bản gốc và sửa những tệp hỏng."},
+/* Cấp 7: Huyền thoại */
+{l:7,t:"c",q:"Lắp thêm thanh RAM DDR4-2666 vào máy đang có thanh DDR4-3200. Điều thường xảy ra?",o:["Cả hai thường chạy ở tốc độ thấp hơn","Cả hai chạy ở 3200","Máy không bao giờ khởi động","RAM tự đổi sang DDR5"],a:0,e:"Hệ thống thường hạ tốc độ về mức thanh chậm hơn để chạy ổn định."},
+{l:7,t:"c",q:"Laptop ghi bộ nhớ \"eMMC 64GB\". Nhận định nào đúng?",o:["Thường chậm hơn SSD rõ rệt và dung lượng nhỏ, khó với các bản cập nhật Windows lớn","Nhanh hơn SSD NVMe","Nâng cấp RAM bằng cách thay eMMC","eMMC là loại card đồ họa"],a:0,e:"eMMC thường gặp ở máy giá rẻ, nên cần cân nhắc nếu dùng lâu dài."},
+{l:7,t:"tf",q:"Pin laptop bị phồng vẫn dùng bình thường được nếu máy chưa hỏng gì khác.",a:false,e:"Pin phồng có nguy cơ cháy nổ, cần ngừng dùng và thay pin."},
+{l:7,t:"c",q:"Hai laptop gaming cùng ghi card RTX 4060 nhưng một máy mạnh hơn rõ rệt. Yếu tố nào có thể giải thích?",o:["Mức công suất đồ họa cho phép (TGP)","Màu vỏ máy","Chiều dài dây sạc","Hãng sản xuất loa"],a:0,e:"Cùng tên card nhưng TGP khác nhau cho hiệu năng khác nhau."},
+{l:7,t:"c",q:"Nhược điểm thường được nhắc tới của màn hình OLED so với IPS là gì?",o:["Nguy cơ lưu ảnh khi hiển thị hình tĩnh quá lâu","Góc nhìn hẹp hơn","Không hiển thị được màu đen","Không dùng được ngoài trời tối"],a:0,e:"OLED có thể bị hằn ảnh nếu để hình tĩnh một chỗ quá lâu."},
+{l:7,t:"m",q:"Máy chậm dần sau vài năm, nguyên nhân có thể là gì? (chọn tất cả)",o:["Ổ cứng gần đầy hoặc là ổ HDD cũ","Bụi và keo tản nhiệt khô khiến máy nóng và hạ xung","Quá nhiều phần mềm tự khởi động cùng Windows","Màn hình bị xước nhẹ"],a:[0,1,2],e:"Xước màn hình không ảnh hưởng tốc độ xử lý."},
+{l:7,t:"c",q:"Secure Boot trong BIOS/UEFI có tác dụng gì?",o:["Chỉ cho phép khởi động phần mềm đã được ký tin cậy","Tăng tốc độ Wi-Fi","Tự sao lưu dữ liệu","Giảm độ sáng màn hình"],a:0,e:"Nó giúp chặn mã độc chèn vào quá trình khởi động."},
+{l:7,t:"o",q:"Nghi SSD sắp hỏng. Sắp xếp hành động theo thứ tự hợp lý.",o:["Ngừng ghi thêm dữ liệu lớn lên ổ","Sao lưu dữ liệu quan trọng","Đọc chỉ số SMART để xác nhận tình trạng","Thay ổ mới và cài lại hệ thống"],e:"Bảo vệ dữ liệu trước, chẩn đoán và thay thế sau."}
+];
+Q.forEach((q,i)=>q.id=i);
+const LV=[
+ {n:1,name:"Nhập môn",hearts:3,sec:30,desc:"Khái niệm cơ bản"},
+ {n:2,name:"Cơ bản",hearts:3,sec:26,desc:"Đọc hiểu cấu hình"},
+ {n:3,name:"Trung cấp",hearts:3,sec:23,desc:"Pin, nhiệt, ổ cứng"},
+ {n:4,name:"Nâng cao",hearts:2,sec:20,desc:"So sánh và tình huống"},
+ {n:5,name:"Chuyên gia",hearts:2,sec:18,desc:"Chẩn đoán và mua máy cũ"},
+ {n:6,name:"Kỹ thuật viên",hearts:2,sec:16,desc:"Sửa chữa và cài đặt"},
+ {n:7,name:"Huyền thoại",hearts:2,sec:15,desc:"Câu hóc búa"}
+];
+const RANKS=[[0,"Tân binh"],[500,"Biết máy"],[1500,"Dân sành máy"],[3500,"Thợ chọn máy"],[7000,"Chuyên gia máy tính"],[12000,"Huyền thoại máy tính"]];
+function rankOf(xp){let r=0;RANKS.forEach((x,i)=>{if(xp>=x[0])r=i});return r}
+const BADGES={
+ first:["🎮","Ra quân","Hoàn thành lượt chơi đầu tiên"],
+ l1:["🌱","Qua cấp 1","Vượt cấp Nhập môn"],l2:["🔧","Qua cấp 2","Vượt cấp Cơ bản"],l3:["🔋","Qua cấp 3","Vượt cấp Trung cấp"],l4:["🧠","Qua cấp 4","Vượt cấp Nâng cao"],l5:["🏆","Qua cấp 5","Vượt cấp Chuyên gia"],l6:["🛠️","Qua cấp 6","Vượt cấp Kỹ thuật viên"],l7:["🌟","Qua cấp 7","Vượt cấp Huyền thoại"],tower10:["🗼","Tầng 10","Leo tới tầng 10 ở chế độ Leo tháp"],tower20:["🚀","Tầng 20","Leo tới tầng 20 ở chế độ Leo tháp"],
+ perfect:["💎","Không sai câu nào","Một lượt cấp không sai câu nào"],
+ combo5:["🔥","Chuỗi 5","Trả lời đúng 5 câu liên tiếp"],
+ fast:["⚡","Phản xạ nhanh","5 câu đúng trong 5 giây mỗi câu ở một lượt"],
+ daily1:["📅","Thử thách đầu tiên","Hoàn thành thử thách ngày"],
+ streak3:["📈","Chuỗi 3 ngày","Chơi thử thách 3 ngày liên tiếp"],
+ streak7:["🗓️","Chuỗi 7 ngày","Chơi thử thách 7 ngày liên tiếp"],
+ streak30:["👑","Chuỗi 30 ngày","Chơi thử thách 30 ngày liên tiếp"],
+ finder:["🧭","Người chọn máy","Hoàn thành Tìm máy hợp bạn"]
+};
+function award(id){if(S.badges[id])return false;S.badges[id]=today();track("badge",{badge:id});toast("Huy hiệu mới: "+BADGES[id][1]);return true}
+
+/* ---------- Chuẩn bị câu hỏi để trình bày ---------- */
+function prepare(q,r){
+ const p={q:q,sec:0};
+ if(q.t==="c"||q.t==="m"){const idx=shuffle(q.o.map((_,i)=>i),r);p.opts=idx.map(i=>({txt:q.o[i],ok:q.t==="c"?i===q.a:q.a.includes(i)}))}
+ else if(q.t==="o"){p.items=shuffle(q.o.map((t,i)=>({txt:t,ord:i})),r);if(p.items.every((x,i)=>x.ord===i))p.items.reverse()}
+ return p;
+}
+function timeFor(q,base){return q.t==="tf"?Math.max(10,base-8):(q.t==="m"||q.t==="o")?base+20:base}
+
+/* ---------- Màn hình ---------- */
+const app=$("#app");let run=null,timer=null;
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function go(fn,a){stopTimer();window.scrollTo(0,0);fn(a)}
+
+function home(){
+ const rk=rankOf(S.xp),cur=RANKS[rk][0],nxt=RANKS[rk+1]?RANKS[rk+1][0]:null,pct=nxt?Math.round((S.xp-cur)/(nxt-cur)*100):100;
+ const dDone=S.daily[today()];
+ const nb=Object.keys(S.badges).length;
+ app.innerHTML=`<div class="pop">
+ <div class="top"><h1>Hiểu Máy Tính</h1><button class="btn alt sm" id="snd" aria-label="Bật tắt âm thanh">${S.mute?"🔇":"🔊"}</button></div>
+ <div class="mut">Đố kiến thức laptop từ dễ đến khó. Chơi miễn phí, không cần đăng nhập.</div>
+ <div class="card"><div class="top"><span class="pill">Bậc: ${RANKS[rk][1]}</span><span class="mut">${S.xp} điểm${nxt?" / "+nxt:""}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+ <div class="card"><h2>📅 Thử thách hôm nay</h2>
+  <div class="mut">5 câu, cả nước cùng một đề trong ngày. Chuỗi ngày hiện tại: <b>${currentStreak()}</b></div>
+  ${dDone?`<div class="mut" style="margin-top:6px">Bạn đã làm hôm nay: ${dDone.ok}/5 câu đúng, ${dDone.score} điểm.</div><div class="row"><button class="btn alt" data-a="dshare">Chia sẻ kết quả</button></div>`:`<div class="row"><button class="btn" data-a="daily">Làm thử thách</button></div>`}
+ </div>
+ <div class="card"><h2>🎯 ${LV.length} cấp độ, khó dần</h2><div class="mut">Mỗi lượt tối đa 10 câu có tính giờ, sai quá số tim là thua. Đạt từ 80% câu đúng để qua cấp.</div>
+ ${LV.map(l=>{const open=l.n===1||S.passed[l.n-1];return `<button class="lv${S.passed[l.n]?" done":""}" data-lv="${l.n}" ${open?"":"disabled"}><span class="n">${S.passed[l.n]?"✓":l.n}</span><span><b>Cấp ${l.n}: ${l.name}</b><span class="mut">${open?l.desc+(S.best[l.n]?" · Điểm cao nhất "+S.best[l.n]:"")+(newCount(l.n)?" · 🆕 "+newCount(l.n)+" câu mới":""):"Qua cấp "+(l.n-1)+" để mở"}</span></span></button>`}).join("")}
+ </div>
+ <div class="card"><h2>🗼 Leo tháp</h2><div class="mut">Không giới hạn tầng. Cứ 3 tầng độ khó lại tăng, thời gian ngắn dần. Chỉ có 2 tim. Kỷ lục của bạn: <b>tầng ${S.tower||0}</b></div><div class="row"><button class="btn" data-a="tower">Leo ngay</button></div></div>
+ <div class="card"><h2>🧭 Tìm máy hợp bạn</h2><div class="mut">5 câu về cách bạn dùng máy, nhận ngay gợi ý cấu hình nên tìm.</div><div class="row"><button class="btn" data-a="finder">Bắt đầu</button></div></div>
+ <div class="row"><button class="btn alt" data-a="badges">🏅 Huy hiệu (${nb}/${Object.keys(BADGES).length})</button></div>
+ <footer class="mut">Trò chơi miễn phí của <a href="${ctaUrl("home")}" target="_blank" rel="noopener" data-cta="home">laptopplus.vn</a>. Tiến độ chỉ lưu trên máy của bạn, không thu thập thông tin cá nhân.</footer>
+ </div>`;
+ bind();
+}
+function currentStreak(){return(S.streak.last===today()||S.streak.last===yesterday())?S.streak.n:0}
+function bind(){
+ app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>startLevel(+b.dataset.lv));
+ app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+  if(a==="daily")startDaily();else if(a==="tower")startTower();else if(a==="finder")go(finderStart);else if(a==="badges")go(badgesView);else if(a==="home")go(home);else if(a==="dshare")shareDaily(S.daily[today()]);else if(a==="again")startLevel(run.lv);else if(a==="next")startLevel(run.lv+1);else if(a==="share")shareRun();else if(a==="sfinder")shareFinder()});
+ app.querySelectorAll("[data-cta]").forEach(a=>a.addEventListener("click",()=>track("cta_click",{from:a.dataset.cta})));
+ const s=$("#snd");if(s)s.onclick=()=>{S.mute=!S.mute;save();s.textContent=S.mute?"🔇":"🔊"};
+}
+
+/* ---------- Chạy lượt chơi ---------- */
+function startLevel(n){
+ const pool=shuffle(Q.filter(q=>q.l===n));const qs=pool.slice(0,Math.min(10,pool.length));
+ const L=LV[n-1];
+ run={mode:"lv",lv:n,list:qs.map(q=>prepare(q)),i:0,score:0,ok:0,combo:0,maxCombo:0,hearts:L.hearts,maxHearts:L.hearts,base:L.sec,fast:0,grid:[],over:false};
+ S.plays++;save();track("game_start",{mode:"level",level:n});track("level_start",{level:n});go(showQ);
+}
+function towerLv(f){return Math.min(LV.length,1+Math.floor((f-1)/3))}
+function towerPick(){
+ const f=run.i+1,l=towerLv(f);let c=Q.filter(q=>q.l===l&&!run.used.has(q.id));
+ if(!c.length){run.used=new Set([...run.used].filter(id=>Q[id].l!==l));c=Q.filter(q=>q.l===l)}
+ const q=shuffle(c)[0];run.used.add(q.id);return prepare(q);
+}
+function startTower(){
+ run={mode:"tower",lv:0,list:[],i:0,score:0,ok:0,combo:0,maxCombo:0,hearts:2,maxHearts:2,base:30,fast:0,grid:[],over:false,used:new Set()};
+ run.list.push(towerPick());S.plays++;save();track("game_start",{mode:"tower"});go(showQ);
+}
+function newCount(n){return Q.filter(q=>q.l===n&&q.tu&&q.tu>=weekAgo()).length}
+function weekAgo(){const d=new Date();d.setDate(d.getDate()-7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+/* Kho câu hỏi bổ sung theo tuần: tệp noi-dung.json cùng thư mục, mỗi câu có "tu" (ngày bắt đầu hiện, YYYY-MM-DD). Không tải được thì chơi bằng kho có sẵn. */
+fetch("noi-dung.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(arr=>{
+ if(!Array.isArray(arr))return;const t=today();let add=0;
+ arr.forEach(q=>{if(!q||!q.tu||q.tu>t||!(q.l>=1&&q.l<=LV.length)||!q.q||!q.e)return;
+  const ok=(q.t==="c"&&Array.isArray(q.o)&&q.o.length>=2&&q.a>=0&&q.a<q.o.length)||(q.t==="tf"&&typeof q.a==="boolean")||(q.t==="m"&&Array.isArray(q.o)&&Array.isArray(q.a))||(q.t==="o"&&Array.isArray(q.o)&&q.o.length>=3);
+  if(!ok||Q.some(x=>x.q===q.q))return;q.id=Q.length;Q.push(q);add++});
+ if(add&&run===null){home()}
+}).catch(()=>{});
+function startDaily(){
+ const d=today(),r=rng(hashStr("hmt"+d)),pick=[];
+ const mo=Math.min(LV.length,Math.max(2,1+Object.keys(S.passed).length));[0,1,2,3,4].map(i=>Math.max(1,Math.round(1+i*(mo-1)/4))).forEach(l=>{const c=Q.filter(q=>q.l===l&&!pick.includes(q));pick.push(shuffle(c,r)[0])});
+ const order=shuffle(pick,r);
+ run={mode:"daily",lv:0,list:order.map(q=>prepare(q,r)),i:0,score:0,ok:0,combo:0,maxCombo:0,hearts:99,maxHearts:0,base:26,fast:0,grid:[],over:false,date:d};
+ S.plays++;save();track("game_start",{mode:"daily"});track("daily_start",{});go(showQ);
+}
+function showQ(){
+ if(run.mode==="tower")run.base=Math.max(12,LV[towerLv(run.i+1)-1].sec-Math.floor(run.i/6));
+ const p=run.list[run.i],q=p.q,sec=timeFor(q,run.base);run.t0=Date.now();run.limit=sec;run.sel=[];run.seq=[];run.answered=false;
+ const hearts=run.mode!=="daily"?"❤️".repeat(run.hearts)+"🖤".repeat(run.maxHearts-run.hearts):"";
+ let body="";
+ if(q.t==="c"||q.t==="m")body=p.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.txt)}</button>`).join("")+(q.t==="m"?`<div class="row"><button class="btn" id="chk">Kiểm tra đáp án</button></div>`:"");
+ else if(q.t==="tf")body=`<button class="opt" data-i="1">Đúng</button><button class="opt" data-i="0">Sai</button>`;
+ else body=`<div class="mut" style="margin-top:6px">Chạm lần lượt theo đúng thứ tự. Chạm ô đã chọn để bỏ chọn.</div><div class="slotrow" id="slots"></div><div id="pool" style="margin-top:10px"></div><div class="row"><button class="btn" id="chk" disabled>Kiểm tra thứ tự</button></div>`;
+ app.innerHTML=`<div class="pop"><div class="hud"><span class="pill">${run.mode==="lv"?"Cấp "+run.lv:run.mode==="tower"?"Tầng "+(run.i+1)+" (cấp "+towerLv(run.i+1)+")":"Thử thách ngày"}${run.mode==="tower"?"":" · "+(run.i+1)+"/"+run.list.length}</span><span class="heart" aria-label="Số tim">${hearts}</span><span><b id="sc">${run.score}</b> điểm${run.combo>=2?" · 🔥x"+run.combo:""}</span></div>
+ <div class="bar t" aria-hidden="true"><i id="tb" style="width:100%"></i></div>
+ <div class="q">${esc(q.q)}</div><div id="body">${body}</div><div id="fbx"></div></div>`;
+ if(q.t==="c"||q.t==="m"||q.t==="tf")app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pickOpt(b,p));
+ if(q.t==="m")$("#chk").onclick=()=>finishChoice(p);
+ if(q.t==="o"){drawOrder(p);$("#chk").onclick=()=>finishOrder(p)}
+ stopTimer();timer=setInterval(()=>{const left=run.limit-(Date.now()-run.t0)/1000;const tb=$("#tb");if(!tb)return;tb.style.width=Math.max(0,left/run.limit*100)+"%";tb.className=left<6?"low":"";if(left<=0){resolve(false,true)}},100);
+}
+function pickOpt(b,p){
+ if(run.answered)return;const q=p.q,i=+b.dataset.i;
+ if(q.t==="c"){resolve(p.opts[i].ok,false,b)}
+ else if(q.t==="tf"){resolve((i===1)===q.a,false,b)}
+ else{b.classList.toggle("sel");const k=run.sel.indexOf(i);if(k>=0)run.sel.splice(k,1);else run.sel.push(i)}
+}
+function finishChoice(p){
+ const ok=p.opts.every((o,i)=>o.ok===run.sel.includes(i));resolve(ok,false)
+}
+function drawOrder(p){
+ const s=$("#slots"),pl=$("#pool");if(!s)return;
+ s.innerHTML=p.items.map((_,k)=>{const it=run.seq[k]!==undefined?p.items[run.seq[k]]:null;return `<button class="slot${it?" f":""}" data-k="${k}" ${run.answered?"disabled":""}><span class="no">${k+1}</span><span>${it?esc(it.txt):""}</span></button>`}).join("");
+ pl.innerHTML=p.items.map((it,i)=>run.seq.includes(i)?"":`<button class="opt" data-p="${i}">${esc(it.txt)}</button>`).join("");
+ s.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(run.answered)return;const k=+b.dataset.k;if(run.seq[k]!==undefined){run.seq.splice(k,1);drawOrder(p)}});
+ pl.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(run.answered)return;run.seq.push(+b.dataset.p);drawOrder(p)});
+ $("#chk").disabled=run.seq.length!==p.items.length;
+}
+function finishOrder(p){
+ const ok=run.seq.every((idx,k)=>p.items[idx].ord===k);
+ run.answered=true;
+ $("#slots").querySelectorAll(".slot").forEach((b,k)=>{b.disabled=true;b.classList.add(p.items[run.seq[k]].ord===k?"ok":"bad")});
+ $("#pool").innerHTML="";
+ if(!ok){$("#body").insertAdjacentHTML("beforeend",`<div class="fb" style="margin-top:10px"><b>Thứ tự đúng:</b><ol style="margin:6px 0 0 18px;padding:0">${p.q.o.map(t=>"<li>"+esc(t)+"</li>").join("")}</ol></div>`)}
+ resolve(ok,false);
+}
+function resolve(ok,timeout,btn){
+ if(run.answered&&run.list[run.i].q.t!=="o")return;
+ if(run.done===run.i)return;run.done=run.i;
+ stopTimer();run.answered=true;
+ const p=run.list[run.i],q=p.q,used=(Date.now()-run.t0)/1000,left=Math.max(0,run.limit-used);
+ let pts=0;
+ if(ok){run.combo++;run.maxCombo=Math.max(run.maxCombo,run.combo);run.ok++;pts=100+Math.round(left*3)+Math.min(run.combo-1,5)*10;if(used<=5)run.fast++;run.score+=pts}
+ else{run.combo=0;if(run.mode!=="daily")run.hearts--}
+ run.grid.push(ok?"🟩":"🟥");
+ beep(ok);
+ if(q.t==="c"||q.t==="m"||q.t==="tf"){app.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;
+  if(q.t==="tf"){const v=(+b.dataset.i===1);if(v===q.a)b.classList.add("ok");else if(b===btn)b.classList.add("bad")}
+  else{if(p.opts[i].ok)b.classList.add("ok");else if(b===btn||run.sel.includes(i))b.classList.add("bad")}});
+  const c=$("#chk");if(c)c.disabled=true}
+ if(q.t==="o"&&timeout){$("#body").insertAdjacentHTML("beforeend",`<div class="fb" style="margin-top:10px"><b>Thứ tự đúng:</b><ol style="margin:6px 0 0 18px;padding:0">${q.o.map(t=>"<li>"+esc(t)+"</li>").join("")}</ol></div>`);const c=$("#chk");if(c)c.disabled=true;app.querySelectorAll(".slot,.opt").forEach(b=>b.disabled=true)}
+ const gameOver=run.mode!=="daily"&&run.hearts<=0,last=run.mode==="tower"?false:run.i>=run.list.length-1;
+ $("#sc").textContent=run.score;
+ $("#fbx").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${timeout?"Hết giờ. ":ok?"Chính xác! +"+pts+" điểm. ":"Chưa đúng. "}</b>${esc(q.e||"")}</div><div class="row"><button class="btn" id="nx">${gameOver||last?"Xem kết quả":"Câu tiếp"}</button></div>`;
+ $("#nx").focus();$("#nx").onclick=()=>{if(gameOver||last){run.over=gameOver;endRun()}else{run.i++;if(run.mode==="tower")run.list.push(towerPick());showQ()}};
+}
+document.addEventListener("keydown",e=>{
+ if(!run||!$("#fbx"))return;
+ if(e.key==="Enter"){const n=$("#nx");if(n&&run.answered){n.click()}}
+ else if(!run.answered&&/^[1-4]$/.test(e.key)){const b=app.querySelectorAll(".opt")[+e.key-1];if(b&&b.dataset.i!==undefined)b.click()}
+});
+
+/* ---------- Kết thúc lượt ---------- */
+function endRun(){
+ stopTimer();
+ if(run.mode==="tower"){
+  const fl=run.ok;S.xp+=run.score;award("first");if(run.maxCombo>=5)award("combo5");if(fl>=10)award("tower10");if(fl>=20)award("tower20");
+  const rec=fl>(S.tower||0);if(rec)S.tower=fl;track("game_end",{mode:"tower",floor:fl,score:run.score});save();
+  app.innerHTML=`<div class="pop"><div class="card" style="text-align:center"><div class="mut">Leo tháp</div><div class="big">Tầng ${fl}</div><div class="mut" style="margin-top:6px">${run.score} điểm${rec?" · Kỷ lục mới! 🎉":" · Kỷ lục: tầng "+S.tower}</div></div><div class="row"><button class="btn" data-a="tower">Leo lại</button><button class="btn alt" data-a="share">Chia sẻ</button><button class="btn alt" data-a="home">Màn chính</button></div>${ctaBlock("tower")}</div>`;
+  bind();return;
+ }
+ const n=run.list.length,pctOk=run.ok/n;
+ const res={score:run.score,ok:run.ok,n:n,lv:run.lv,mode:run.mode,grid:run.grid.join("")};
+ S.xp+=run.score;
+ let msgs=[];
+ award("first")&&msgs.push("first");
+ if(run.maxCombo>=5)award("combo5");
+ if(run.fast>=5)award("fast");
+ let passed=false;
+ if(run.mode==="lv"){
+  passed=!run.over&&pctOk>=0.8;
+  if(!S.best[run.lv]||run.score>S.best[run.lv])S.best[run.lv]=run.score;
+  if(passed){if(!S.passed[run.lv]){S.passed[run.lv]=true;track("tier_unlock",{level:run.lv+1})}award("l"+run.lv);if(run.ok===n)award("perfect")}
+  track("game_end",{mode:"level",level:run.lv,score:run.score,ok:run.ok,total:n,passed:passed?1:0});track("level_complete",{level:run.lv,score:run.score,ok:run.ok,total:n,passed:passed?1:0});
+  save();return go(levelResult,{res,passed});
+ }
+ // thử thách ngày
+ const d=run.date;
+ S.daily[d]=res;
+ if(S.streak.last!==d){S.streak.n=(S.streak.last===yesterday())?S.streak.n+1:1;S.streak.last=d}
+ award("daily1");if(S.streak.n>=3)award("streak3");if(S.streak.n>=7)award("streak7");if(S.streak.n>=30)award("streak30");
+ track("daily_done",{score:run.score,ok:run.ok,streak:S.streak.n});track("daily_complete",{score:run.score,ok:run.ok,streak:S.streak.n});
+ save();go(dailyResult,res);
+}
+function levelResult(x){
+ const {res,passed}=x,L=LV[res.lv-1],hasNext=passed&&res.lv<LV.length;
+ app.innerHTML=`<div class="pop"><div class="card" style="text-align:center"><div class="mut">Cấp ${res.lv}: ${L.name}</div>
+ <div class="big">${passed?"Qua cấp! 🎉":run.over?"Hết tim 💔":"Chưa đạt 80%"}</div>
+ <div class="mut" style="margin-top:6px">${res.ok}/${res.n} câu đúng · ${res.score} điểm</div>
+ <div style="font-size:22px;margin-top:8px" aria-hidden="true">${res.grid}</div>
+ <div class="mut" style="margin-top:8px">Bậc hiện tại: <b>${RANKS[rankOf(S.xp)][1]}</b> (${S.xp} điểm)</div></div>
+ <div class="row">${hasNext?`<button class="btn" data-a="next">Sang cấp ${res.lv+1}</button>`:""}<button class="btn ${hasNext?"alt":""}" data-a="again">Chơi lại cấp này</button><button class="btn alt" data-a="share">Chia sẻ</button><button class="btn alt" data-a="home">Màn chính</button></div>
+ ${ctaBlock("level")}</div>`;
+ bind();
+}
+function dailyResult(res){
+ app.innerHTML=`<div class="pop"><div class="card" style="text-align:center"><div class="mut">Thử thách ngày ${esc(run.date)}</div><div class="big">${res.ok}/5</div>
+ <div style="font-size:26px;margin-top:6px" aria-hidden="true">${res.grid}</div>
+ <div class="mut" style="margin-top:8px">${res.score} điểm · Chuỗi ngày: <b>${S.streak.n}</b></div></div>
+ <div class="row"><button class="btn" data-a="dshare">Chia sẻ kết quả</button><button class="btn alt" data-a="home">Màn chính</button></div>${ctaBlock("daily")}</div>`;
+ bind();
+}
+function ctaBlock(from){
+ return `<div class="card"><h2>Chọn máy theo đúng nhu cầu</h2><div class="mut">Biết rồi thì chọn máy dễ hơn nhiều. Xem các mẫu laptop tại cửa hàng.</div><a class="btn cta" href="${ctaUrl(from)}" target="_blank" rel="noopener" data-cta="${from}">Xem máy tại laptopplus.vn</a></div>`;
+}
+
+/* ---------- Huy hiệu ---------- */
+function badgesView(){
+ app.innerHTML=`<div class="pop"><div class="top"><h1>Huy hiệu</h1><button class="btn alt sm" data-a="home">Quay lại</button></div>
+ <div class="mut">Huy hiệu hiện chỉ để ghi nhận thành tích trong game.</div>
+ <div class="grid">${Object.keys(BADGES).map(k=>{const b=BADGES[k],has=S.badges[k];return `<div class="bd${has?"":" lock"}" title="${esc(b[2])}"><span class="e">${b[0]}</span><b>${esc(b[1])}</b><div class="mut" style="font-size:12px">${esc(b[2])}</div></div>`}).join("")}</div></div>`;
+ bind();
+}
+
+/* ---------- Tìm máy hợp bạn ---------- */
+const FQ=[
+ {q:"Bạn dùng máy chủ yếu để làm gì?",o:[["Học online, soạn văn bản, họp, lướt web",{VP:3}],["Thiết kế đồ họa, dựng video, chỉnh ảnh",{DH:4}],["Lập trình, chạy máy ảo, xử lý dữ liệu",{LT:4}],["Chơi game",{GM:4}],["Vừa học vừa làm, mang máy đi suốt ngày",{DD:3,VP:1}]]},
+ {q:"Bạn mang máy đi lại như thế nào?",o:[["Hằng ngày, đeo balo cả ngày",{DD:3,VP:1}],["Thỉnh thoảng mới mang đi",{VP:1}],["Hầu như đặt một chỗ, cắm sạc",{GM:1,DH:1,LT:1}]]},
+ {q:"Cùng lúc bạn thường mở bao nhiêu thứ?",o:[["Một vài ứng dụng, ít tab",{VP:2,DD:1}],["Nhiều tab trình duyệt, Office, chat cùng lúc",{VP:1,LT:2}],["Nhiều cửa sổ và phần mềm nặng",{DH:2,LT:2,GM:1}]]},
+ {q:"Điều bạn ưu tiên nhất ở một chiếc laptop?",o:[["Pin lâu và máy nhẹ",{DD:4}],["Màn hình đẹp, màu chuẩn",{DH:4}],["Mạnh tối đa",{GM:3,LT:2,DH:1}],["Bền, dễ sửa, dễ thay linh kiện",{VP:2,LT:1}],["Bàn phím gõ êm",{LT:1,VP:1}]]},
+ {q:"Ngân sách dự kiến của bạn?",o:[["Dưới 10 triệu",{B:1}],["Từ 10 đến 15 triệu",{B:2}],["Từ 15 đến 25 triệu",{B:3}],["Trên 25 triệu",{B:4}]]}
+];
+const PROF={
+ VP:{n:"Học tập và văn phòng",ic:"💼",spec:["CPU: Core i5 hoặc Ryzen 5 dòng U, nên từ thế hệ 10 trở lên","RAM: tối thiểu 8GB, nên 16GB nếu mở nhiều tab","Ổ cứng: SSD từ 256GB, thoải mái hơn ở mức 512GB","Màn hình: Full HD tấm nền IPS","Pin và độ bền bản lề, bàn phím quan trọng hơn card đồ họa"]},
+ DH:{n:"Đồ họa và dựng video",ic:"🎨",spec:["CPU: Core i7, Ryzen 7 hoặc dòng H/HS nhiều nhân","RAM: từ 16GB, dựng video nặng nên cân nhắc 32GB","Ổ cứng: SSD NVMe từ 512GB","Màn hình: IPS độ phủ màu cao (sRGB 100% trở lên)","Card đồ họa rời nếu dựng video hoặc 3D thường xuyên"]},
+ LT:{n:"Lập trình và đa nhiệm nặng",ic:"💻",spec:["CPU: 6 nhân trở lên, dòng H hoặc P là lựa chọn tốt","RAM: 16GB, chạy máy ảo hoặc container nên 32GB, tốt nhất là máy nâng cấp được RAM","Ổ cứng: SSD NVMe từ 512GB","Bàn phím gõ tốt, đủ cổng kết nối","Màn hình Full HD trở lên, tỉ lệ 16:10 xem được nhiều dòng code hơn"]},
+ GM:{n:"Chơi game",ic:"🎮",spec:["Card đồ họa rời là yếu tố số một","RAM: 16GB chạy kênh đôi","Màn hình: tần số quét từ 120Hz","Tản nhiệt tốt, củ sạc công suất lớn, máy sẽ nặng hơn","Ổ cứng: SSD NVMe từ 512GB"]},
+ DD:{n:"Di chuyển nhiều, mỏng nhẹ",ic:"🎒",spec:["Cân nặng khoảng 1,5kg trở xuống","Pin dung lượng lớn, kiểm tra tình trạng pin nếu mua máy cũ","CPU: dòng U hoặc P tiết kiệm điện","RAM: 16GB nếu có thể, vì nhiều máy mỏng hàn RAM không nâng cấp được","Sạc qua USB-C rất tiện khi đi nhiều"]}
+};
+let fin=null;
+function finderStart(){fin={i:0,s:{VP:0,DH:0,LT:0,GM:0,DD:0},B:0};track("game_start",{mode:"finder"});finderQ()}
+function finderQ(){
+ const f=FQ[fin.i];
+ app.innerHTML=`<div class="pop"><div class="hud"><span class="pill">Tìm máy hợp bạn · ${fin.i+1}/${FQ.length}</span><button class="btn alt sm" data-a="home">Thoát</button></div>
+ <div class="bar"><i style="width:${fin.i/FQ.length*100}%"></i></div><div class="q">${esc(f.q)}</div>
+ ${f.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o[0])}</button>`).join("")}</div>`;
+ bind();
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const w=f.o[+b.dataset.i][1];for(const k in w){if(k==="B")fin.B=w[k];else fin.s[k]+=w[k]}fin.i++;if(fin.i<FQ.length)finderQ();else finderEnd()});
+}
+function finderEnd(){
+ const ranked=Object.keys(fin.s).sort((a,b)=>fin.s[b]-fin.s[a]),top=ranked[0],sec=ranked[1];
+ const total=Object.values(fin.s).reduce((a,b)=>a+b,0)||1;
+ fin.top=top;fin.sec=sec;
+ const pc=Math.round(fin.s[top]/total*100);
+ const note=[null,"Ngân sách hạn chế: ưu tiên SSD, RAM đủ dùng và pin còn tốt hơn là chạy theo chip đời cao. Máy cũ dòng doanh nhân là lựa chọn đáng cân nhắc, nhưng vẫn cần kiểm tra pin và ổ cứng.","Tầm giá này bạn có nhiều lựa chọn: cân đối chip thế hệ khá mới, RAM 16GB và SSD 512GB.","Bạn có thể ưu tiên màn hình tốt, chip đời mới và thân máy chắc chắn.","Bạn có thể chọn cấu hình cao, nhưng đừng trả tiền cho thông số không dùng tới."][fin.B];
+ S.finder=top;award("finder");S.xp+=50;save();track("finder_done",{profile:top,budget:fin.B});
+ const P=PROF[top];
+ app.innerHTML=`<div class="pop"><div class="card" style="text-align:center"><div class="mut">Nhu cầu nổi bật nhất của bạn</div><div style="font-size:54px">${P.ic}</div><div class="big" style="font-size:28px">${esc(P.n)}</div>${sec&&fin.s[sec]>0?`<div class="mut" style="margin-top:6px">Gần nhất tiếp theo: ${esc(PROF[sec].n)}</div>`:""}</div>
+ <div class="card"><h2>Cấu hình nên tìm</h2><ul style="margin:6px 0 0 18px;padding:0">${P.spec.map(s=>"<li>"+esc(s)+"</li>").join("")}</ul>${note?`<div class="fb" style="margin-top:10px">${esc(note)}</div>`:""}</div>
+ <div class="card"><h2>Mua máy cũ: nhớ kiểm tra</h2><ul style="margin:6px 0 0 18px;padding:0"><li>Tình trạng pin (báo cáo pin) và số chu kỳ sạc</li><li>Sức khỏe ổ cứng (SMART)</li><li>Bản lề, bàn phím, cổng kết nối, màn hình</li><li>Máy chạy được Windows 11 hay không</li></ul></div>
+ ${ctaBlock("finder")}
+ <div class="row"><button class="btn alt" data-a="sfinder">Chia sẻ kết quả</button><button class="btn alt" data-a="finder">Làm lại</button><button class="btn alt" data-a="home">Màn chính</button></div></div>`;
+ bind();
+}
+
+/* ---------- Thẻ chia sẻ ---------- */
+function gameUrl(){let u;try{u=location.origin+location.pathname}catch(e){u=SITE}if(!/^https?:/.test(u))u=SITE;return u+"?utm_source=share&utm_medium="+GAME}
+function wrap(ctx,text,x,y,w,lh){const words=text.split(" ");let line="",yy=y;for(const wd of words){const t=line?line+" "+wd:wd;if(ctx.measureText(t).width>w&&line){ctx.fillText(line,x,yy);line=wd;yy+=lh}else line=t}ctx.fillText(line,x,yy);return yy+lh}
+function makeCard(o){
+ const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#1f5fd0");g.addColorStop(1,"#0d2b6b");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.arc(940,180,260,0,7);x.fill();x.beginPath();x.arc(120,1200,220,0,7);x.fill();
+ x.textAlign="center";x.fillStyle="#fff";
+ x.font="bold 60px system-ui,sans-serif";x.fillText("HIỂU MÁY TÍNH",540,150);
+ x.font="34px system-ui,sans-serif";x.fillStyle="#cfe0ff";x.fillText(o.sub,540,215);
+ x.fillStyle="#fff";x.font="bold 190px system-ui,sans-serif";x.fillText(o.big,540,520);
+ x.font="bold 54px system-ui,sans-serif";x.fillText(o.line1,540,625);
+ if(o.grid){x.font="64px system-ui,sans-serif";x.fillText(o.grid,540,740)}
+ x.font="40px system-ui,sans-serif";x.fillStyle="#cfe0ff";let y=o.grid?830:760;y=wrap(x,o.line2,540,y,860,54);
+ x.fillStyle="rgba(255,255,255,.14)";x.fillRect(120,1090,840,150);
+ x.fillStyle="#fff";x.font="bold 42px system-ui,sans-serif";x.fillText("Bạn trả lời được mấy câu?",540,1150);
+ x.font="32px system-ui,sans-serif";x.fillStyle="#cfe0ff";x.fillText("Chơi miễn phí tại laptopplus.vn",540,1205);
+ return c;
+}
+async function doShare(o){
+ const text=o.text+"\n"+gameUrl();
+ track("share",{type:o.type});
+ try{
+  const cv=makeCard(o),blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const file=new File([blob],"hieu-may-tinh.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text});return}
+  if(navigator.share){await navigator.share({text:text,url:gameUrl()});return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hieu-may-tinh.png";a.click();
+ }catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(text);toast("Đã sao chép nội dung chia sẻ")}catch(e){toast("Không chia sẻ được, bạn hãy chụp màn hình nhé")}
+}
+function shareRun(){const r=run;if(r.mode==="tower"){doShare({type:"tower",sub:"Leo tháp",big:"T"+r.ok,line1:"Tầng cao nhất: "+(S.tower||r.ok),line2:r.score+" điểm. Bạn leo được bao nhiêu tầng?",text:"Mình leo được "+r.ok+" tầng trong Hiểu Máy Tính. Bạn thử xem?"});return}const L=LV[r.lv-1];doShare({type:"level",sub:"Cấp "+r.lv+": "+L.name,big:r.ok+"/"+r.list.length,line1:RANKS[rankOf(S.xp)][1],grid:r.grid.join(""),line2:r.score+" điểm. Thử xem bạn có qua được cấp này không?",text:"Mình vừa chơi Hiểu Máy Tính cấp "+r.lv+": đúng "+r.ok+"/"+r.list.length+" câu. Bạn thử xem?"})}
+function shareDaily(d){doShare({type:"daily",sub:"Thử thách ngày "+today(),big:d.ok+"/5",line1:"Chuỗi "+S.streak.n+" ngày",grid:d.grid,line2:d.score+" điểm. Cả nước cùng một đề hôm nay.",text:"Hiểu Máy Tính ngày "+today()+": "+d.ok+"/5\n"+d.grid+"\nBạn được mấy câu?"})}
+function shareFinder(){const P=PROF[fin.top];doShare({type:"finder",sub:"Tìm máy hợp bạn",big:P.ic,line1:P.n,line2:"Mình vừa làm bài trắc nghiệm chọn laptop theo nhu cầu.",text:"Kết quả chọn laptop của mình: "+P.n+". Bạn thử xem?"})}
+
+track("page_view",{});
+home();
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"hieu-may-tinh",height:document.documentElement.scrollHeight},"*")}catch(e){}}
+addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
+</script>
+</body>
+</html>
