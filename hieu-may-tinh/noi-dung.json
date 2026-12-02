@@ -1,0 +1,380 @@
+[
+ {
+  "tu": "2026-12-02",
+  "l": 1,
+  "t": "c",
+  "q": "Biểu tượng pin có dấu tia chớp cho biết điều gì?",
+  "o": [
+   "Máy đang được sạc",
+   "Pin đã hỏng",
+   "Máy đang tắt",
+   "Wi-Fi đang bật"
+  ],
+  "a": 0,
+  "e": "Tia chớp trên biểu tượng pin nghĩa là đang cắm sạc."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 1,
+  "t": "tf",
+  "q": "Khi máy đơ hẳn và không phản hồi, giữ nút nguồn vài giây để tắt là phương án cuối cùng.",
+  "a": true,
+  "e": "Nên thử chờ và các cách khác trước, vì tắt đột ngột có thể mất dữ liệu chưa lưu."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 1,
+  "t": "c",
+  "q": "Touchpad trên laptop dùng để làm gì?",
+  "o": [
+   "Thay thế chuột để di chuyển con trỏ",
+   "Tăng âm lượng loa",
+   "Sạc pin",
+   "Kết nối Wi-Fi"
+  ],
+  "a": 0,
+  "e": "Touchpad là bàn di chuột tích hợp."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 2,
+  "t": "c",
+  "q": "Cổng HDMI trên laptop thường dùng để làm gì?",
+  "o": [
+   "Xuất hình ảnh và âm thanh ra TV hoặc màn hình ngoài",
+   "Cắm chuột có dây",
+   "Sạc điện thoại tốc độ cao",
+   "Cắm thẻ nhớ"
+  ],
+  "a": 0,
+  "e": "HDMI truyền cả hình và tiếng sang màn hình ngoài."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 3,
+  "t": "c",
+  "q": "Chế độ \"Tiết kiệm pin\" (Battery saver) thường làm gì?",
+  "o": [
+   "Giảm độ sáng và hạn chế hoạt động nền để kéo dài pin",
+   "Tăng xung nhịp CPU tối đa",
+   "Xóa dữ liệu không dùng",
+   "Tắt Wi-Fi vĩnh viễn"
+  ],
+  "a": 0,
+  "e": "Đổi lại, một số tác vụ có thể chậm hơn."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 4,
+  "t": "tf",
+  "q": "Quy tắc sao lưu 3-2-1: có 3 bản dữ liệu, trên 2 loại thiết bị lưu trữ, trong đó 1 bản để ở nơi khác.",
+  "a": true,
+  "e": "Cách này giảm rủi ro mất dữ liệu khi một ổ hỏng."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 5,
+  "t": "c",
+  "q": "Điểm khác thường được nhắc giữa SSD QLC và TLC là gì?",
+  "o": [
+   "QLC chứa nhiều dữ liệu hơn mỗi ô nhớ nên rẻ hơn nhưng độ bền và tốc độ ghi kéo dài thường thấp hơn",
+   "QLC luôn nhanh hơn và bền hơn TLC",
+   "QLC là loại ổ HDD",
+   "Không có khác biệt gì"
+  ],
+  "a": 0,
+  "e": "Đây là đánh đổi giữa giá, dung lượng và độ bền."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 5,
+  "t": "c",
+  "q": "fTPM khác TPM rời ở điểm nào?",
+  "o": [
+   "fTPM chạy trong firmware hoặc chip xử lý, TPM rời là chip riêng trên bo mạch",
+   "fTPM là phần mềm diệt virus",
+   "fTPM là cổng kết nối",
+   "fTPM chỉ có ở máy cũ"
+  ],
+  "a": 0,
+  "e": "Cả hai đều có thể đáp ứng yêu cầu bảo mật của Windows 11."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 5,
+  "t": "c",
+  "q": "Chuẩn Wi-Fi 6E bổ sung thêm băng tần nào so với Wi-Fi 6?",
+  "o": [
+   "6 GHz",
+   "900 MHz",
+   "60 GHz",
+   "1 GHz"
+  ],
+  "a": 0,
+  "e": "Băng tần 6 GHz giúp bớt nghẽn, nhưng phạm vi thường ngắn hơn."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "c",
+  "q": "Ổ HDD phát ra tiếng \"tách tách\" lặp lại. Nhận định hợp lý nhất?",
+  "o": [
+   "Có thể ổ đang hỏng, cần sao lưu ngay",
+   "Ổ đang tự tối ưu",
+   "Do pin yếu",
+   "Do màn hình"
+  ],
+  "a": 0,
+  "e": "Tiếng tách lặp lại là dấu hiệu cơ khí bất thường của ổ cứng."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "c",
+  "q": "Máy báo \"Plugged in, not charging\". Nguyên nhân thường gặp?",
+  "o": [
+   "Pin lỗi, bật giới hạn mức sạc hoặc củ sạc không đủ công suất",
+   "Màn hình bị xước",
+   "Thiếu RAM",
+   "Bàn phím kẹt"
+  ],
+  "a": 0,
+  "e": "Thử củ sạc đúng công suất và xem cài đặt giới hạn sạc."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "tf",
+  "q": "Nhiều laptop cho phép giới hạn mức sạc tối đa (ví dụ 80%) để pin bền hơn.",
+  "a": true,
+  "e": "Hữu ích cho máy hay cắm sạc liên tục."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "c",
+  "q": "Máy vừa nâng RAM thì thỉnh thoảng bị màn hình xanh. Nên nghi ngờ gì đầu tiên?",
+  "o": [
+   "Thanh RAM mới lắp chưa khớp hoặc lỗi, nên chạy công cụ kiểm tra RAM",
+   "Bàn phím",
+   "Loa",
+   "Webcam"
+  ],
+  "a": 0,
+  "e": "Thử tháo thanh mới ra để xem máy có hết lỗi không."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "m",
+  "q": "Máy không nhận Wi-Fi, nên kiểm tra những gì? (chọn tất cả)",
+  "o": [
+   "Công tắc hoặc phím tắt Wi-Fi vật lý",
+   "Chế độ máy bay có đang bật không",
+   "Cập nhật hoặc cài lại driver Wi-Fi",
+   "Khởi động lại bộ phát Wi-Fi",
+   "Thay màn hình mới"
+  ],
+  "a": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "e": "Thay màn hình không liên quan đến Wi-Fi."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "c",
+  "q": "Nhật ký hệ thống ghi lỗi liên quan ổ đĩa và máy treo ngẫu nhiên. Ưu tiên làm gì?",
+  "o": [
+   "Kiểm tra sức khỏe ổ và sao lưu dữ liệu",
+   "Đổi hình nền",
+   "Cài thêm ứng dụng dọn dẹp",
+   "Giảm độ sáng"
+  ],
+  "a": 0,
+  "e": "Bảo vệ dữ liệu trước khi sửa lỗi."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 6,
+  "t": "o",
+  "q": "Sắp xếp các bước vệ sinh bụi laptop an toàn.",
+  "o": [
+   "Tắt máy, rút sạc, ngắt pin nếu được",
+   "Tháo nắp đáy theo hướng dẫn",
+   "Thổi bụi ở quạt và khe tản nhiệt, giữ cánh quạt không quay tít",
+   "Lắp lại nắp đáy rồi bật máy kiểm tra"
+  ],
+  "e": "Không thổi để cánh quạt quay quá nhanh vì dễ hỏng ổ trục."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "c",
+  "q": "\"Coil whine\" trên laptop là hiện tượng gì?",
+  "o": [
+   "Tiếng rít nhỏ phát ra từ cuộn cảm khi máy chịu tải",
+   "Pin bị phồng",
+   "Màn hình nhấp nháy",
+   "Quạt kẹt cánh"
+  ],
+  "a": 0,
+  "e": "Thường vô hại nhưng có thể gây khó chịu."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "c",
+  "q": "Undervolt CPU nhằm mục đích gì?",
+  "o": [
+   "Giảm điện áp để giảm nhiệt và giữ xung bền hơn, nhưng có thể mất ổn định hoặc bị hãng khóa",
+   "Tăng dung lượng RAM",
+   "Tăng độ sáng màn hình",
+   "Sạc nhanh hơn"
+  ],
+  "a": 0,
+  "e": "Chỉ nên làm khi hiểu rõ, vì chỉnh quá tay có thể gây treo máy."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "tf",
+  "q": "Nâng RAM từ 8GB lên 16GB luôn làm máy nhanh gấp đôi.",
+  "a": false,
+  "e": "RAM chỉ có ích khi máy đang thiếu RAM. Nếu nghẽn ở ổ cứng hoặc CPU thì cải thiện rất ít."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "c",
+  "q": "Trong BIOS ổ cứng báo SMART \"Bad\". Nên làm gì?",
+  "o": [
+   "Sao lưu dữ liệu ngay và thay ổ",
+   "Bỏ qua cảnh báo",
+   "Cài thêm RAM",
+   "Tắt cảnh báo trong BIOS"
+  ],
+  "a": 0,
+  "e": "SMART Bad là cảnh báo nghiêm trọng về sức khỏe ổ."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "c",
+  "q": "PWM nhấp nháy ở màn hình có thể gây ảnh hưởng gì?",
+  "o": [
+   "Gây mỏi mắt ở một số người nhạy cảm, nhất là khi để độ sáng thấp",
+   "Làm RAM chạy chậm",
+   "Làm hỏng ổ SSD",
+   "Làm Wi-Fi yếu"
+  ],
+  "a": 0,
+  "e": "Một số màn dùng PWM để chỉnh độ sáng."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "m",
+  "q": "Dấu hiệu nghi máy cũ từng vào nước? (chọn tất cả)",
+  "o": [
+   "Vết ố hoặc gỉ quanh ốc, chân linh kiện",
+   "Phím dính hoặc kẹt, tem chỉ báo ẩm (nếu có) đổi màu",
+   "Máy tự tắt hoặc cổng sạc chập chờn",
+   "Máy có đèn bàn phím"
+  ],
+  "a": [
+   0,
+   1,
+   2
+  ],
+  "e": "Đèn bàn phím không nói lên điều đó."
+ },
+ {
+  "tu": "2026-12-02",
+  "l": 7,
+  "t": "o",
+  "q": "Máy nóng và tự tắt khi tải nặng. Sắp xếp quy trình chẩn đoán hợp lý.",
+  "o": [
+   "Đo nhiệt độ lúc rảnh để có mốc",
+   "Kiểm tra tiến trình nền chiếm CPU",
+   "Vệ sinh quạt và kiểm tra keo tản nhiệt",
+   "Chạy tải nặng lại và theo dõi nhiệt độ"
+  ],
+  "e": "Đo mốc, loại trừ phần mềm trước, rồi mới xử lý phần cứng và thử tải lại."
+ },
+ {
+  "tu": "2026-12-09",
+  "l": 2,
+  "t": "c",
+  "q": "Ký hiệu \"FHD\" trên thông số laptop nghĩa là gì?",
+  "o": [
+   "Full HD, độ phân giải 1920 x 1080",
+   "Fast Hard Disk",
+   "Flash Hybrid Drive",
+   "Fan High Duty"
+  ],
+  "a": 0,
+  "e": "FHD là viết tắt của Full HD."
+ },
+ {
+  "tu": "2026-12-09",
+  "l": 3,
+  "t": "tf",
+  "q": "Dùng củ sạc sai điện áp hoặc công suất có thể gây hại cho pin và bo mạch.",
+  "a": true,
+  "e": "Nên dùng củ sạc đúng thông số hoặc loại tương thích do hãng khuyến nghị."
+ },
+ {
+  "tu": "2026-12-09",
+  "l": 4,
+  "t": "c",
+  "q": "Máy ghi \"RAM 16GB (8GB hàn sẵn + 1 khe rời 8GB)\". Điều này có nghĩa là gì?",
+  "o": [
+   "Chỉ thay hoặc nâng cấp được phần khe rời",
+   "Nâng cấp được toàn bộ RAM",
+   "Máy có 2 loại RAM khác thế hệ",
+   "Không thể dùng RAM"
+  ],
+  "a": 0,
+  "e": "Phần hàn sẵn không tháo được, chỉ phần khe rời mới nâng cấp."
+ },
+ {
+  "tu": "2026-12-09",
+  "l": 5,
+  "t": "c",
+  "q": "Nghi máy cũ bị thay linh kiện, việc đầu tiên nên làm?",
+  "o": [
+   "Đối chiếu cấu hình thực trong hệ thống với thông số người bán nêu",
+   "Tin vào nhãn dán trên máy",
+   "Chỉ nhìn ngoại hình",
+   "Mua luôn cho nhanh"
+  ],
+  "a": 0,
+  "e": "Xem thông số thực ngay trong hệ thống để đối chiếu."
+ },
+ {
+  "tu": "2026-12-09",
+  "l": 6,
+  "t": "c",
+  "q": "CPU nóng vọt khi chạy ứng dụng nhẹ, quạt gào liên tục. Hướng kiểm tra đầu tiên?",
+  "o": [
+   "Vệ sinh quạt, kiểm tra keo tản nhiệt và tiến trình chiếm CPU",
+   "Đổi hình nền",
+   "Thêm RAM",
+   "Thay bàn phím"
+  ],
+  "a": 0,
+  "e": "Kết hợp xem tản nhiệt phần cứng và phần mềm chiếm tài nguyên."
+ },
+ {
+  "tu": "2026-12-09",
+  "l": 7,
+  "t": "tf",
+  "q": "Pin laptop luôn đầy 100% ở nhiệt độ cao thường chai nhanh hơn ở nhiệt độ mát.",
+  "a": true,
+  "e": "Nhiệt độ cao là kẻ thù của pin lithium."
+ }
+]
