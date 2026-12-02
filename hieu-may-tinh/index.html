@@ -54,6 +54,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 a.cta{display:block;text-align:center;text-decoration:none;margin-top:12px}
 footer{margin-top:20px;text-align:center}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}}
+html.in-frame body{min-height:0}
 </style>
 </head>
 <body>
@@ -486,7 +487,8 @@ function shareFinder(){const P=PROF[fin.top];doShare({type:"finder",sub:"T√¨m m√
 
 track("page_view",{});
 home();
-function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"hieu-may-tinh",height:document.documentElement.scrollHeight},"*")}catch(e){}}
+try{if(window.parent!==window)document.documentElement.classList.add("in-frame")}catch(e){}
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"hieu-may-tinh",height:document.body.offsetHeight},"*")}catch(e){}}
 addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
 </script>
 </body>
