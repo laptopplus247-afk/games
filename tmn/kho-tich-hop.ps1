@@ -5,16 +5,16 @@
 # Muc co sha (kho Microsoft winget) cai bang nut Cai (n) nhu cu. Muc khong co tren winget: tick thi cai rieng qua KPM-Install (hoi dong y, tai bo cai chinh hang, kiem chu ky).
 
 $script:KhoAll = @(); $script:KhoLoai = 'all'; $script:KhoKhoi = 'Nổi bật'; $script:KhoMax = 300
-$khoPs = Join-Path (Split-Path $LibDir -Parent) 'tools\kho-phan-mem.ps1'
-$khoJs = Join-Path (Split-Path $LibDir -Parent) 'phan-mem\kho.json'
-if (-not (Test-Path $khoJs)) { $khoJs = Join-Path $env:LOCALAPPDATA 'LaptopPlus-PM\kho.json' }
-if ((Test-Path $khoPs) -and (Test-Path $khoJs)) {
+$khoRoot = $(if ($Root) { $Root } else { Split-Path $LibDir -Parent })
+$khoPs = Join-Path $khoRoot 'tools\kho-phan-mem.ps1'
+if (-not $script:InPE -and (Test-Path $khoPs)) {
   try {
     . $khoPs
-    $d0 = KPM-Load $khoJs
-    foreach ($r in $d0['muc']) {
-      $script:KhoAll += [pscustomobject]@{ id = [string]$r['id']; ten = [string]$r['ten']; loai = [string]$r['khoi']; nhom = 'kho'; tick = $false
-        tra = ([string]$r['loai'] -eq 'tra-phi'); nb = [bool]$r['nb']; sha = [string]$r['sha']; mt = [string]$r['mt']; nph = [string]$r['nph']; raw = $r }
+    if (KPM-Load $khoRoot) {
+      foreach ($r in $global:KPM.Items) {
+        $script:KhoAll += [pscustomobject]@{ id = [string]$r['id']; ten = [string]$r['ten']; loai = [string]$r['khoi']; nhom = 'kho'; tick = $false
+          tra = ([string]$r['loai'] -eq 'tra-phi'); nb = [bool]$r['nb']; sha = [string]$r['sha']; mt = [string]$r['mt']; nph = [string]$r['nph']; raw = $r }
+      }
     }
   } catch { $swS.Text = "Không đọc được kho phần mềm (mã lỗi $('0x{0:X8}' -f $_.Exception.HResult))" }
 }
@@ -36,8 +36,8 @@ if ($script:KhoAll.Count) {
   $cbK.SelectedIndex = 0
   $cbK.Add_SelectedIndexChanged({ $script:KhoKhoi = $script:KhoKhoiDs[$cbK.SelectedIndex]; Fill-SwListNow })
   $swF.Controls.Add($cbK)
-  $swI.Controls.Add($swF); $swF.BringToFront(); $swV.BringToFront()   # thu tu dock: swTop, swG, swF, roi swV fill
-  $swTop.SendToBack(); $swG.BringToFront(); $swG.SendToBack(); $swTop.SendToBack(); $swS.SendToBack()
+  # thu tu dock (chi so cao dock truoc): swTop, swG, swS (day), swF, roi swV lap day
+  $swI.Controls.Add($swF); $swI.Controls.SetChildIndex($swF, 1); $swI.Controls.SetChildIndex($swV, 0)
   $swV.Columns[0].Text = 'Phần mềm'; $swV.Columns[0].Width = 380; $swV.Columns[1].Width = 260
   [void]$swV.Columns.Add('Nhà phát hành', 200)
 
