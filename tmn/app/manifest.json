@@ -1,6 +1,6 @@
 {
- "build": "c1203-1238",
- "seq": 202612031238,
+ "build": "c1203-1245",
+ "seq": 202612031245,
  "files": [
   {
    "p": "capnhat/gui-nhat-ky.ps1",
@@ -9,8 +9,8 @@
   },
   {
    "p": "capnhat/updater.ps1",
-   "sha": "3f31850377ea1c6bbdb5e3be39463b515e70737de3114d12c44c1c3a2c188db0",
-   "size": 10473
+   "sha": "9485c32bab07c23f9f19176a7252dedf8792beb038b0244ac989f3fff0a46d64",
+   "size": 10439
   },
   {
    "p": "phan-mem/kho.json",

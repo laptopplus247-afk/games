@@ -17,7 +17,8 @@ $logDir = Join-Path $Root 'logs'; if (-not (Test-Path $logDir)) { New-Item -Item
 $logF = Join-Path $logDir ("capnhat-{0}.txt" -f (Get-Date -Format 'MMdd'))
 $oldRoot = $(if ($Root -match 'Program Files') { Join-Path $env:LOCALAPPDATA 'TestMayNhanh\TMN-old' } else { Join-Path (Split-Path -Parent $Root) 'TMN-old' })
 $lock = Join-Path $cn 'dang-cap-nhat.lock'
-$cam = '^(tmn\.ini|wifi\\|logs\\|capnhat\\build\.txt|capnhat\\nguon\.json)|\.(iso|wim|esd)$'
+$cam = '^(tmn\.ini|build\.txt|wifi\\|logs\\|capnhat\\nguon\.json|capnhat\\ket-qua\.txt)|\.(iso|wim|esd)$'
+$banF = Join-Path $Root 'build.txt'   # cung cho voi updater cu 11/11: dong 1 = ten ban, dong 2 = seq
 
 function Ghi([string]$s) { $l = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $s"; try { Add-Content -LiteralPath $logF -Value $l -Encoding UTF8 } catch {}; if (-not $Im) { Write-Host $s } }
 function Kq($ok, $msg, $tu, $len, $n) { [pscustomobject]@{ ok = [bool]$ok; msg = $msg; tu = $tu; len = $len; n = [int]$n } }
@@ -28,12 +29,12 @@ function Tai($url, $out) {
   }
 }
 function DocBan {
-  $f = Join-Path $cn 'build.txt'; $b = ''; $seq = 0
+  $f = $banF; $b = ''; $seq = 0
   if (Test-Path $f) { try { $j = (Get-Content -LiteralPath $f -Raw) | ConvertFrom-Json; if ($j.seq) { return @{ build = [string]$j.build; seq = [long]$j.seq } } } catch {}
-    foreach ($l in (Get-Content -LiteralPath $f)) { if ($l -match '^seq=(\d+)') { $seq = [long]$Matches[1] } elseif ($l -match '^build=(.+)') { $b = $Matches[1].Trim() } elseif (-not $b -and $l.Trim()) { $b = $l.Trim() } } }
+    foreach ($l in (Get-Content -LiteralPath $f)) { if ($l -match '^(seq=)?\s*(\d{10,14})\s*$') { $seq = [long]$Matches[2] } elseif ($l -match '^build=(.+)') { $b = $Matches[1].Trim() } elseif (-not $b -and $l.Trim()) { $b = $l.Trim() } } }
   @{ build = $b; seq = $seq }
 }
-function GhiBan($b, $seq) { Set-Content -LiteralPath (Join-Path $cn 'build.txt') -Value @("build=$b", "seq=$seq", "ngay=$(Get-Date -Format 'yyyy-MM-dd HH:mm')") -Encoding UTF8 }
+function GhiBan($b, $seq) { Set-Content -LiteralPath $banF -Value @($b, "$seq") -Encoding ASCII }
 
 function Chay {
 # ---------- quay lai ban truoc ----------
@@ -44,7 +45,7 @@ if ($QuayLai) {
   foreach ($f in $ds) { $rel = $f.FullName.Substring($bk.FullName.Length + 1); $dst = Join-Path $Root $rel; New-Item -ItemType Directory (Split-Path $dst) -Force | Out-Null; Copy-Item -LiteralPath $f.FullName -Destination $dst -Force }
   $moi = Join-Path $bk.FullName 'moi.txt'
   if (Test-Path $moi) { foreach ($rel in (Get-Content -LiteralPath $moi)) { if ($rel -and $rel -notmatch '\.\.') { $p = Join-Path $Root $rel; if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } } } }
-  $bt = Join-Path $bk.FullName 'ban.txt'; if (Test-Path $bt) { Copy-Item -LiteralPath $bt -Destination (Join-Path $cn 'build.txt') -Force }
+  $bt = Join-Path $bk.FullName 'ban.txt'; if (Test-Path $bt) { Copy-Item -LiteralPath $bt -Destination $banF -Force }
   Rename-Item -LiteralPath $bk.FullName -NewName ($bk.Name + '-da-quay-lai')
   $b = DocBan; Ghi "Đã quay lại bản $($b.build)."; return (Kq $true "Đã quay lại bản $($b.build)" '' $b.build $ds.Count)
 }
@@ -94,7 +95,7 @@ try {
   New-Item -ItemType Directory $bk -Force | Out-Null
   $moi = @()
   foreach ($c in $can) { $src = Join-Path $Root $c.rel; if (Test-Path -LiteralPath $src) { $d = Join-Path $bk $c.rel; New-Item -ItemType Directory (Split-Path $d) -Force | Out-Null; Copy-Item -LiteralPath $src -Destination $d -Force } else { $moi += $c.rel } }
-  if (Test-Path (Join-Path $cn 'build.txt')) { Copy-Item -LiteralPath (Join-Path $cn 'build.txt') -Destination (Join-Path $bk 'ban.txt') -Force }
+  if (Test-Path $banF) { Copy-Item -LiteralPath $banF -Destination (Join-Path $bk 'ban.txt') -Force }
   if ($moi.Count) { Set-Content -LiteralPath (Join-Path $bk 'moi.txt') -Value $moi -Encoding UTF8 }
 
   # 3) thay tep; loi giua chung thi tra lai tat ca
