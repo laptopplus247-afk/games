@@ -136,7 +136,7 @@ const parseD=t=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(t);return m?new Date(+
 const isNew=t=>(Date.now()-parseD(t))/864e5<=7;
 // nội dung mới mỗi tuần: thêm vào tệp noi-dung.json cạnh game, không cần sửa mã
 function loadExtra(){
-  try{Promise.resolve({ok:false}).then(r=>r.ok?r.json():null).then(d=>{
+  try{Promise.resolve({ok:true,json:function(){return Promise.resolve({"hinh": [["trai", "🥭", "2026-12-02"], ["trai", "🍍", "2026-12-02"], ["trai", "🥝", "2026-12-02"], ["trai", "🍑", "2026-12-02"], ["dat", "🐯", "2026-12-02"], ["dat", "🐨", "2026-12-02"], ["dat", "🐘", "2026-12-02"], ["dat", "🐴", "2026-12-02"], ["bien", "🦞", "2026-12-02"], ["bien", "🦐", "2026-12-02"], ["bien", "🐠", "2026-12-02"], ["bien", "🐡", "2026-12-02"], ["xe", "🚒", "2026-12-02"], ["xe", "🚑", "2026-12-02"], ["xe", "🚓", "2026-12-02"], ["rau", "🥒", "2026-12-02"], ["do", "🎲", "2026-12-02"], ["trai", "🫐", "2026-12-09"], ["dat", "🦒", "2026-12-09"], ["bay", "🦜", "2026-12-09"], ["rau", "🧅", "2026-12-02"], ["do", "🪁", "2026-12-02"]], "tin": [["02/12/2026", "Thêm 19 hình mới: xoài, dứa, kiwi, hổ, gấu koala, tôm hùm, xe cứu hỏa và nhiều hơn"]]})}}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d)return;const today=dkey();
     (d.hinh||[]).forEach(([k,e,from])=>{if(from<=today&&getSet(k)&&!getSet(k).includes(e)){getSet(k).push(e);if((Date.now()-new Date(from))/864e5<=7)NEWSET.add(e)}});
     ALL=[].concat(...Object.values(SETS));

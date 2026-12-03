@@ -4,8 +4,8 @@
   {
    "id": "be-thong-minh",
    "ten": "Bé Thông Minh (trẻ em)",
-   "sha256": "ed52ba41bdb7191c1d6852935640b8b00bae564138a52eaa3f39a9e577f4d49b",
-   "bytes": 27618
+   "sha256": "1b5736bd02d5587f652bb72414d4b43a0e224d73c4a96ce23bc0d9f65abf7a63",
+   "bytes": 28487
   },
   {
    "id": "ghep-chu-viet",
@@ -16,14 +16,14 @@
   {
    "id": "go-phim-viet",
    "ten": "Gõ Phím Việt (luyện gõ, Word)",
-   "sha256": "2450f0980f167fcc48781a30b45a28f6d21ffb5950f66d11e7bf00fd48baf8f5",
-   "bytes": 52992
+   "sha256": "b75e8b778cacfa81ed7b4882d81882d6f083613840ca35e17e7ef13ef38e2d03",
+   "bytes": 53795
   },
   {
    "id": "hieu-may-tinh",
    "ten": "Hiểu Máy Tính (đố laptop)",
-   "sha256": "9e373251dce84b3d5d5bde4a8277d7b8cb81fdff4866c0a0b9e73bc4bcab496d",
-   "bytes": 61806
+   "sha256": "9cac23e4f76479abeb22c8910bd58cd8c426171198ab8a6f4b4f57492e7b6830",
+   "bytes": 71732
   },
   {
    "id": "nhan-dien-lua-dao",
@@ -34,8 +34,8 @@
   {
    "id": "trang-nguyen-viet",
    "ten": "Trạng Nguyên Việt (sử, địa)",
-   "sha256": "4946950c0b8e1c6e1d7bacf369aa0bed46041f375cb69f7cf76ac073d369d079",
-   "bytes": 57194
+   "sha256": "e606eaf3ef126d13acf2ae65b67e5e4ad10068dd879ec3071e672ca216139220",
+   "bytes": 61434
   }
  ]
 }
