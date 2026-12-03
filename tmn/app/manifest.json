@@ -1,6 +1,6 @@
 {
- "build": "c1203-1451",
- "seq": 202612031451,
+ "build": "c1203-1556",
+ "seq": 202612031556,
  "files": [
   {
    "p": "capnhat/gui-nhat-ky.ps1",
@@ -17,6 +17,11 @@
    "sha": "698be7d77e3976eb02bd56a76a57431200352f09197570ac3171986140d1d959",
    "size": 7942873,
    "u": "https://laptopplus247-afk.github.io/games/tmn/kho.json"
+  },
+  {
+   "p": "tools/TmnSafeInstall.ps1",
+   "sha": "6c626726ee7260e21169dba1b8333a60c41f6d9f446cd90ceacb8433258b2d67",
+   "size": 35683
   },
   {
    "p": "tools/kho-phan-mem.ps1",
