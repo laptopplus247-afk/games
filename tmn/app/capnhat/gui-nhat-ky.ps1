@@ -64,7 +64,7 @@ try {
   # chi giu cho cua tep con ton tai
   $giu = [ordered]@{}; foreach ($t in $tep) { if ($cur.ContainsKey($t.Name)) { $giu[$t.Name] = $cur[$t.Name] } }
   ($giu | ConvertTo-Json -Compress) | Set-Content -LiteralPath $curF -Encoding UTF8
-  Add-Content -LiteralPath (Join-Path $logs 'da-gui.txt') -Value ("{0} nhat ky du: gui {1} tin" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $guiDuoc) -Encoding UTF8
+  Add-Content -LiteralPath (Join-Path $logs 'nhat-ky-du-da-gui.txt') -Value ("{0} nhat ky du: gui {1} tin" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $guiDuoc) -Encoding UTF8
 } catch {
-  try { Add-Content -LiteralPath (Join-Path $logs 'da-gui.txt') -Value ("{0} nhat ky du loi: {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $_.Exception.Message) -Encoding UTF8 } catch {}
+  try { Add-Content -LiteralPath (Join-Path $logs 'nhat-ky-du-da-gui.txt') -Value ("{0} nhat ky du loi: {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $_.Exception.Message) -Encoding UTF8 } catch {}
 } finally { Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue }
