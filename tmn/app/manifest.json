@@ -1,11 +1,11 @@
 {
- "build": "c1203-1250",
- "seq": 202612031250,
+ "build": "c1203-1451",
+ "seq": 202612031451,
  "files": [
   {
    "p": "capnhat/gui-nhat-ky.ps1",
-   "sha": "dec2ae20cc737ab206e9bdfd20fd48337e6baeca542f0c47f678d02581db77bf",
-   "size": 6090
+   "sha": "d842a88e14422276cf4b951729a16b67ff6d11218f21e91a8367e12df894cbd3",
+   "size": 6107
   },
   {
    "p": "capnhat/updater.ps1",

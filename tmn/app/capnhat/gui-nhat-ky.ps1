@@ -42,7 +42,7 @@ try {
   # cho da gui
   $curF = Join-Path $logs 'da-gui-du.json'; $cur = @{}
   if (Test-Path $curF) { try { $o = Get-Content $curF -Raw | ConvertFrom-Json; foreach ($pp in $o.PSObject.Properties) { $cur[$pp.Name] = [int]$pp.Value } } catch {} }
-  $mau = 'app-loi-*.txt', 'tmnboot-*.txt', 'khoi-dong*.txt', 'capnhat-*.txt', 'winlite-*.txt'
+  $mau = 'app-loi-*.txt', 'tmnboot-*.txt', 'khoi-dong*.txt', 'capnhat-*.txt', 'winlite-*.txt', 'cai-win-*.txt'
   $tep = @(foreach ($m in $mau) { Get-ChildItem -LiteralPath $logs -Filter $m -File -ErrorAction SilentlyContinue }) | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-7) } | Sort-Object LastWriteTime
   $guiDuoc = 0; $dung = $false
   foreach ($t in $tep) {
