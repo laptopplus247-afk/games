@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Trạng Nguyên Việt</title>
+<meta name="description" content="Đố vui lịch sử, địa lý, văn hoá Việt Nam: 4 cấp, 22 chặng, thử thách mỗi ngày. Miễn phí, chơi ngay trên trình duyệt.">
+<meta name="theme-color" content="#8c1c13">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());</script>
+<style>
+:root{--bg:#fbf5e8;--card:#fffdf7;--ink:#2a1a14;--mut:#715f55;--pri:#9b2418;--pri2:#c8941f;--ok:#1a7f45;--bad:#c0392b;--tile:#f3e7cc;--line:#e3d3ac}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1210;--card:#271a16;--ink:#f6ead8;--mut:#bfa992;--pri:#e0604f;--pri2:#e6b94a;--ok:#4cc27f;--bad:#ff7a6b;--tile:#3a2a22;--line:#4b372d}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
+main{width:100%;max-width:560px;padding:16px;padding-bottom:48px}
+h1{font-size:24px;margin:2px 0;letter-spacing:.3px;color:var(--pri)}
+h2{font-size:18px;margin:0 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.mut{color:var(--mut);font-size:14px}
+.pill{display:inline-block;background:var(--tile);color:var(--pri);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;min-height:44px}
+.btn.alt{background:transparent;color:var(--pri)}
+.btn.block{display:block;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hero{display:flex;gap:12px;align-items:center}
+.seal{width:56px;height:56px;border-radius:14px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.bar{height:8px;background:var(--tile);border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri2),var(--pri));transition:width .3s}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:var(--tile);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--mut)}
+.lv{margin-top:10px}
+.lv h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.stg{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.stg small{font-size:10px;color:var(--mut);font-weight:600}
+.stg.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.stg.done small{color:#fff}
+.stg.cur{border:2px solid var(--pri2)}
+.stg[disabled]{opacity:.4;cursor:not-allowed}
+.q{font-size:19px;font-weight:700;line-height:1.35;margin:10px 0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-weight:600;min-height:48px;display:flex;gap:10px;align-items:flex-start}
+.opt i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--tile);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:13px}
+.opt:active{transform:scale(.99)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card))}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;padding:12px;border-radius:12px;background:var(--tile);font-size:14px;line-height:1.45}
+.expl small{display:block;color:var(--mut);margin-top:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.bd{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;background:var(--card)}
+.bd b{display:block;font-size:26px}
+.bd.off{opacity:.35;filter:grayscale(1)}
+.sq{display:flex;gap:6px;justify-content:center;margin:10px 0;font-size:26px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pri);color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+footer{margin-top:22px;font-size:12px;color:var(--mut);text-align:center;line-height:1.5}
+footer a{color:var(--pri)}
+.timer{height:6px;background:var(--tile);border-radius:6px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--pri2);width:100%}
+.shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+html.in-frame body{min-height:0}
+.hid{display:none}
+canvas{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.bar i,.shake{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+// Q(cấp, nhóm, câu hỏi, ĐÁP ÁN ĐÚNG, sai1, sai2, sai3, giải thích, nguồn)
+// cấp: 1 dễ, 2 vừa, 3 khó. nhóm: ls lịch sử, dl địa lý, vh văn hoá
+const SGK="SGK Lịch sử THPT, Bộ GD&ĐT",SGKD="SGK Địa lí THPT, Bộ GD&ĐT",TT="Đại Việt sử ký toàn thư",UN="UNESCO (whc.unesco.org / ich.unesco.org)";
+const Q=(l,c,q,a,b,c2,d,e,s)=>({l,c,q,o:[a,b,c2,d],e,s});
+const QUESTIONS=[
+// ===== CẤP 1: HỌC TRÒ =====
+Q(1,"dl","Thủ đô của nước Việt Nam là thành phố nào?","Hà Nội","Huế","Đà Nẵng","Hải Phòng","Hà Nội là thủ đô của nước Cộng hòa xã hội chủ nghĩa Việt Nam.","Hiến pháp 2013, Chương I"),
+Q(1,"ls","Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa được đọc vào ngày nào?","2/9/1945","19/8/1945","30/4/1975","7/5/1954","Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình, Hà Nội.",SGK),
+Q(1,"ls","Vị vua đầu tiên của triều Nguyễn là ai?","Gia Long (Nguyễn Ánh)","Minh Mạng","Tự Đức","Bảo Đại","Nguyễn Ánh lên ngôi năm 1802, lấy niên hiệu Gia Long, mở đầu triều Nguyễn.",SGK),
+Q(1,"ls","Nguyễn Huệ lên ngôi hoàng đế năm 1788 với niên hiệu nào?","Quang Trung","Gia Long","Thái Tổ","Hàm Nghi","Nguyễn Huệ lên ngôi tại Phú Xuân, lấy niên hiệu Quang Trung.",SGK),
+Q(1,"dl","Đồng bằng có diện tích lớn nhất Việt Nam là đồng bằng nào?","Đồng bằng sông Cửu Long","Đồng bằng sông Hồng","Đồng bằng duyên hải miền Trung","Đồng bằng Thanh Hóa","Đồng bằng sông Cửu Long là đồng bằng lớn nhất cả nước và là vựa lúa lớn nhất.",SGKD),
+Q(1,"dl","Đỉnh núi cao nhất Việt Nam (khoảng 3.143 m) là đỉnh nào?","Phan-xi-păng (Fansipan)","Ngọc Linh","Bà Đen","Lang Biang","Phan-xi-păng thuộc dãy Hoàng Liên Sơn, được gọi là \"nóc nhà Đông Dương\".",SGKD),
+Q(1,"dl","Vịnh Hạ Long là di sản thế giới thuộc tỉnh nào?","Quảng Ninh","Hải Phòng","Thanh Hóa","Quảng Bình","Vịnh Hạ Long thuộc tỉnh Quảng Ninh, được UNESCO công nhận là di sản thiên nhiên thế giới.",UN),
+Q(1,"ls","Hai Bà Trưng khởi nghĩa chống ách đô hộ nhà Hán vào năm nào?","Năm 40","Năm 248","Năm 542","Năm 938","Năm 40, Trưng Trắc và Trưng Nhị phất cờ khởi nghĩa, Trưng Trắc xưng vương.",SGK),
+Q(1,"ls","Ai là người chỉ huy trận Bạch Đằng năm 938 đánh bại quân Nam Hán?","Ngô Quyền","Lê Hoàn","Lý Thường Kiệt","Đinh Bộ Lĩnh","Ngô Quyền cho cắm cọc nhọn dưới lòng sông Bạch Đằng, đánh tan quân Nam Hán rồi xưng vương năm 939.",SGK),
+Q(1,"ls","Vua Lý Thái Tổ dời đô từ Hoa Lư ra Thăng Long vào năm nào?","1010","938","1288","1428","Năm 1010, Lý Công Uẩn ban Chiếu dời đô, dời kinh đô ra Thăng Long (Hà Nội ngày nay).",SGK),
+Q(1,"ls","Chiến thắng nào năm 1954 \"lừng lẫy năm châu, chấn động địa cầu\"?","Điện Biên Phủ","Đống Đa","Bạch Đằng","Chi Lăng","Chiến thắng Điện Biên Phủ năm 1954 là chiến thắng quyết định, buộc Pháp ký Hiệp định Giơ-ne-vơ.",SGK),
+Q(1,"ls","Ngày 30/4/1975 là ngày kỷ niệm sự kiện nào?","Giải phóng miền Nam, thống nhất đất nước","Quốc khánh","Thành lập Đảng","Chiến thắng Điện Biên Phủ","Ngày 30/4/1975 miền Nam hoàn toàn giải phóng, đất nước thống nhất.",SGK),
+Q(1,"vh","Quốc ca Việt Nam \"Tiến quân ca\" do nhạc sĩ nào sáng tác?","Văn Cao","Phạm Tuyên","Trịnh Công Sơn","Hoàng Vân","Văn Cao sáng tác Tiến quân ca năm 1944; bài hát là quốc ca theo Hiến pháp 1946 và được giữ làm quốc ca ngày nay.","Hiến pháp 2013, Chương I"),
+Q(1,"dl","Thành phố nào đông dân nhất Việt Nam?","Thành phố Hồ Chí Minh","Hà Nội","Cần Thơ","Đà Nẵng","TP. Hồ Chí Minh là thành phố đông dân nhất cả nước.","Tổng cục Thống kê"),
+Q(1,"ls","Kinh đô của triều Nguyễn đặt tại đâu?","Huế","Hà Nội","Hoa Lư","Phú Quốc","Triều Nguyễn đóng đô ở Phú Xuân (Huế). Quần thể di tích cố đô Huế là di sản thế giới.",SGK),
+Q(1,"vh","\"Bình Ngô đại cáo\" là tác phẩm của ai?","Nguyễn Trãi","Nguyễn Du","Lý Thường Kiệt","Chu Văn An","Nguyễn Trãi soạn Bình Ngô đại cáo năm 1428, tuyên bố chiến thắng quân Minh, được coi là bản tuyên ngôn độc lập thứ hai.",SGK),
+Q(1,"dl","Hồ Hoàn Kiếm (hồ Gươm) nằm ở thành phố nào?","Hà Nội","Huế","Hải Phòng","Đà Lạt","Hồ Hoàn Kiếm nằm giữa trung tâm Hà Nội, gắn với truyền thuyết trả gươm thần.","Sách giáo khoa Lịch sử và Địa lí"),
+Q(1,"dl","Thành phố nào được gọi là \"Thành phố Hoa phượng đỏ\"?","Hải Phòng","Cần Thơ","Vinh","Nha Trang","Hải Phòng nổi tiếng với những hàng phượng vĩ nở đỏ rực vào mùa hè.","Cổng thông tin TP. Hải Phòng"),
+Q(1,"vh","Quốc kỳ Việt Nam có nền màu gì và hình gì ở giữa?","Nền đỏ, sao vàng năm cánh","Nền vàng, sao đỏ năm cánh","Nền đỏ, sao trắng sáu cánh","Nền xanh, sao vàng","Cờ đỏ sao vàng là quốc kỳ của nước ta.","Hiến pháp 2013, Chương I"),
+Q(1,"ls","Chữ Quốc ngữ dùng chữ cái La-tinh được hoàn thiện nhờ đóng góp quan trọng của giáo sĩ nào?","A-lếch-xăng đơ Rốt (Alexandre de Rhodes)","Marco Polo","Christopher Columbus","Pierre Pigneau de Behaine","Năm 1651, A. de Rhodes cho in Từ điển Annam – Lusitan – Latin, đặt nền móng cho chữ Quốc ngữ.",SGK),
+Q(1,"dl","Việt Nam giáp biển nào ở phía đông?","Biển Đông","Biển Đỏ","Biển Đen","Biển Hoa Đông","Biển Đông là vùng biển lớn phía đông và nam nước ta.",SGKD),
+Q(1,"ls","Vị tướng nào là tổng chỉ huy quân dân nhà Trần trong cuộc kháng chiến lần hai và lần ba chống quân Mông – Nguyên?","Trần Hưng Đạo (Trần Quốc Tuấn)","Lê Lợi","Quang Trung","Lý Thường Kiệt","Trần Hưng Đạo là tổng chỉ huy kháng chiến lần hai và lần ba, tác giả \"Hịch tướng sĩ\".",SGK),
+Q(1,"ls","Thành Cổ Loa gắn với vị vua nào của nước Âu Lạc?","An Dương Vương","Hùng Vương","Ngô Quyền","Đinh Tiên Hoàng","Thục Phán An Dương Vương xây thành Cổ Loa làm kinh đô nước Âu Lạc.",SGK),
+Q(1,"vh","Văn Miếu – Quốc Tử Giám ở Hà Nội được xây dựng lần đầu dưới triều đại nào?","Nhà Lý","Nhà Trần","Nhà Nguyễn","Nhà Đinh","Văn Miếu được xây năm 1070 thời vua Lý Thánh Tông; Quốc Tử Giám lập năm 1076, là trường đại học đầu tiên của nước ta.",TT),
+Q(1,"vh","Truyền thuyết bánh chưng, bánh giày gắn với nhân vật nào?","Lang Liêu","Sơn Tinh","Thánh Gióng","Chử Đồng Tử","Lang Liêu, hoàng tử thứ 18 của Hùng Vương, làm bánh chưng bánh giày dâng vua cha.","Truyện dân gian Việt Nam"),
+Q(1,"vh","Giỗ Tổ Hùng Vương được tổ chức vào ngày nào theo âm lịch?","Mùng 10 tháng 3","Mùng 1 tháng 1","Rằm tháng 8","Mùng 5 tháng 5","Ngày 10/3 âm lịch hằng năm là ngày lễ lớn toàn quốc, tưởng nhớ các vua Hùng.","Bộ luật Lao động (ngày nghỉ lễ)"),
+Q(1,"vh","Việt Nam có bao nhiêu dân tộc?","54","24","63","100","Cộng đồng các dân tộc Việt Nam gồm 54 dân tộc, trong đó dân tộc Kinh chiếm đa số.","Tổng cục Thống kê"),
+Q(1,"ls","Chủ tịch Hồ Chí Minh sinh vào ngày nào?","19/5/1890","2/9/1890","19/8/1890","3/2/1890","Nguyễn Sinh Cung (Hồ Chí Minh) sinh ngày 19/5/1890 tại Nghệ An.",SGK),
+Q(1,"dl","Con sông nào chảy qua thủ đô Hà Nội và được gọi là sông Mẹ của đồng bằng Bắc Bộ?","Sông Hồng","Sông Hương","Sông Đà Rằng","Sông Đồng Nai","Sông Hồng bồi đắp nên đồng bằng Bắc Bộ, chảy qua Hà Nội.",SGKD),
+Q(1,"dl","Đà Lạt được mệnh danh là gì?","Thành phố ngàn hoa","Thành phố hoa phượng đỏ","Thành phố biển","Thành phố cảng","Đà Lạt (Lâm Đồng) có khí hậu mát quanh năm và nhiều loài hoa.","Cổng thông tin tỉnh Lâm Đồng"),
+Q(2,"ls","Nước ta có quốc hiệu là Đại Cồ Việt dưới thời vua nào?","Đinh Tiên Hoàng","Lý Thái Tổ","Lê Thánh Tông","Nguyễn Huệ","Năm 968 Đinh Bộ Lĩnh lên ngôi hoàng đế, đặt quốc hiệu Đại Cồ Việt, đóng đô ở Hoa Lư.",SGK),
+// ===== CẤP 2: TÚ TÀI – CỬ NHÂN =====
+Q(2,"ls","Quốc hiệu \"Đại Ngu\" được đặt dưới thời ai?","Hồ Quý Ly","Lê Lợi","Trần Nghệ Tông","Lý Công Uẩn","Năm 1400 Hồ Quý Ly lập nhà Hồ, đặt quốc hiệu Đại Ngu.",SGK),
+Q(2,"ls","Lê Lợi lên ngôi hoàng đế, mở đầu nhà Hậu Lê vào năm nào?","1428","1418","1010","1789","Sau khi đại thắng quân Minh, năm 1428 Lê Lợi lên ngôi ở Đông Kinh (Thăng Long).",SGK),
+Q(2,"ls","Bài thơ \"Nam quốc sơn hà\" gắn liền với cuộc kháng chiến chống quân Tống do ai chỉ huy?","Lý Thường Kiệt","Trần Hưng Đạo","Ngô Quyền","Lê Hoàn","Lý Thường Kiệt chỉ huy trận phòng tuyến sông Như Nguyệt năm 1077; bài thơ được coi là bản tuyên ngôn độc lập đầu tiên.",SGK),
+Q(2,"ls","Hội nghị Diên Hồng thời Trần nhằm mục đích gì?","Hỏi ý kiến các bô lão về việc đánh hay hòa trước quân Mông – Nguyên","Chọn người nối ngôi vua","Bàn việc dời đô","Tổ chức khoa thi đầu tiên","Hội nghị Diên Hồng năm 1284: các bô lão đồng thanh hô \"Đánh!\".",TT),
+Q(2,"ls","Trận Chi Lăng – Xương Giang năm 1427 là chiến thắng của lực lượng nào?","Khởi nghĩa Lam Sơn của Lê Lợi","Quân Tây Sơn","Quân nhà Trần","Quân nhà Lý","Chi Lăng – Xương Giang tiêu diệt viện binh nhà Minh, buộc quân Minh rút về nước.",SGK),
+Q(2,"ls","Chiến thắng Ngọc Hồi – Đống Đa diễn ra vào dịp nào?","Mùa xuân Kỷ Dậu 1789","Mùa đông 1288","Mùa hè 1077","Mùa thu 1945","Quang Trung đại phá quân Thanh vào dịp Tết Kỷ Dậu 1789.",SGK),
+Q(2,"ls","Dưới thời vua Gia Long, quốc hiệu nước ta được đặt là gì?","Việt Nam","Đại Việt","Đại Nam","Vạn Xuân","Gia Long lên ngôi năm 1802; quốc hiệu Việt Nam được chính thức đặt năm 1804. Đến năm 1838, vua Minh Mạng đổi thành Đại Nam.",SGK),
+Q(2,"ls","Phong trào Cần Vương (1885) được phát động dưới danh nghĩa vị vua nào?","Hàm Nghi","Bảo Đại","Duy Tân","Thành Thái","Vua Hàm Nghi ra Chiếu Cần Vương năm 1885 sau cuộc phản công ở kinh thành Huế.",SGK),
+Q(2,"ls","Đảng Cộng sản Việt Nam được thành lập vào ngày nào?","3/2/1930","2/9/1945","19/5/1941","7/5/1954","Hội nghị hợp nhất các tổ chức cộng sản đầu năm 1930 thành lập Đảng; ngày 3/2/1930 là ngày kỷ niệm.",SGK),
+Q(2,"ls","Cách mạng Tháng Tám thành công trong cả nước vào năm nào?","1945","1930","1954","1975","Cách mạng Tháng Tám 1945 giành chính quyền, dẫn tới Tuyên ngôn Độc lập ngày 2/9/1945.",SGK),
+Q(2,"ls","Hiệp định Giơ-ne-vơ về chấm dứt chiến tranh ở Đông Dương được ký năm nào?","1954","1945","1973","1975","Hiệp định Giơ-ne-vơ ký ngày 21/7/1954, sau chiến thắng Điện Biên Phủ.",SGK),
+Q(2,"ls","Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được ký năm nào?","1973","1954","1968","1975","Hiệp định Pa-ri ký ngày 27/1/1973.",SGK),
+Q(2,"ls","Chiến dịch cuối cùng giải phóng miền Nam năm 1975 mang tên gì?","Chiến dịch Hồ Chí Minh","Chiến dịch Điện Biên Phủ","Chiến dịch Việt Bắc","Chiến dịch Biên giới","Chiến dịch Hồ Chí Minh diễn ra từ 26 đến 30/4/1975.",SGK),
+Q(2,"ls","Nguyễn Tất Thành ra đi tìm đường cứu nước từ bến cảng nào vào năm 1911?","Bến Nhà Rồng","Cảng Hải Phòng","Cảng Đà Nẵng","Cảng Cam Ranh","Ngày 5/6/1911 Nguyễn Tất Thành xuống tàu Amiral Latouche-Tréville từ bến Nhà Rồng (Sài Gòn).",SGK),
+Q(2,"ls","Công cuộc Đổi mới ở Việt Nam bắt đầu từ Đại hội Đảng toàn quốc lần thứ mấy, năm 1986?","Lần thứ VI","Lần thứ II","Lần thứ IV","Lần thứ X","Đại hội VI (12/1986) đề ra đường lối Đổi mới toàn diện.",SGK),
+Q(2,"ls","Việt Nam gia nhập ASEAN vào năm nào?","1995","1976","2007","1986","Việt Nam trở thành thành viên thứ bảy của ASEAN ngày 28/7/1995.","Bộ Ngoại giao Việt Nam"),
+Q(2,"ls","Việt Nam trở thành thành viên chính thức của Tổ chức Thương mại Thế giới (WTO) vào năm nào?","2007","1995","2000","2015","Việt Nam là thành viên thứ 150 của WTO, từ ngày 11/1/2007.","Bộ Công Thương Việt Nam"),
+Q(2,"dl","Sông Hồng bắt nguồn từ đâu?","Vân Nam (Trung Quốc)","Tây Nguyên","Lào","Campuchia","Sông Hồng bắt nguồn từ tỉnh Vân Nam (Trung Quốc), chảy vào Việt Nam qua Lào Cai.",SGKD),
+Q(2,"dl","Vườn quốc gia Phong Nha – Kẻ Bàng lần đầu được UNESCO công nhận là di sản thiên nhiên thế giới vào năm nào?","2003","1994","2011","2019","Phong Nha – Kẻ Bàng được ghi danh năm 2003 (mở rộng năm 2015).",UN),
+Q(2,"dl","Đèo Hải Vân nằm giữa hai địa phương nào?","Huế và Đà Nẵng","Hà Nội và Hải Phòng","Khánh Hòa và Lâm Đồng","Quảng Ninh và Lạng Sơn","Đèo Hải Vân nằm trên đường Quốc lộ 1, là ranh giới tự nhiên giữa Huế và Đà Nẵng.",SGKD),
+Q(2,"dl","Đường bờ biển của Việt Nam dài khoảng bao nhiêu?","Khoảng 3.260 km","Khoảng 1.000 km","Khoảng 5.000 km","Khoảng 800 km","Bờ biển nước ta kéo dài khoảng 3.260 km từ Móng Cái đến Hà Tiên.",SGKD),
+Q(2,"dl","Diện tích đất liền và hải đảo của Việt Nam xấp xỉ bao nhiêu?","Khoảng 331 nghìn km²","Khoảng 100 nghìn km²","Khoảng 600 nghìn km²","Khoảng 1 triệu km²","Diện tích Việt Nam xấp xỉ 331 nghìn km².","Tổng cục Thống kê"),
+Q(2,"dl","Hai quần đảo Hoàng Sa và Trường Sa thuộc chủ quyền của quốc gia nào?","Việt Nam","Không thuộc quốc gia nào","Chưa xác định","Thuộc chung nhiều nước","Việt Nam có đầy đủ bằng chứng lịch sử và cơ sở pháp lý khẳng định chủ quyền đối với hai quần đảo Hoàng Sa và Trường Sa.","Bộ Ngoại giao Việt Nam"),
+Q(2,"vh","Tác phẩm \"Truyện Kiều\" của Nguyễn Du có bao nhiêu câu thơ lục bát?","3.254 câu","1.000 câu","5.000 câu","2.000 câu","Truyện Kiều gồm 3.254 câu thơ lục bát, là kiệt tác của văn học trung đại Việt Nam.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(2,"vh","Chùa Một Cột ở Hà Nội được xây dựng dưới triều vua nào?","Lý Thái Tông","Trần Nhân Tông","Lê Thánh Tông","Gia Long","Chùa Một Cột (chùa Diên Hựu) được xây năm 1049 thời Lý Thái Tông.",TT),
+Q(2,"vh","Thành nhà Hồ được UNESCO công nhận là di sản văn hóa thế giới vào năm nào?","2011","1993","2003","2019","Thành nhà Hồ (thế kỷ XIV) được ghi danh năm 2011.",UN),
+Q(2,"vh","Dân ca Quan họ Bắc Ninh được UNESCO ghi danh là di sản văn hóa phi vật thể đại diện của nhân loại vào năm nào?","2009","1999","2015","2003","Quan họ Bắc Ninh được UNESCO ghi danh năm 2009.",UN),
+Q(2,"ls","Tên gọi \"Thăng Long\" có ý nghĩa gì?","Rồng bay lên","Sông chảy dài","Núi cao","Thành vững chắc","Theo Chiếu dời đô, Lý Công Uẩn thấy rồng vàng bay lên nên đặt tên Thăng Long.",TT),
+Q(2,"ls","Năm 1288, trận quyết chiến nào của nhà Trần đã đánh tan quân Nguyên?","Trận Bạch Đằng","Trận Rạch Gầm","Trận Như Nguyệt","Trận Tốt Động","Trần Hưng Đạo cho cắm cọc nhọn dưới sông Bạch Đằng, bắt sống Ô Mã Nhi.",SGK),
+// ===== CẤP 3: TRẠNG NGUYÊN =====
+Q(3,"ls","Lý Bí khởi nghĩa thắng lợi và lập nước Vạn Xuân vào năm nào?","544","40","248","938","Năm 544 Lý Bí lên ngôi (Lý Nam Đế), đặt quốc hiệu Vạn Xuân.",SGK),
+Q(3,"ls","Mai Thúc Loan khởi nghĩa chống nhà Đường và được nhân dân tôn xưng là gì?","Mai Hắc Đế","Bố Cái Đại Vương","Lý Nam Đế","Triệu Việt Vương","Mai Thúc Loan nổi dậy ở Hoan Châu (Nghệ An – Hà Tĩnh), xưng là Mai Hắc Đế.",SGK),
+Q(3,"ls","Phùng Hưng được nhân dân tôn xưng là gì sau khi mất?","Bố Cái Đại Vương","Mai Hắc Đế","Lý Nam Đế","Vạn Thắng Vương","Phùng Hưng nổi dậy chống nhà Đường, được tôn là Bố Cái Đại Vương.",SGK),
+Q(3,"ls","Năm 905, ai giành quyền tự chủ cho đất nước, mở đầu thời kỳ tự chủ?","Khúc Thừa Dụ","Ngô Quyền","Dương Đình Nghệ","Đinh Bộ Lĩnh","Khúc Thừa Dụ xưng Tiết độ sứ năm 905, đặt nền móng cho thời kỳ tự chủ.",SGK),
+Q(3,"ls","Quốc hiệu Đại Việt được đặt chính thức từ triều vua nào?","Lý Thánh Tông (1054)","Lý Thái Tổ (1010)","Trần Thái Tông (1225)","Lê Thái Tổ (1428)","Năm 1054 vua Lý Thánh Tông đổi quốc hiệu từ Đại Cồ Việt thành Đại Việt.",TT),
+Q(3,"ls","Nhà Trần được thành lập vào năm nào?","1225","1009","1400","1428","Năm 1225 Lý Chiêu Hoàng nhường ngôi cho Trần Cảnh (Trần Thái Tông), mở đầu nhà Trần.",SGK),
+Q(3,"ls","Bộ luật nổi tiếng nào được ban hành dưới thời vua Lê Thánh Tông?","Quốc triều hình luật (Luật Hồng Đức)","Hình thư","Hoàng Việt luật lệ","Hình luật nhà Trần","Quốc triều hình luật, còn gọi Luật Hồng Đức, là bộ luật tiêu biểu của Việt Nam thời phong kiến.",SGK),
+Q(3,"ls","Bộ sử \"Đại Việt sử ký toàn thư\" do sử gia nào biên soạn (hoàn thành năm 1479)?","Ngô Sĩ Liên","Lê Văn Hưu","Phan Phu Tiên","Lê Quý Đôn","Ngô Sĩ Liên biên soạn Đại Việt sử ký toàn thư dựa trên các bộ sử trước đó.",TT),
+Q(3,"ls","Trận Rạch Gầm – Xoài Mút (1785) do Nguyễn Huệ chỉ huy đã đánh bại quân nào?","Quân Xiêm","Quân Thanh","Quân Minh","Quân Nguyên","Nguyễn Huệ nhử và tiêu diệt quân Xiêm trên sông Tiền.",SGK),
+Q(3,"ls","Hiệp ước nào năm 1884 chính thức công nhận quyền bảo hộ của Pháp ở Việt Nam?","Hiệp ước Pa-tơ-nốt (Patenôtre)","Hiệp ước Nhâm Tuất","Hiệp ước Giáp Tuất","Hiệp ước Hác-măng","Hiệp ước Pa-tơ-nốt ký ngày 6/6/1884, chia nước ta thành ba kỳ.",SGK),
+Q(3,"ls","Phong trào Đông Kinh Nghĩa Thục ở Hà Nội được thành lập năm nào?","1907","1885","1930","1945","Đông Kinh Nghĩa Thục (1907) là trường học cổ vũ canh tân, đổi mới tư tưởng.",SGK),
+Q(3,"ls","Khởi nghĩa Yên Bái năm 1930 do tổ chức nào lãnh đạo?","Việt Nam Quốc dân Đảng","Đảng Cộng sản Việt Nam","Hội Duy Tân","Tân Việt","Khởi nghĩa Yên Bái bùng nổ đêm 9/2/1930 do Nguyễn Thái Học lãnh đạo, bị dập tắt nhanh chóng.",SGK),
+Q(3,"ls","Phong trào Xô viết Nghệ – Tĩnh diễn ra trong khoảng thời gian nào?","1930–1931","1885–1896","1945–1946","1954–1955","Xô viết Nghệ – Tĩnh là đỉnh cao đầu tiên của phong trào cách mạng do Đảng lãnh đạo.",SGK),
+Q(3,"ls","Chiến dịch Biên giới thu – đông 1950 giúp ta giành được điều gì?","Quyền chủ động trên chiến trường chính Bắc Bộ","Giải phóng hoàn toàn miền Bắc","Kết thúc chiến tranh","Thống nhất đất nước","Chiến dịch Biên giới 1950 phá vỡ tuyến phòng thủ của Pháp ở biên giới Việt – Trung.",SGK),
+Q(3,"ls","Chiến dịch Điện Biên Phủ kéo dài bao nhiêu ngày đêm?","56 ngày đêm","30 ngày đêm","100 ngày đêm","12 ngày đêm","Từ 13/3 đến 7/5/1954, chiến dịch kéo dài 56 ngày đêm.",SGK),
+Q(3,"ls","Bản Hiến pháp đầu tiên của nước Việt Nam Dân chủ Cộng hòa được thông qua năm nào?","1946","1945","1959","1980","Quốc hội khóa I thông qua Hiến pháp ngày 9/11/1946.",SGK),
+Q(3,"ls","Quốc hiệu Cộng hòa xã hội chủ nghĩa Việt Nam được đặt từ ngày nào?","2/7/1976","30/4/1975","2/9/1945","27/1/1973","Quốc hội khóa VI (1976) thống nhất đất nước về mặt nhà nước và đặt quốc hiệu này.",SGK),
+Q(3,"dl","Điểm cực Nam trên đất liền của Việt Nam là địa danh nào?","Mũi Cà Mau (Đất Mũi)","Mũi Né","Mũi Kê Gà","Mũi Đôi","Mũi Cà Mau là điểm cực Nam trên đất liền của Tổ quốc.",SGKD),
+Q(3,"dl","Đảo lớn nhất của Việt Nam là đảo nào?","Phú Quốc","Cát Bà","Côn Đảo","Lý Sơn","Phú Quốc có diện tích hơn 570 km², là đảo lớn nhất nước ta.",SGKD),
+Q(3,"dl","Vịnh Hạ Long lần đầu được UNESCO ghi danh di sản thế giới vào năm nào?","1994","1986","2003","2010","Hạ Long được ghi danh lần đầu năm 1994 (giá trị thẩm mỹ), lần hai năm 2000 (giá trị địa chất, địa mạo).",UN),
+Q(3,"ls","Ai là Trạng nguyên trẻ nhất trong lịch sử khoa cử Việt Nam, đỗ năm 12–13 tuổi?","Nguyễn Hiền","Lê Quý Đôn","Mạc Đĩnh Chi","Lương Thế Vinh","Nguyễn Hiền đỗ Trạng nguyên năm 1247 dưới thời Trần, khi mới 12–13 tuổi.",TT),
+Q(3,"vh","\"Tam nguyên Yên Đổ\" là danh xưng của nhà thơ nào?","Nguyễn Khuyến","Tú Xương","Nguyễn Công Trứ","Cao Bá Quát","Nguyễn Khuyến đỗ đầu cả ba kỳ thi Hương, Hội, Đình nên được gọi là Tam nguyên.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(3,"vh","Tác phẩm \"Lục Vân Tiên\" là của tác giả nào?","Nguyễn Đình Chiểu","Nguyễn Du","Hồ Xuân Hương","Phan Bội Châu","Nguyễn Đình Chiểu (1822–1888) sáng tác truyện thơ Nôm Lục Vân Tiên.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(3,"ls","Khởi nghĩa Hương Khê (1885–1896) do nhà yêu nước nào lãnh đạo?","Phan Đình Phùng","Hoàng Hoa Thám","Nguyễn Thiện Thuật","Phan Bội Châu","Phan Đình Phùng lãnh đạo khởi nghĩa Hương Khê, tiêu biểu của phong trào Cần Vương.",SGK),
+Q(3,"ls","Hoàng Hoa Thám (Đề Thám) lãnh đạo khởi nghĩa nào?","Khởi nghĩa Yên Thế","Khởi nghĩa Ba Đình","Khởi nghĩa Bãi Sậy","Khởi nghĩa Hương Khê","Khởi nghĩa Yên Thế (Bắc Giang) kéo dài gần 30 năm chống thực dân Pháp.",SGK),
+Q(3,"ls","Bà Triệu (Triệu Thị Trinh) khởi nghĩa chống quân Ngô vào năm nào?","248","40","542","713","Năm 248 Bà Triệu khởi nghĩa ở vùng Cửu Chân (Thanh Hóa).",SGK),
+Q(3,"vh","Thiền phái Trúc Lâm Yên Tử do vị vua nào sáng lập?","Trần Nhân Tông","Lý Thái Tổ","Lê Thánh Tông","Trần Thái Tông","Trần Nhân Tông sau khi nhường ngôi đã xuất gia ở Yên Tử và sáng lập thiền phái Trúc Lâm.",SGK),
+Q(3,"vh","\"Chinh phụ ngâm\" nguyên tác chữ Hán là của tác giả nào?","Đặng Trần Côn","Nguyễn Gia Thiều","Đoàn Thị Điểm","Phạm Thái","Đặng Trần Côn viết Chinh phụ ngâm bằng chữ Hán; bản dịch Nôm phổ biến thường được cho là của Đoàn Thị Điểm.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(3,"vh","Nữ sĩ nào được gọi là \"Bà chúa thơ Nôm\"?","Hồ Xuân Hương","Bà Huyện Thanh Quan","Đoàn Thị Điểm","Ngô Chi Lan","Hồ Xuân Hương nổi tiếng với thơ Nôm đậm chất dân gian, trào phúng.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(3,"vh","\"Vân đài loại ngữ\" là tác phẩm của nhà bác học nào?","Lê Quý Đôn","Phan Huy Chú","Ngô Thì Nhậm","Nguyễn Trãi","Lê Quý Đôn (1726–1784) là nhà bác học lớn của Việt Nam thế kỷ XVIII.","Ngữ văn THPT, Bộ GD&ĐT"),
+// ===== CẤP 4: TIẾN SĨ (khó nhất, thời gian ngắn) =====
+Q(4,"ls","Cuộc kháng chiến chống Tống lần thứ nhất (năm 981) do vị vua nào lãnh đạo?","Lê Hoàn (Lê Đại Hành)","Đinh Tiên Hoàng","Lý Thường Kiệt","Ngô Quyền","Lê Hoàn lên ngôi năm 980, lãnh đạo quân dân đánh bại quân Tống năm 981.",SGK),
+Q(4,"ls","Hồ Quý Ly cho phát hành loại tiền giấy nào vào năm 1396?","Thông bảo hội sao","Thái Bình hưng bảo","Quang Trung thông bảo","Hồng Đức thông bảo","Tiền giấy Thông bảo hội sao là loại tiền giấy đầu tiên của Việt Nam.",SGK),
+Q(4,"ls","Mạc Đăng Dung lập ra nhà Mạc vào năm nào?","1527","1428","1593","1788","Năm 1527 Mạc Đăng Dung phế vua Lê Cung Hoàng, lập nhà Mạc.",SGK),
+Q(4,"ls","Thời Trịnh – Nguyễn phân tranh, con sông nào là giới tuyến giữa Đàng Trong và Đàng Ngoài?","Sông Gianh","Sông Hồng","Sông Hương","Sông Bến Hải","Sông Gianh (Quảng Bình) là ranh giới Đàng Trong – Đàng Ngoài trong nhiều thập kỷ.",SGK),
+Q(4,"ls","Nhân vật nào đã nhiều lần dâng điều trần xin canh tân đất nước dưới triều vua Tự Đức?","Nguyễn Trường Tộ","Phan Bội Châu","Nguyễn Thái Học","Hoàng Hoa Thám","Nguyễn Trường Tộ (1830–1871) gửi nhiều bản điều trần đề nghị cải cách nhưng không được thực hiện.",SGK),
+Q(4,"ls","Hòa ước Nhâm Tuất (1862) buộc triều Nguyễn nhượng cho Pháp những tỉnh nào?","Biên Hòa, Gia Định, Định Tường","Vĩnh Long, An Giang, Hà Tiên","Hà Nội, Hải Phòng, Nam Định","Đà Nẵng, Huế, Quảng Nam","Hòa ước Nhâm Tuất nhượng ba tỉnh miền Đông Nam Kỳ cùng đảo Côn Lôn cho Pháp.",SGK),
+Q(4,"ls","Phong trào Đông Du do Phan Bội Châu khởi xướng đưa thanh niên Việt Nam sang học ở nước nào?","Nhật Bản","Pháp","Trung Quốc","Thái Lan","Phong trào Đông Du (từ 1905) đưa thanh niên sang Nhật Bản học tập.",SGK),
+Q(4,"ls","Hội Việt Nam Cách mạng Thanh niên được Nguyễn Ái Quốc thành lập năm 1925 ở đâu?","Quảng Châu (Trung Quốc)","Pa-ri (Pháp)","Mát-xcơ-va (Liên Xô)","Hương Cảng","Tháng 6/1925, Nguyễn Ái Quốc thành lập Hội tại Quảng Châu.",SGK),
+Q(4,"ls","Mặt trận Việt Minh được thành lập ngày 19/5/1941 tại đâu?","Pác Bó (Cao Bằng)","Tân Trào (Tuyên Quang)","Thái Nguyên","Hà Nội","Hội nghị Trung ương 8 họp ở Pác Bó, quyết định thành lập Mặt trận Việt Minh.",SGK),
+Q(4,"ls","Đội Việt Nam Tuyên truyền Giải phóng quân, tiền thân của Quân đội nhân dân Việt Nam, thành lập ngày nào?","22/12/1944","19/12/1946","7/5/1954","19/5/1941","Đội được thành lập ngày 22/12/1944 tại Cao Bằng, do Võ Nguyên Giáp chỉ huy.",SGK),
+Q(4,"ls","Lời kêu gọi toàn quốc kháng chiến của Chủ tịch Hồ Chí Minh được phát đi vào ngày nào?","20/12/1946","2/9/1945","19/8/1945","7/5/1954","Đêm 19/12/1946 cuộc kháng chiến toàn quốc bùng nổ; lời kêu gọi ghi ngày 20/12/1946.",SGK),
+Q(4,"ls","Ai là Tổng chỉ huy chiến dịch Điện Biên Phủ năm 1954?","Đại tướng Võ Nguyên Giáp","Đại tướng Nguyễn Chí Thanh","Đại tướng Văn Tiến Dũng","Đại tướng Hoàng Văn Thái","Võ Nguyên Giáp chỉ huy chiến dịch và quyết định chuyển phương châm từ \"đánh nhanh, thắng nhanh\" sang \"đánh chắc, tiến chắc\".",SGK),
+Q(4,"ls","Hiệp định Giơ-ne-vơ 1954 quy định vĩ tuyến nào làm giới tuyến quân sự tạm thời?","Vĩ tuyến 17","Vĩ tuyến 38","Vĩ tuyến 20","Vĩ tuyến 10","Sông Bến Hải nằm gần vĩ tuyến 17, là giới tuyến quân sự tạm thời; hai năm sau sẽ tổng tuyển cử thống nhất.",SGK),
+Q(4,"dl","Cột cờ Lũng Cú được coi là điểm cực nào của Việt Nam trên đất liền?","Cực Bắc","Cực Nam","Cực Đông","Cực Tây","Lũng Cú, nơi có cột cờ Quốc gia, nằm ở địa đầu cực Bắc của Tổ quốc.",SGKD),
+Q(4,"dl","Điểm cực Tây trên đất liền của Việt Nam là địa danh nào?","A Pa Chải (Điện Biên)","Mũi Cà Mau","Lũng Cú","Mũi Đôi","A Pa Chải thuộc tỉnh Điện Biên, nơi giáp Lào và Trung Quốc.",SGKD),
+Q(4,"dl","Vườn quốc gia đầu tiên của Việt Nam, thành lập năm 1962, là vườn nào?","Cúc Phương","Cát Tiên","Bạch Mã","Ba Vì","Cúc Phương được thành lập năm 1962, nằm trong khu vực Ninh Bình, Thanh Hóa và Hòa Bình cũ.",SGKD),
+Q(4,"vh","\"Hoàng Lê nhất thống chí\" là tác phẩm của nhóm tác giả nào?","Ngô gia văn phái","Nguyễn Du và Nguyễn Huy Tự","Nam Cao và Ngô Tất Tố","Ngô Sĩ Liên","Hoàng Lê nhất thống chí là tiểu thuyết chương hồi viết bằng chữ Hán của Ngô gia văn phái.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(4,"vh","Nguyễn Trãi để lại tập thơ chữ Nôm nổi tiếng nào?","Quốc âm thi tập","Ức Trai thi tập","Bạch Vân thi tập","Truyền kỳ mạn lục","Quốc âm thi tập là tập thơ Nôm của Nguyễn Trãi, có giá trị lớn đối với tiếng Việt.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(4,"vh","Nhà thơ nào được gọi là \"ông hoàng thơ tình\" của phong trào Thơ mới?","Xuân Diệu","Huy Cận","Tố Hữu","Chế Lan Viên","Xuân Diệu nổi tiếng với tập Thơ thơ, Gửi hương cho gió.","Ngữ văn THPT, Bộ GD&ĐT"),
+Q(4,"vh","Truyện ngắn \"Chí Phèo\" là của nhà văn nào?","Nam Cao","Ngô Tất Tố","Nguyên Hồng","Vũ Trọng Phụng","Nam Cao viết Chí Phèo (1941), tiêu biểu của văn học hiện thực phê phán.","Ngữ văn THPT, Bộ GD&ĐT")
+];
+
+</script>
+<script>
+(function(){
+"use strict";
+var VER="1.1",KEY="tnv_v1";var TIMES={1:20,2:20,3:15,4:12};
+function track(n,d){try{var e="tnv_"+n;(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:e},d||{}));if(typeof gtag==="function")gtag("event",e,d||{})}catch(x){}}
+var LV=[{n:1,name:"Học trò",ico:"📖",need:0,star:"★☆☆☆"},{n:2,name:"Tú tài – Cử nhân",ico:"🎓",need:4,star:"★★☆☆"},{n:3,name:"Trạng nguyên",ico:"🏮",need:4,star:"★★★☆"},{n:4,name:"Tiến sĩ",ico:"🐉",need:4,star:"★★★★"}];
+var TITLES=[[0,"Học trò"],[250,"Tú tài"],[500,"Cử nhân"],[800,"Tiến sĩ"],[1100,"Trạng nguyên"]];
+var SPS=5,PASS=4;
+// ---------- lưu trữ
+var mem=null;
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return mem||{stages:{},daily:{},streak:0,last:"",best:0,badges:{},sound:true,plays:0}}
+var S=load();
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// ---------- tiện ích
+function $(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayNum(k){var p=k.split("-");return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)}
+function rng(seed){var t=seed>>>0;return function(){t+=0x6D2B79F5;var r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var NID=0,EXTRA=[],LATEST="";
+QUESTIONS.forEach(function(q){q.id=NID++;q.date="0"});
+var BASESH={};[1,2,3,4].forEach(function(l){BASESH[l]=shuffle(QUESTIONS.filter(function(q){return q.l===l}),rng(1000+l))});
+function pool(l,upTo){return BASESH[l].concat(EXTRA.filter(function(q){return q.l===l})).filter(function(q){return q.date<=upTo})}
+function stagesOf(l){return Math.floor(pool(l,dayKey()).length/SPS)}
+function totalStages(){return stagesOf(1)+stagesOf(2)+stagesOf(3)+stagesOf(4)}
+function stageQs(l,s){return pool(l,dayKey()).slice(s*SPS,s*SPS+SPS)}
+function isNew(q){return q.date!=="0"&&dayNum(dayKey())-dayNum(q.date)<=7}
+function dailyQs(k){var r=rng(dayNum(k)*7919+13),pick=[];[1,1,2,3,4].forEach(function(l){var pl=pool(l,k).filter(function(q){return pick.indexOf(q)<0});pick.push(pl[Math.floor(r()*pl.length)])});return pick}
+function xp(){var t=0,k;for(k in S.stages){if(k.indexOf("__")===0)continue;var v=S.stages[k];t+=v.best*10+(v.best>=PASS?20:0)}for(k in S.daily)t+=S.daily[k].score*10;return t}
+function title(){var t=TITLES[0][1];TITLES.forEach(function(x){if(xp()>=x[0])t=x[1]});return t}
+function nextTitle(){for(var i=0;i<TITLES.length;i++)if(xp()<TITLES[i][0])return TITLES[i];return null}
+function cleared(l){var c=0;for(var s=0;s<stagesOf(l);s++){var v=S.stages[l+"-"+s];if(v&&v.best>=PASS)c++}return c}
+function need(l){return Math.ceil(stagesOf(l-1)*0.8)}
+function unlocked(l){return l===1||cleared(l-1)>=need(l)}
+function stageOpen(l,s){return unlocked(l)&&(s===0||(S.stages[l+"-"+(s-1)]&&S.stages[l+"-"+(s-1)].best>=PASS))}
+// ---------- âm thanh
+var AC=null;
+function beep(f,d,t){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+var snd={ok:function(){beep(660,.15);setTimeout(function(){beep(880,.2)},110)},bad:function(){beep(180,.3,"square")},up:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.2)},i*110)})}};
+// ---------- huy hiệu
+var BADGES=[
+{id:"start",ico:"🌱",n:"Khởi đầu",d:"Hoàn thành 1 chặng",ok:function(){return Object.keys(S.stages).some(function(k){return k.indexOf("__")!==0})}},
+{id:"perfect",ico:"💯",n:"Trọn điểm",d:"5/5 trong 1 chặng hoặc thử thách ngày",ok:function(){var k;for(k in S.stages)if(k.indexOf("__")!==0&&S.stages[k].best===5)return true;for(k in S.daily)if(S.daily[k].score===5)return true;return false}},
+{id:"s3",ico:"🔥",n:"Chuỗi 3 ngày",d:"Chơi thử thách 3 ngày liên tiếp",ok:function(){return S.best>=3}},
+{id:"s7",ico:"🏅",n:"Chuỗi 7 ngày",d:"7 ngày liên tiếp",ok:function(){return S.best>=7}},
+{id:"s30",ico:"👑",n:"Chuỗi 30 ngày",d:"30 ngày liên tiếp",ok:function(){return S.best>=30}},
+{id:"l1",ico:"📖",n:"Xong cấp Học trò",d:"Qua mọi chặng cấp 1",ok:function(){return cleared(1)>=stagesOf(1)}},
+{id:"l2",ico:"🎓",n:"Xong cấp Cử nhân",d:"Qua mọi chặng cấp 2",ok:function(){return cleared(2)>=stagesOf(2)}},
+{id:"l3",ico:"🏮",n:"Trạng nguyên",d:"Qua mọi chặng cấp 3",ok:function(){return cleared(3)>=stagesOf(3)}},
+{id:"l4",ico:"🐉",n:"Tiến sĩ",d:"Qua mọi chặng cấp 4",ok:function(){return cleared(4)>=stagesOf(4)}}
+];
+function checkBadges(){var gained=[];BADGES.forEach(function(b){if(!S.badges[b.id]&&b.ok()){S.badges[b.id]=dayKey();gained.push(b)}});if(gained.length){save();gained.forEach(function(b){track("badge",{badge:b.id})});snd.up();toast("Huy hiệu mới: "+gained.map(function(b){return b.ico+" "+b.n}).join(", "))}}
+var toastT;
+function toast(m){var old=document.querySelector(".toast");if(old)old.remove();var t=$('<div class="toast" role="status">'+esc(m)+'</div>');document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove()},3200)}
+// ---------- màn hình
+var app=document.getElementById("app"),timerH=null;
+function stopTimer(){if(timerH){clearInterval(timerH);timerH=null}}
+var view="home";
+function render(h){view="other";stopTimer();app.innerHTML=h;window.scrollTo(0,0)}
+function footer(){return '<footer>Trạng Nguyên Việt · trò chơi miễn phí của Laptopplus. Tiến độ lưu ngay trên máy bạn, không thu thập thông tin cá nhân.<br>Nội dung đối chiếu theo sách giáo khoa và nguồn chính thống; nếu thấy câu nào chưa đúng, hãy báo cho cửa hàng để sửa.<br><a href="https://laptopplus.vn" target="_blank" rel="noopener" id="shoplink">laptopplus.vn</a></footer>'}
+function home(){
+  var k=dayKey(),dd=S.daily[k],nt=nextTitle(),cur=xp();
+  var prog=nt?Math.min(100,Math.round((cur-(TITLES[TITLES.indexOf(nt)-1]||[0])[0])/(nt[0]-(TITLES[TITLES.indexOf(nt)-1]||[0])[0])*100)):100;
+  var h='<div class="top"><h1>Trạng Nguyên Việt</h1><button class="btn alt" id="snd" aria-label="Bật tắt âm thanh" style="padding:6px 12px;min-height:36px">'+(S.sound?"🔊":"🔇")+'</button></div>';
+  h+='<div class="mut">Đố vui lịch sử, địa lý, văn hoá Việt Nam</div>';
+  h+='<div class="card"><div class="hero"><div class="seal">'+(title()==="Trạng nguyên"?"🏮":"📜")+'</div><div style="flex:1"><div class="pill">'+esc(title())+'</div><div class="mut" style="margin-top:4px">'+cur+' điểm'+(nt?' · còn '+(nt[0]-cur)+' điểm lên '+nt[1]:' · cao nhất')+'</div><div class="bar"><i style="width:'+prog+'%"></i></div></div></div>';
+  h+='<div class="stats"><div class="stat"><b>🔥 '+streakNow()+'</b><span>chuỗi ngày</span></div><div class="stat"><b>'+(cleared(1)+cleared(2)+cleared(3)+cleared(4))+'/'+totalStages()+'</b><span>chặng đã qua</span></div><div class="stat"><b>'+Object.keys(S.badges).length+'/'+BADGES.length+'</b><span>huy hiệu</span></div></div></div>';
+  h+='<div class="card"><h2>Thử thách hôm nay</h2><div class="mut">5 câu từ dễ đến khó, ai cũng gặp giống nhau, mỗi ngày chơi một lần. Câu mới lúc 0 giờ.</div>';
+  if(dd){h+='<div class="sq">'+dd.res.map(function(r){return r?"🟩":"🟥"}).join("")+'</div><div class="mut" style="text-align:center">Hôm nay bạn đúng '+dd.score+'/5.</div><div class="row"><button class="btn" id="dshare">Chia sẻ kết quả</button></div>'}
+  else h+='<div class="row"><button class="btn block" id="dstart">Chơi ngay</button></div>';
+  h+='</div>';
+  h+='<div class="card"><h2>Leo núi tri thức</h2><div class="mut">4 cấp, khó dần: càng lên cao càng ít thời gian mỗi câu. Mỗi chặng 5 câu, đúng từ 4 câu trở lên để qua chặng. Mỗi tuần có thêm câu mới và chặng mới.'+(LATEST?' Cập nhật gần nhất: '+LATEST.split('-').reverse().join('/')+'.':'')+'</div>';
+  LV.forEach(function(L){var open=unlocked(L.n);h+='<div class="lv"><h3><span>'+L.ico+' Cấp '+L.n+' · '+L.name+' <span class="mut">'+L.star+' · '+TIMES[L.n]+' giây/câu</span></span><span class="mut">'+cleared(L.n)+'/'+stagesOf(L.n)+'</span></h3>';
+    if(!open)h+='<div class="mut">🔒 Qua '+need(L.n)+'/'+stagesOf(L.n-1)+' chặng cấp '+(L.n-1)+' (80%) để mở.</div>';
+    h+='<div class="stages">';for(var s=0;s<stagesOf(L.n);s++){var v=S.stages[L.n+"-"+s],o=stageOpen(L.n,s),c=v&&v.best>=PASS,nw=stageQs(L.n,s).some(isNew);h+='<button class="stg'+(c?' done':'')+(o&&!c?' cur':'')+'" data-l="'+L.n+'" data-s="'+s+'"'+(o?'':' disabled')+' aria-label="Cấp '+L.n+' chặng '+(s+1)+'">'+(c?'✓':(s+1))+'<small>'+(v?v.best+'/5':(nw?'MỚI':(o?'mở':'khóa')))+'</small></button>'}
+    h+='</div></div>'});
+  h+='</div>';
+  h+='<div class="card"><h2>Huy hiệu</h2><div class="badges">'+BADGES.map(function(b){return '<div class="bd'+(S.badges[b.id]?'':' off')+'"><b>'+b.ico+'</b>'+esc(b.n)+'<br><span class="mut" style="font-size:11px">'+esc(b.d)+'</span></div>'}).join("")+'</div></div>';
+  h+=footer();
+  render(h);view="home";
+  document.getElementById("snd").onclick=function(){S.sound=!S.sound;save();this.textContent=S.sound?"🔊":"🔇";snd.ok()};
+  var ds=document.getElementById("dstart");if(ds)ds.onclick=function(){startQuiz({kind:"daily",key:k,qs:dailyQs(k),seed:dayNum(k)})};
+  var dh=document.getElementById("dshare");if(dh)dh.onclick=function(){shareCard(k)};
+  Array.prototype.forEach.call(document.querySelectorAll(".stg"),function(b){b.onclick=function(){var l=+b.dataset.l,s=+b.dataset.s;startQuiz({kind:"stage",l:l,s:s,qs:stageQs(l,s),seed:l*100+s+Math.floor(Math.random()*1e6)})}});
+  var sl=document.getElementById("shoplink");if(sl)sl.onclick=function(){track("shop_click",{from:"footer"})};
+}
+function streakNow(){if(!S.last)return 0;var d=dayNum(dayKey())-dayNum(S.last);return d<=1?S.streak:0}
+function startQuiz(ctx){ctx.i=0;ctx.res=[];ctx.shuf=ctx.qs.map(function(q,i){var r=rng(ctx.seed*31+q.id*7+i);var order=shuffle([0,1,2,3],r);return order});S.plays=(S.plays||0)+1;save();track(ctx.kind==="daily"?"daily_start":"level_start",{level:ctx.l||0,stage:ctx.kind==="stage"?ctx.s+1:0});ask(ctx)}
+var KEYH=null;
+function ask(ctx){
+  var q=ctx.qs[ctx.i],order=ctx.shuf[ctx.i],TIME=TIMES[q.l]||20,left=TIME,done=false;
+  var h='<div class="top"><button class="btn alt" id="back" style="padding:6px 12px;min-height:36px">← Thoát</button><span class="pill">'+(ctx.kind==="daily"?"Thử thách ngày":"Cấp "+ctx.l+" · Chặng "+(ctx.s+1))+' · '+(ctx.i+1)+'/'+SPS+'</span></div>';
+  h+='<div class="card"><div class="timer"><i id="tbar"></i></div><div class="mut" style="margin-top:6px">'+TIME+' giây · '+LV[q.l-1].star+'</div><div class="q" id="qq">'+esc(q.q)+'</div><div class="opts">';
+  order.forEach(function(idx,n){h+='<button class="opt" data-i="'+idx+'"><i>'+"ABCD"[n]+'</i><span>'+esc(q.o[idx])+'</span></button>'});
+  h+='</div><div id="ex"></div></div>';
+  render(h);
+  var opts=Array.prototype.slice.call(document.querySelectorAll(".opt"));
+  document.getElementById("back").onclick=function(){if(KEYH)document.removeEventListener("keydown",KEYH);KEYH=null;home()};
+  function answer(pick){
+    if(done)return;done=true;stopTimer();
+    var okk=pick===0;ctx.res.push(okk);
+    opts.forEach(function(b){b.disabled=true;var i=+b.dataset.i;if(i===0)b.classList.add("ok");else if(i===pick)b.classList.add("bad")});
+    if(okk)snd.ok();else{snd.bad();if(pick>0)document.querySelector(".card").classList.add("shake")}
+    track("answer",{q:q.id,level:q.l,correct:okk?1:0,timeout:pick<0?1:0});
+    var last=ctx.i===SPS-1;
+    document.getElementById("ex").innerHTML='<div class="expl"><b>'+(pick<0?'Hết giờ. ':okk?'Chính xác! ':'Chưa đúng. ')+'</b>'+esc(q.e)+'<small>Nguồn đối chiếu: '+esc(q.s)+'</small></div><div class="row"><button class="btn block" id="nx">'+(last?'Xem kết quả':'Câu tiếp')+'</button></div>';
+    var nx=document.getElementById("nx");nx.focus();
+    nx.onclick=function(){if(KEYH)document.removeEventListener("keydown",KEYH);KEYH=null;if(last)finish(ctx);else{ctx.i++;ask(ctx)}};
+  }
+  opts.forEach(function(b){b.onclick=function(){answer(+b.dataset.i)}});
+  if(KEYH)document.removeEventListener("keydown",KEYH);
+  KEYH=function(e){var n="1234".indexOf(e.key);if(n>=0&&!done)answer(order[n]);else if(e.key==="Enter"&&done){var nx=document.getElementById("nx");if(nx)nx.click()}};
+  document.addEventListener("keydown",KEYH);
+  var bar=document.getElementById("tbar"),t0=Date.now();
+  timerH=setInterval(function(){left=TIME-(Date.now()-t0)/1000;bar.style.width=Math.max(0,left/TIME*100)+"%";if(left<=0)answer(-1)},200);
+}
+function updateStreak(k){
+  if(S.last===k)return;
+  var d=S.last?dayNum(k)-dayNum(S.last):99;
+  S.streak=d===1?S.streak+1:1;S.last=k;if(S.streak>S.best)S.best=S.streak;
+}
+function finish(ctx){
+  var score=ctx.res.filter(Boolean).length,before=title(),h="";
+  if(ctx.kind==="daily"){
+    S.daily[ctx.key]={score:score,res:ctx.res};updateStreak(ctx.key);save();
+    track("daily_complete",{score:score,streak:S.streak,hint:0});
+  }else{
+    var id=ctx.l+"-"+ctx.s,v=S.stages[id]||{best:0,tries:0};v.tries++;if(score>v.best)v.best=score;S.stages[id]=v;save();
+    track("level_complete",{level:ctx.l,stage:ctx.s+1,stars:score,pass:score>=PASS?1:0,hint:0});var unl=[2,3,4].filter(function(n){return cleared(n-1)===need(n)&&score>=PASS&&ctx.l===n-1&&!S.stages["__u"+n]});unl.forEach(function(n){S.stages["__u"+n]={best:0};track("tier_unlock",{level:n})});save();
+  }
+  var up=title()!==before;
+  h+='<div class="card" style="text-align:center"><h2>'+(score>=PASS?(score===5?"Tuyệt vời!":"Đạt rồi!"):"Cố thêm chút nữa nhé")+'</h2><div class="sq">'+ctx.res.map(function(r){return r?"🟩":"🟥"}).join("")+'</div><div style="font-size:30px;font-weight:800">'+score+'/5</div>';
+  if(ctx.kind==="daily")h+='<div class="mut">Chuỗi hiện tại: 🔥 '+S.streak+' ngày</div>';
+  else h+='<div class="mut">'+(score>=PASS?(ctx.s<stagesOf(ctx.l)-1?"Chặng tiếp theo đã mở.":"Bạn đã qua hết cấp này! Chặng mới sẽ được thêm mỗi tuần."):"Cần đúng ít nhất "+PASS+"/5 để qua chặng. Chơi lại sẽ gặp thứ tự đáp án khác.")+'</div>';
+  if(up)h+='<div class="expl" style="margin-top:12px"><b>Lên hạng: '+esc(title())+'!</b></div>';
+  h+='<div class="row" style="justify-content:center">';
+  if(ctx.kind==="daily")h+='<button class="btn" id="sh">Chia sẻ kết quả</button>';
+  else if(score<PASS)h+='<button class="btn" id="again">Chơi lại chặng</button>';
+  else if(ctx.s<stagesOf(ctx.l)-1)h+='<button class="btn" id="nextst">Chặng tiếp</button>';
+  h+='<button class="btn alt" id="hm">Về trang chính</button></div></div>';
+  h+=footer();
+  render(h);
+  if(up)snd.up();
+  var sh=document.getElementById("sh");if(sh)sh.onclick=function(){shareCard(ctx.key)};
+  var ag=document.getElementById("again");if(ag)ag.onclick=function(){startQuiz({kind:"stage",l:ctx.l,s:ctx.s,qs:stageQs(ctx.l,ctx.s),seed:ctx.l*100+ctx.s+Math.floor(Math.random()*1e6)})};
+  var ns=document.getElementById("nextst");if(ns)ns.onclick=function(){var s=ctx.s+1;startQuiz({kind:"stage",l:ctx.l,s:s,qs:stageQs(ctx.l,s),seed:ctx.l*100+s+Math.floor(Math.random()*1e6)})};
+  document.getElementById("hm").onclick=home;
+  var sl=document.getElementById("shoplink");if(sl)sl.onclick=function(){track("shop_click",{from:"result"})};
+  checkBadges();
+}
+// ---------- thẻ chia sẻ
+function shareText(k){var d=S.daily[k];var p=k.split("-");return "Trạng Nguyên Việt "+p[2]+"/"+p[1]+" · "+d.score+"/5\n"+d.res.map(function(r){return r?"🟩":"🟥"}).join("")+"\n🔥 Chuỗi "+streakNow()+" ngày · "+title()+"\nBạn trả lời được mấy câu? "+location.origin+location.pathname}
+function drawCard(k){
+  var d=S.daily[k],c=document.createElement("canvas");c.width=1080;c.height=1080;var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,"#7a150d");g.addColorStop(1,"#b3261a");x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  x.strokeStyle="#e6b94a";x.lineWidth=8;x.strokeRect(36,36,1008,1008);
+  x.fillStyle="#fff";x.textAlign="center";x.font="bold 76px system-ui,sans-serif";x.fillText("TRẠNG NGUYÊN VIỆT",540,200);
+  x.fillStyle="#e6b94a";x.font="40px system-ui,sans-serif";var p=k.split("-");x.fillText("Thử thách ngày "+p[2]+"/"+p[1]+"/"+p[0],540,270);
+  x.font="130px system-ui,sans-serif";var sx=540-(d.res.length*150)/2+75;d.res.forEach(function(r,i){x.fillText(r?"🟩":"🟥",sx+i*150,520)});
+  x.fillStyle="#fff";x.font="bold 190px system-ui,sans-serif";x.fillText(d.score+"/5",540,740);
+  x.font="46px system-ui,sans-serif";x.fillText("🔥 Chuỗi "+streakNow()+" ngày · "+title(),540,830);
+  x.fillStyle="#e6b94a";x.font="38px system-ui,sans-serif";x.fillText("Bạn trả lời được mấy câu?",540,930);
+  x.fillStyle="rgba(255,255,255,.8)";x.font="30px system-ui,sans-serif";x.fillText(location.host?location.host+location.pathname:"laptopplus.vn",540,990);
+  return c;
+}
+function shareCard(k){
+  var d=S.daily[k];if(!d)return;
+  track("share",{score:d.score});
+  var txt=shareText(k),c=drawCard(k);
+  c.toBlob(function(b){
+    var f=null;try{f=new File([b],"trang-nguyen-viet-"+k+".png",{type:"image/png"})}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({text:txt,files:[f]}).catch(function(){})}
+    else showShare(c,txt);
+  },"image/png");
+}
+function showShare(c,txt){
+  var m=$('<div class="card" id="shbox"><h2>Thẻ kết quả</h2></div>');m.appendChild(c);
+  var r=$('<div class="row"><button class="btn" id="cp">Sao chép lời nhắn</button><a class="btn alt" id="dl" download="trang-nguyen-viet.png" style="text-decoration:none;display:inline-flex;align-items:center">Tải ảnh</a></div>');
+  m.appendChild(r);var old=document.getElementById("shbox");if(old)old.remove();app.insertBefore(m,app.children[1]);
+  document.getElementById("dl").href=c.toDataURL("image/png");
+  document.getElementById("cp").onclick=function(){var done=function(){toast("Đã sao chép, dán vào Zalo hoặc Facebook")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){toast("Không sao chép được, hãy chọn và chép thủ công")});else toast("Trình duyệt không cho sao chép tự động")};
+  m.scrollIntoView({behavior:"smooth"});
+}
+function okQ(q){return q&&[1,2,3,4].indexOf(q.l)>=0&&typeof q.q==="string"&&q.o&&q.o.length===4&&q.o.every(function(x){return typeof x==="string"&&x})&&new Set(q.o).size===4&&typeof q.e==="string"&&typeof q.s==="string"}
+function loadPacks(){
+  if(!window.fetch)return;
+  Promise.resolve({ok:false}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(arr){
+    if(!Array.isArray(arr))return;var added=0,cnt={};
+    arr.slice(0,2000).forEach(function(q){
+      if(!okQ(q)||!/^\d{4}-\d{2}-\d{2}$/.test(q.d||""))return;
+      var n=cnt[q.d]=(cnt[q.d]||0)+1,id=Number(q.d.replace(/-/g,""))*100+n;
+      if(EXTRA.some(function(x){return x.id===id}))return;
+      EXTRA.push({l:q.l,c:q.c||"ls",q:q.q,o:q.o.slice(),e:q.e,s:q.s,id:id,date:q.d});added++;if(q.d<=dayKey()&&q.d>LATEST)LATEST=q.d});
+    EXTRA.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
+    if(added){track("noidung",{n:added});if(view==="home")home()}
+  });
+}
+try{if(window.parent!==window)document.documentElement.classList.add("in-frame")}catch(e){}
+function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"trang-nguyen-viet",height:document.body.offsetHeight},"*")}catch(e){}}
+addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
+window.__tnv={S:S,QUESTIONS:QUESTIONS,dailyQs:dailyQs,EXTRA:EXTRA,stagesOf:stagesOf};
+track("open",{ver:VER});
+home();
+loadPacks();
+})();
+</script>
+</body>
+</html>
