@@ -1,0 +1,41 @@
+{
+ "phienBan": "2026-12-03",
+ "game": [
+  {
+   "id": "be-thong-minh",
+   "ten": "Bé Thông Minh (trẻ em)",
+   "sha256": "ed52ba41bdb7191c1d6852935640b8b00bae564138a52eaa3f39a9e577f4d49b",
+   "bytes": 27618
+  },
+  {
+   "id": "ghep-chu-viet",
+   "ten": "Ghép Chữ Việt",
+   "sha256": "42f68fc702903583746097cc75bd28a8977f679f944e1fc04dc1cfbfcf85eb4a",
+   "bytes": 23333
+  },
+  {
+   "id": "go-phim-viet",
+   "ten": "Gõ Phím Việt (luyện gõ, Word)",
+   "sha256": "2450f0980f167fcc48781a30b45a28f6d21ffb5950f66d11e7bf00fd48baf8f5",
+   "bytes": 52992
+  },
+  {
+   "id": "hieu-may-tinh",
+   "ten": "Hiểu Máy Tính (đố laptop)",
+   "sha256": "9e373251dce84b3d5d5bde4a8277d7b8cb81fdff4866c0a0b9e73bc4bcab496d",
+   "bytes": 61806
+  },
+  {
+   "id": "nhan-dien-lua-dao",
+   "ten": "Nhận Diện Lừa Đảo",
+   "sha256": "84853abbe6aef39b9bf117fe047f8bde90653fdaba48445a5e0f2d5532c0889b",
+   "bytes": 69088
+  },
+  {
+   "id": "trang-nguyen-viet",
+   "ten": "Trạng Nguyên Việt (sử, địa)",
+   "sha256": "4946950c0b8e1c6e1d7bacf369aa0bed46041f375cb69f7cf76ac073d369d079",
+   "bytes": 57194
+  }
+ ]
+}
