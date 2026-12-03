@@ -31,7 +31,7 @@
   addEventListener('message',function(e){
     if(e.origin!=='https://laptopplus247-afk.github.io')return;
     var d=e.data, fr=document.querySelector('#lp-game-frame iframe');
-    if(d&&d.type==='game-height'&&fr&&d.height>300){fr.style.height=Math.min(d.height,3000)+'px';fr.style.minHeight='0';}
+    if(d&&d.type==='game-height'&&fr&&d.height>300){fr.style.height=Math.min(Math.ceil(d.height)+2,3000)+'px';fr.style.minHeight='0';}
   });
   function fixLinks(){
     var as=document.querySelectorAll('a[target="_blank"]');
