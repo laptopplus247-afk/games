@@ -93,7 +93,7 @@ function Install-Goi($g, [string]$tep, [string]$B, [string]$D, $bar) {
           New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); if ($i % 20 -eq 0) { $bar.Value = [int](1000 * $i / $z.Entries.Count); [Windows.Forms.Application]::DoEvents() } } } finally { $z.Dispose() }
     }
     'cab' { $o = & expand.exe -F:* "$tep" "$dich" 2>&1; if ($LASTEXITCODE -ne 0) { throw "expand lỗi $LASTEXITCODE" }
-      if ($g.chimuc) { $cm = Join-Path $D 'TMN-thu-re11\drivers\pe10\chi-muc.csv'; $cu = @(); if (Test-Path -LiteralPath $cm) { $cu = [IO.File]::ReadAllLines($cm) }
+      if ($g.chimuc) { $cm = Join-Path (Split-Path $dich) 'chi-muc.csv'; $cu = @(); if (Test-Path -LiteralPath $cm) { $cu = [IO.File]::ReadAllLines($cm) }
         $moi = @($g.chimuc | Where-Object { $cu -notcontains $_ }); if ($moi.Count) { [IO.File]::WriteAllLines($cm, [string[]]($cu + $moi), (New-Object Text.UTF8Encoding($false))) } } }
     default { Copy-Item -LiteralPath $tep (Join-Path $dich $g.ten_tep) -Force }
   }

@@ -1,6 +1,6 @@
 ﻿# Dong goi USB TMN thanh cac goi theo muc cho TMN-TaoUSB (ban USB viet 06/12). Chi DOC nguon, ghi vao thu muc Ra. Khong can quyen quan tri.
 # Moi goi la .zip luu thang (khong nen lai), toi da ~1.9GB de dat duoc len GitHub Releases. Ra goi.json (url = duong dan tren may de thu noi bo).
-param([string]$Boot = 'H:\', [string]$Data = 'F:\TMN-thu-re11', [string]$Ra = 'D:\TMN-PE\tao-usb-0612\goi', [string]$Z = 'D:\TMN-PE\dat-0612\TMN-USB-0612\7z.exe', [string]$PhienBan = "t$(Get-Date -Format 'ddMM-HHmm')", [string]$UrlGoc = '')
+param([string]$Boot = 'H:\', [string]$Data = 'F:\TMN-thu-re11', [string]$Ra = 'D:\TMN-PE\tao-usb-0612\goi', [string]$Z = 'D:\TMN-PE\dat-0612\TMN-USB-0612\7z.exe', [string]$PhienBan = "t$(Get-Date -Format 'ddMM-HHmm')", [string]$UrlGoc = '', [switch]$BanKhach, [string]$Map = (Join-Path $PSScriptRoot 'doi-ten-driver.csv'), [string]$Stage = 'D:\TMN-PE\tao-usb-0612\stage-khach', [string]$DeLen = '')
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path -LiteralPath $Z)) { throw "Khong thay 7z.exe: $Z" }
 New-Item -ItemType Directory -Force $Ra | Out-Null
@@ -15,6 +15,25 @@ $KeHoach = @(
   @{ id = 'drv-amthanh'; muc = 3; ten = 'Kho driver âm thanh đầy đủ'; phan = 'DATA'; dich = 'TMN-thu-re11\drivers\am-thanh'; goc = (Join-Path $Data 'drivers\am-thanh'); chon = @('*'); bo = @() }
   @{ id = 'sdio'; muc = 3; ten = 'Bộ cài driver ngoại tuyến (SDIO)'; phan = 'DATA'; dich = 'TMN-thu-re11\tools\sdio'; goc = (Join-Path $Data 'tools\sdio'); chon = @('*'); bo = @() }
 )
+# Ban khach (sep 21:53/22:26): thu muc chinh TMN-Boot, driver pe10 doi ten phang loai-hang-doi theo doi-ten-driver.csv, chi-muc viet lai; bo cong cu cam phan phoi lai
+if ($BanKhach) {
+  if (-not (Test-Path -LiteralPath $Map)) { throw "Khong thay bang doi ten: $Map" }
+  $bang = @{}; foreach ($l in [IO.File]::ReadAllLines($Map)) { if ($l -match '^\s*#' -or $l -notmatch '\|') { continue }; $a = $l.Split('|'); $bang[$a[0].Trim()] = $a[1].Trim() }
+  $pe = Join-Path $Data 'drivers\pe10'; $sp = Join-Path $Stage 'pe10'
+  if (Test-Path -LiteralPath $sp) { Remove-Item -LiteralPath $sp -Recurse -Force }; New-Item -ItemType Directory -Force $sp | Out-Null
+  $doi = @{}; $thieu = @()
+  foreach ($d in @(Get-ChildItem -LiteralPath $pe -Directory)) { $n = $d.Name; $k2 = $n -replace '^catalog-', ''
+    $moi = if ($bang.ContainsKey($n)) { $bang[$n] } elseif ($bang.ContainsKey($k2)) { $bang[$k2] } else { $null }
+    if (-not $moi) { $thieu += $n; continue }; $doi[$n] = $moi
+    & robocopy.exe $d.FullName (Join-Path $sp $moi) /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null; if ($LASTEXITCODE -ge 8) { throw "robocopy loi $LASTEXITCODE ($n)" } }
+  if ($thieu.Count) { throw ("Thu muc driver chua co ten moi trong bang: " + ($thieu -join ', ')) }
+  $cm = @(); foreach ($l in [IO.File]::ReadAllLines((Join-Path $pe 'chi-muc.csv'))) { if (-not $l.Trim()) { continue }; $i = $l.IndexOf('\'); $f = $l.Substring(0, $i)
+    if (-not $doi.ContainsKey($f)) { throw "chi-muc tro thu muc khong co: $f" }; $cm += $doi[$f] + $l.Substring($i) }
+  [IO.File]::WriteAllLines((Join-Path $sp 'chi-muc.csv'), [string[]]$cm, (New-Object Text.UTF8Encoding($false)))
+  [IO.File]::WriteAllLines((Join-Path $Stage 'doi-ten-da-lam.txt'), [string[]]@($doi.Keys | Sort-Object | ForEach-Object { "$_|$($doi[$_])" }), (New-Object Text.UTF8Encoding($false)))
+  Write-Host "BAN KHACH: $($doi.Count) thu muc driver doi ten, chi-muc $($cm.Count) dong"
+  foreach ($k in $KeHoach) { if ($k.dich) { $k.dich = $k.dich -replace '^TMN-thu-re11', 'TMN-Boot' }; if ($k.id -eq 'drv-pe10') { $k.goc = $sp; $k.bo = @() }; if ($k.id -eq 'app') { $k.bo += @('*FurMark*', '*HWMonitor*', '*cho-phep-nho*') } }
+}
 function Test-Bo([string]$rel, $bo) { foreach ($b in $bo) { if ($rel -like $b -or $rel -like "$b\*") { return $true } }; $false }
 $goi = @()
 foreach ($k in $KeHoach) {
@@ -40,6 +59,11 @@ foreach ($k in $KeHoach) {
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
     Push-Location -LiteralPath $goc
     try { & $Z a -tzip -mx0 -scsUTF-8 -bd -bb0 $zip "@$ds" | Out-Null; if ($LASTEXITCODE -gt 1) { throw "7z loi $LASTEXITCODE ($id)" } } finally { Pop-Location }
+    if ($BanKhach -and $DeLen -and (Test-Path -LiteralPath (Join-Path $DeLen $k.id))) {
+      if ($nhom.Count -gt 1) { throw "Goi $($k.id) bi chia nhieu phan, khong de tep ban khach len duoc" }
+      Push-Location -LiteralPath (Join-Path $DeLen $k.id); try { & $Z a -tzip -mx0 -scsUTF-8 -bd -bb0 $zip '*' | Out-Null; if ($LASTEXITCODE -gt 1) { throw "7z de tep loi $LASTEXITCODE ($id)" } } finally { Pop-Location }
+      Write-Host "  de tep ban khach tu $DeLen\$($k.id)"
+    }
     $f = Get-Item -LiteralPath $zip; $h = (Get-FileHash -LiteralPath $zip).Hash
     $url = @($zip); if ($UrlGoc) { $url = @("$UrlGoc/$id.zip", $zip) }
     $ten = if ($nhom.Count -gt 1) { "$($k.ten) (phần $i/$($nhom.Count))" } else { $k.ten }
