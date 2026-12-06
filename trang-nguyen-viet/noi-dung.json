@@ -138,5 +138,145 @@
   "e": "Đại Nam nhất thống chí là bộ sách địa lý, lịch sử, văn hóa toàn quốc của triều Nguyễn.",
   "s": "Ngữ văn THPT, Bộ GD&ĐT",
   "d": "2026-12-07"
+ },
+ {
+  "l": 1,
+  "c": "vh",
+  "q": "Truyền thuyết nào kể về cậu bé lớn nhanh như thổi, nhổ tre đánh giặc Ân?",
+  "o": [
+   "Thánh Gióng",
+   "Sơn Tinh – Thủy Tinh",
+   "Sự tích Hồ Gươm",
+   "Chử Đồng Tử"
+  ],
+  "e": "Thánh Gióng (làng Phù Đổng) là biểu tượng của lòng yêu nước và sức mạnh toàn dân đánh giặc.",
+  "s": "Truyện dân gian Việt Nam",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 1,
+  "c": "vh",
+  "q": "Trong truyền thuyết, Sơn Tinh là vị thần của ngọn núi nào?",
+  "o": [
+   "Tản Viên (Ba Vì)",
+   "Phan-xi-păng",
+   "Yên Tử",
+   "Bà Đen"
+  ],
+  "e": "Sơn Tinh là thần núi Tản Viên, thắng Thủy Tinh trong cuộc giành Mị Nương.",
+  "s": "Truyện dân gian Việt Nam",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 1,
+  "c": "dl",
+  "q": "Năm 1976, thành phố Sài Gòn – Gia Định được đổi tên thành thành phố nào?",
+  "o": [
+   "Thành phố Hồ Chí Minh",
+   "Hà Nội",
+   "Biên Hòa",
+   "Chợ Lớn"
+  ],
+  "e": "Năm 1976, Quốc hội nước Việt Nam thống nhất đổi tên thành phố Sài Gòn – Gia Định thành Thành phố Hồ Chí Minh.",
+  "s": "SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 1,
+  "c": "dl",
+  "q": "Cố đô Huế nằm bên dòng sông nào?",
+  "o": [
+   "Sông Hương",
+   "Sông Hồng",
+   "Sông Đà",
+   "Sông Mã"
+  ],
+  "e": "Kinh thành Huế nằm bên bờ sông Hương, một biểu tượng của xứ Huế.",
+  "s": "UNESCO (whc.unesco.org)",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 1,
+  "c": "vh",
+  "q": "Tết Nguyên Đán của người Việt rơi vào ngày nào?",
+  "o": [
+   "Mùng 1 tháng Giêng âm lịch",
+   "Rằm tháng Giêng",
+   "Mùng 5 tháng 5 âm lịch",
+   "Rằm tháng 8"
+  ],
+  "e": "Tết Nguyên Đán là dịp đầu năm âm lịch, lễ lớn nhất của người Việt.",
+  "s": "Phong tục Tết cổ truyền Việt Nam",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 2,
+  "c": "ls",
+  "q": "Lý Công Uẩn lên ngôi, lập ra nhà Lý vào năm nào?",
+  "o": [
+   "1009",
+   "1010",
+   "938",
+   "1225"
+  ],
+  "e": "Năm 1009 Lý Công Uẩn lên ngôi; năm 1010 ông dời đô ra Thăng Long.",
+  "s": "SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 2,
+  "c": "ls",
+  "q": "Khoa thi Nho học đầu tiên của nước ta được tổ chức dưới triều vua Lý Nhân Tông vào năm nào?",
+  "o": [
+   "1075",
+   "1010",
+   "1247",
+   "1442"
+  ],
+  "e": "Khoa thi năm Ất Mão 1075 mở đầu nền khoa cử Nho học của Việt Nam.",
+  "s": "Đại Việt sử ký toàn thư",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 2,
+  "c": "vh",
+  "q": "Phố cổ Hội An được UNESCO ghi danh là di sản văn hóa thế giới vào năm nào?",
+  "o": [
+   "1999",
+   "1993",
+   "2003",
+   "2010"
+  ],
+  "e": "Hội An (Quảng Nam) được ghi danh năm 1999, cùng năm với khu đền tháp Mỹ Sơn.",
+  "s": "UNESCO (whc.unesco.org)",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 2,
+  "c": "vh",
+  "q": "Khu Trung tâm Hoàng thành Thăng Long – Hà Nội được UNESCO ghi danh di sản thế giới vào năm nào?",
+  "o": [
+   "2010",
+   "1999",
+   "2003",
+   "2011"
+  ],
+  "e": "Được ghi danh năm 2010, đúng dịp kỷ niệm 1000 năm Thăng Long – Hà Nội.",
+  "s": "UNESCO (whc.unesco.org)",
+  "d": "2026-12-14"
+ },
+ {
+  "l": 2,
+  "c": "dl",
+  "q": "Ở Đồng bằng sông Cửu Long, sông Mê Công chia thành hai nhánh lớn nào?",
+  "o": [
+   "Sông Tiền và sông Hậu",
+   "Sông Đồng Nai và sông Sài Gòn",
+   "Sông Hồng và sông Đà",
+   "Sông Mã và sông Cả"
+  ],
+  "e": "Sông Tiền và sông Hậu đổ ra Biển Đông qua nhiều cửa sông, bồi đắp nên đồng bằng.",
+  "s": "SGK Địa lí THPT, Bộ GD&ĐT",
+  "d": "2026-12-14"
  }
 ]
