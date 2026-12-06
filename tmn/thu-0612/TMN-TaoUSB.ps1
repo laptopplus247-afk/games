@@ -1,7 +1,7 @@
 ﻿# TMN - Tao USB cuu ho theo muc, tai online (ban USB viet 06/12). Khach chi tai app nhe nay; bam Tao moi tai goi cua muc da chon.
 # Muc 1 = boot test may; Muc 2 = + cai Windows; Muc 3 = full. Tao moi: XOA SACH USB (hoi 2 lan). Nang muc: giu du lieu, chi tai goi con thieu.
 # Chi lam tren o BusType USB, khong bao gio o trong may. Khong ghi serial/MAC/IP vao log.
-param([string]$Manifest = '', [switch]$ChiDo)
+param([string]$Manifest = '', [switch]$ChiDo, [switch]$SuaLai)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, System.IO.Compression.FileSystem, Microsoft.VisualBasic
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -120,6 +120,27 @@ function New-UsbTrang($disk, [long]$bootByte) {
   $p2 = New-Partition -DiskNumber $disk.Number -UseMaximumSize -AssignDriveLetter; Format-Volume -Partition $p2 -FileSystem NTFS -NewFileSystemLabel 'TMN-DATA' -Confirm:$false | Out-Null
   Start-Sleep -Seconds 2; Get-OTmn $disk
 }
+function Set-UsbBaoVe($m, $o) {
+  # Biểu tượng + tên ổ (autorun.inf chỉ icon/label, không tự chạy) và khoá ghi ACL phân vùng dữ liệu
+  $app = @($m.goi | Where-Object id -eq 'app')[0]; $appDir = if ($app -and $app.dich) { $app.dich } else { 'TMN-Boot' }
+  $ico = Join-Path $o.D "$appDir\desktop\tmn.ico"
+  foreach ($r in @(@($o.B, 'TMN-BOOT'), @($o.D, 'TMN-DATA'))) {
+    try {
+      $goc = $r[0]; $ai = Join-Path $goc 'autorun.inf'; $ic = Join-Path $goc 'tmn.ico'
+      foreach ($f in @($ai, $ic)) { if (Test-Path -LiteralPath $f) { (Get-Item -LiteralPath $f -Force).Attributes = 'Normal' } }
+      if (Test-Path -LiteralPath $ico) { Copy-Item -LiteralPath $ico -Destination $ic -Force }
+      [IO.File]::WriteAllText($ai, "[autorun]`r`nicon=tmn.ico`r`nlabel=$($r[1])`r`n", (New-Object Text.ASCIIEncoding))
+      foreach ($f in @($ai, $ic)) { if (Test-Path -LiteralPath $f) { (Get-Item -LiteralPath $f -Force).Attributes = 'ReadOnly, Hidden, System' } }
+    } catch { L "  Biểu tượng ổ $($r[1]): $($_.Exception.Message)" }
+  }
+  $goi = [ordered]@{ boot = @(Get-ChildItem -LiteralPath $o.B -Force | ForEach-Object Name); data = @(Get-ChildItem -LiteralPath $o.D -Force | ForEach-Object Name) }
+  [IO.File]::WriteAllText((Join-Path $o.D 'tmn-goc.json'), ($goi | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding($false)))
+  # SID chung mọi máy: 544 Administrators, 18 SYSTEM, 545 Users, 11 Authenticated Users
+  $d = $o.D.TrimEnd('\'); $logs = Join-Path $o.D "$appDir\logs"; New-Item -ItemType Directory -Force -Path $logs | Out-Null
+  $a = & icacls.exe "$d\" /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' '*S-1-5-11:(OI)(CI)RX' /T /C /Q 2>&1
+  $b = & icacls.exe $logs /grant '*S-1-5-32-545:(OI)(CI)M' '*S-1-5-11:(OI)(CI)M' /T /C /Q 2>&1
+  L "Khoá ghi TMN-DATA (chỉ $appDir\logs ghi được khi không quyền admin): mã $LASTEXITCODE"
+}
 function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
   $ds = Get-GoiMuc $m $muc
   if ($moi) {
@@ -132,6 +153,7 @@ function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
   } else {
     $o = Get-OTmn $disk; if (-not $o.B -or -not $o.D) { throw 'USB này chưa phải USB TMN (không thấy ổ TMN-BOOT và TMN-DATA). Dùng "Tạo mới".' }
     $cu = Read-MucUsb $o.D; $daCai = @{}; if ($cu -and $cu.goi) { foreach ($p in $cu.goi.PSObject.Properties) { $daCai[$p.Name] = $p.Value } }
+    if ($SuaLai) { $daCai = @{}; L 'Sửa lại USB: ghi đè lại mọi gói từ bản gốc (dữ liệu khác giữ nguyên)' }
   }
   if (-not $o.B -or -not $o.D) { throw 'Không thấy 2 ổ TMN-BOOT/TMN-DATA sau khi chia' }
   L "TMN-BOOT = $($o.B), TMN-DATA = $($o.D)"
@@ -147,6 +169,7 @@ function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
     } catch { $loi++; L "  LỖI: $($_.Exception.Message)"; if ("$_" -match 'dừng theo yêu cầu') { break } }
   }
   $bs = Join-Path $o.B 'boot\bootsect.exe'; if (Test-Path -LiteralPath $bs) { & $bs /nt60 $o.B.TrimEnd('\') /mbr | Out-Null; L "Ghi mã khởi động cho máy BIOS cũ (Legacy): mã $LASTEXITCODE" }
+  try { Set-UsbBaoVe $m $o } catch { L "Bảo vệ USB: $($_.Exception.Message)" }
   $barTong.Value = 1000
   if ($loi) { L "XONG NHƯNG CÒN $loi GÓI LỖI. Bấm Nâng mức để tải tiếp phần lỗi."; [Windows.Forms.MessageBox]::Show("Còn $loi gói lỗi. Bấm Nâng mức để tải tiếp.", 'TMN') | Out-Null }
   else { L "TẠO USB MỨC $muc XONG. Tháo USB bằng Eject rồi dùng."; [Windows.Forms.MessageBox]::Show("Tạo USB mức $muc xong.", 'TMN') | Out-Null }
@@ -191,5 +214,6 @@ $bDung.Add_Click({ $script:Dung = $true; L 'Đang dừng sau khối hiện tại
 $chay = { param([bool]$moi) if ($cb.SelectedIndex -lt 0) { return }; $muc = ($rad | Where-Object Checked).Tag; Set-Ban $true; try { if ($script:Net -le 0) { Test-Mang $m }; Invoke-Tao $m $script:Dia[$cb.SelectedIndex] $muc $moi $bar $barT } catch { L "LỖI: $($_.Exception.Message)"; [Windows.Forms.MessageBox]::Show("$($_.Exception.Message)", 'TMN') | Out-Null } finally { Set-Ban $false; Update-Usb; Update-Muc } }
 $bTao.Add_Click({ & $chay $true })
 $bNang.Add_Click({ & $chay $false })
+if ($SuaLai) { $bNang.Text = 'Sửa lại USB (bản gốc)' }
 $f.Add_Shown({ Update-Usb; Update-Muc; L "Nhật ký: $LogF" })
 [void]$f.ShowDialog()
