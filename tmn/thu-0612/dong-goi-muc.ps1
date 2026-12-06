@@ -82,5 +82,5 @@ $mf = [ordered]@{
   goi = $goi
 }
 $out = Join-Path $Ra 'goi.json'; [IO.File]::WriteAllText($out, ($mf | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
-foreach ($mu in 1..3) { $s = ($goi | Where-Object { $_.muc -le $mu } | Measure-Object byte -Sum).Sum; "Muc {0}: tai {1:N2} GB" -f $mu, ($s / 1GB) }
+foreach ($mu in 1..3) { $s = 0; foreach ($g in $goi) { if ([int]$g['muc'] -le $mu) { $s += [long]$g['byte'] } }; "Muc {0}: tai {1:N2} GB" -f $mu, ($s / 1GB) }
 "Da ghi $out"

@@ -9,4 +9,4 @@ b7987c64d3f345ac27d02f4cba9e61a1e03bd35d92a88905024076548e50a908  de-len/app/too
 289da1cb1d99418901041e99921ca20e0c33392221feddabf062accee605da4d  de-len/app/tools/si-run.ps1
 60b1cedd0aee772d23db70d89b618e23870635fe7b36f677adcd02f054ee1421  de-len/boot/PhoenixPE-UserConfig.au3
 43fd3a59cb870cc2dac9c662428dc98ca6f638b682c3083c1e8bc6c343ce752c  doi-ten-driver.csv
-19447c249049d65d09b6a505ee7d6b9ab8e3d47a4c815fe2892c28d0b7f6cf4f  dong-goi-muc.ps1
+5c78880edb73af29c8c0be9565de5426c37adf1b788e205df9dd8eb59d1ecac0  dong-goi-muc.ps1
