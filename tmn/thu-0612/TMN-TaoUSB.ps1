@@ -1,7 +1,7 @@
 ﻿# TMN - Tao USB cuu ho theo muc, tai online (ban USB viet 06/12). Khach chi tai app nhe nay; bam Tao moi tai goi cua muc da chon.
 # Muc 1 = boot test may; Muc 2 = + cai Windows; Muc 3 = full. Tao moi: XOA SACH USB (hoi 2 lan). Nang muc: giu du lieu, chi tai goi con thieu.
 # Chi lam tren o BusType USB, khong bao gio o trong may. Khong ghi serial/MAC/IP vao log.
-param([string]$Manifest = '', [switch]$ChiDo, [switch]$SuaLai)
+param([string]$Manifest = '', [switch]$ChiDo, [switch]$SuaLai, [int]$TuDongDisk = -1, [int]$TuDongMuc = 1, [string]$XacNhan = '', [switch]$NangMuc)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, System.IO.Compression.FileSystem, Microsoft.VisualBasic
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -146,9 +146,11 @@ function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
   if ($moi) {
     $can = (Get-ByteTai $ds) + $(if ($muc -ge 2) { 7GB } else { 0 }) + 1GB
     if ($disk.Size -lt $can) { throw ("USB {0} không đủ cho mức {1} (cần tối thiểu {2})" -f (Get-Co $disk.Size), $muc, (Get-Co $can)) }
+    if ($script:TuDong) { if ($XacNhan -cne 'XOA') { L 'Tự động: thiếu -XacNhan XOA, không xoá USB.'; return } } else {
     $xn = [Microsoft.VisualBasic.Interaction]::InputBox("SẼ XOÁ SẠCH USB [$($disk.Number)] $($disk.FriendlyName) $(Get-Co $disk.Size).`r`nGõ chữ XOA (in hoa) để đồng ý:", 'Xác nhận xoá USB', '')
     if ($xn -cne 'XOA') { L 'Huỷ, không làm gì.'; return }
     if ([Windows.Forms.MessageBox]::Show('Chắc chắn? Dữ liệu trên USB này mất hết.', 'Xác nhận lần 2', 'YesNo', 'Warning') -ne 'Yes') { L 'Huỷ, không làm gì.'; return }
+    }
     $o = New-UsbTrang $disk (($ds | Where-Object phan -eq 'BOOT' | Measure-Object byte -Sum).Sum * 1.1); $daCai = @{}
   } else {
     $o = Get-OTmn $disk; if (-not $o.B -or -not $o.D) { throw 'USB này chưa phải USB TMN (không thấy ổ TMN-BOOT và TMN-DATA). Dùng "Tạo mới".' }
@@ -171,6 +173,7 @@ function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
   $bs = Join-Path $o.B 'boot\bootsect.exe'; if (Test-Path -LiteralPath $bs) { & $bs /nt60 $o.B.TrimEnd('\') /mbr | Out-Null; L "Ghi mã khởi động cho máy BIOS cũ (Legacy): mã $LASTEXITCODE" }
   try { Set-UsbBaoVe $m $o } catch { L "Bảo vệ USB: $($_.Exception.Message)" }
   $barTong.Value = 1000
+  $script:LoiTao = $loi; if ($script:TuDong) { L "TỰ ĐỘNG XONG: mức $muc, gói lỗi $loi"; return }
   if ($loi) { L "XONG NHƯNG CÒN $loi GÓI LỖI. Bấm Nâng mức để tải tiếp phần lỗi."; [Windows.Forms.MessageBox]::Show("Còn $loi gói lỗi. Bấm Nâng mức để tải tiếp.", 'TMN') | Out-Null }
   else { L "TẠO USB MỨC $muc XONG. Tháo USB bằng Eject rồi dùng."; [Windows.Forms.MessageBox]::Show("Tạo USB mức $muc xong.", 'TMN') | Out-Null }
 }
@@ -178,6 +181,13 @@ function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
 # ---------- giao dien ----------
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { [Windows.Forms.MessageBox]::Show('Cần chạy bằng quyền quản trị (mở bằng TMN-TaoUSB.cmd).', 'TMN') | Out-Null; exit 1 }
 $m = Read-Manifest
+if ($TuDongDisk -ge 0) {
+  # chay khong giao dien (thu may ao / tho dung lenh): -TuDongDisk <so dia USB> -TuDongMuc 1..3 -XacNhan XOA (tao moi) hoac -NangMuc
+  $script:TuDong = $true; $d = @(Get-UsbDisk | Where-Object { $_.Number -eq $TuDongDisk })[0]; if (-not $d) { L "Tự động: không thấy USB số $TuDongDisk"; exit 2 }
+  $b1 = New-Object Windows.Forms.ProgressBar; $b1.Maximum = 1000; $b2 = New-Object Windows.Forms.ProgressBar; $b2.Maximum = 1000
+  try { Test-Mang $m; Invoke-Tao $m $d $TuDongMuc (-not $NangMuc) $b1 $b2 } catch { L "LỖI: $($_.Exception.Message)"; exit 3 }
+  if ($script:LoiTao) { exit 4 }; exit 0
+}
 if ($ChiDo) { foreach ($mu in 1..3) { $ds = Get-GoiMuc $m $mu; "Muc {0}: {1} goi, tai {2}" -f $mu, $ds.Count, (Get-Co (Get-ByteTai $ds)) }; exit 0 }
 $bg = [Drawing.Color]::FromArgb(22, 26, 32); $fg = [Drawing.Color]::FromArgb(236, 242, 248); $ac = [Drawing.Color]::FromArgb(0, 160, 210)
 $f = New-Object Windows.Forms.Form; $f.Text = "TMN Boot - Tạo USB ($($m.phienban))"; $f.Size = New-Object Drawing.Size(760, 640); $f.BackColor = $bg; $f.ForeColor = $fg; $f.Font = New-Object Drawing.Font('Segoe UI', 10); $f.StartPosition = 'CenterScreen'
