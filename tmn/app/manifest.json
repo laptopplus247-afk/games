@@ -1,43 +1,71 @@
 {
- "build": "c1206-1047",
- "seq": 202612061047,
+ "build": "c1206-1052",
+ "seq": 202612061052,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
    "sha": "5e2c173a39144c5c0631aff2b00e1c9a08e3e619737648cbae187d176d1ba6b5",
-   "size": 488297
+   "size": 488297,
+   "old": [
+    "712ad069",
+    "f6394c29",
+    "029f6d8c",
+    "1600c093",
+    "97ebf8cc",
+    "d081a13e",
+    "ab751433",
+    "0db7418a",
+    "ce112db2"
+   ],
+   "d": "1De-X5ddUVPZ1ylyMO0m07oHTmSo5KR5y"
   },
   {
    "p": "capnhat/gui-nhat-ky.ps1",
    "sha": "ace8138df486839668e71c4cf77181996caf94be1744d63d39efedf9ebe35503",
-   "size": 6504
+   "size": 6504,
+   "old": [
+    "d842a88e"
+   ],
+   "d": "1h93v96WRVbiNsM0MeRM3S_qmwZA70zWd"
   },
   {
    "p": "capnhat/updater.ps1",
-   "sha": "9485c32bab07c23f9f19176a7252dedf8792beb038b0244ac989f3fff0a46d64",
-   "size": 10439
+   "sha": "ce520c2a4f7cb30bb0cd2323871f4851fda3d00cc604ad39c1b929d003d1ceac",
+   "size": 11900,
+   "old": [
+    "9485c32b"
+   ],
+   "d": "1oWm14lwSA_uUo1jd5LXobbeVnOtHzW6H"
   },
   {
    "p": "tools/kho-phan-mem.ps1",
    "sha": "10ee516be690311b4330ea6bee1a8c1498fbc4a844c88c45a2fd3515d98434c2",
    "size": 17561,
-   "u": "https://laptopplus247-afk.github.io/games/tmn/kho-phan-mem.ps1"
+   "u": "https://laptopplus247-afk.github.io/games/tmn/kho-phan-mem.ps1",
+   "old": [],
+   "d": "1ZXMjGw2Zu2qCH_ncQHpAiyvei0iSem3A"
   },
   {
    "p": "tools/kho-tich-hop.ps1",
    "sha": "0d6c965c917530881448c5398f273ec39d2f5c4f06d499ed524f98a3f565e095",
    "size": 6990,
-   "u": "https://laptopplus247-afk.github.io/games/tmn/kho-tich-hop.ps1"
+   "u": "https://laptopplus247-afk.github.io/games/tmn/kho-tich-hop.ps1",
+   "old": [],
+   "d": "10tdSGuJ8THUzyySfGL57BcIHNUgO4lA3"
   },
   {
    "p": "tools/mo-rong/10-nhat-ky.ps1",
    "sha": "e3a4a34f81783893a3e0c477504adfb7b17746ed8b8e0fdf056efc59e6108b16",
-   "size": 1783
+   "size": 1783,
+   "old": [],
+   "d": "1OoqJyzqz2mLvtS3laUNF18mvje3gly_e"
   },
   {
    "p": "tools/mo-rong/20-tu-cap-nhat.ps1",
    "sha": "79d11977289730e23b6612eb448f113417c23cb41a6baaab5a2b8b1ea06cfa4d",
-   "size": 1830
+   "size": 1830,
+   "old": [],
+   "d": "1UQVGWmvOtmwQF66oYStsPZvc8_TEdYlG"
   }
  ]
 }

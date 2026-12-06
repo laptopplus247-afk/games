@@ -1,0 +1,35 @@
+{
+ "_ghi_chu": "So dong goi (sep 06/12 10:49): moi tep app da tung phat hanh (len USB hoac online), ma SHA256 8 ky tu dau. updater chi thay tep tren USB khi ma tep do nam trong so nay (ban cu); tep la/moi hon thi giu. lam-manifest.py tu them ma moi khi dang ban.",
+ "TestMayNhanh.ps1": [
+  "712ad069",
+  "f6394c29",
+  "029f6d8c",
+  "1600c093",
+  "97ebf8cc",
+  "d081a13e",
+  "ab751433",
+  "0db7418a",
+  "ce112db2",
+  "5e2c173a"
+ ],
+ "capnhat/gui-nhat-ky.ps1": [
+  "d842a88e",
+  "ace8138d"
+ ],
+ "capnhat/updater.ps1": [
+  "9485c32b",
+  "ce520c2a"
+ ],
+ "tools/kho-phan-mem.ps1": [
+  "10ee516b"
+ ],
+ "tools/kho-tich-hop.ps1": [
+  "0d6c965c"
+ ],
+ "tools/mo-rong/10-nhat-ky.ps1": [
+  "e3a4a34f"
+ ],
+ "tools/mo-rong/20-tu-cap-nhat.ps1": [
+  "79d11977"
+ ]
+}

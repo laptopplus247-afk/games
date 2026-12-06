@@ -1,5 +1,5 @@
 ﻿# capnhat\updater.ps1 - cap nhat TMN qua mang (ban USB 03/12, thay updater cu 11/11 dung Google Drive)
-# Nguon: GitHub Pages cua shop. Chi tai tep da doi (so SHA256 tung tep), giu ban cu de quay lai.
+# Nguon: GitHub Pages cua shop (du phong raw/jsDelivr, tep co the kem ban Google Drive 'd'). Chi tai tep da doi (so SHA256 tung tep), giu ban cu de quay lai.
 # Khong dung toi: tmn.ini, wifi\, logs\, ISO/WIM, du lieu khach. Khong xoa, khong format.
 # Dung:  -Root <thu muc TMN>  [-Kiem] chi xem co ban moi  [-QuayLai|-Rollback] tra ve ban truoc  [-Im] khong in  [-Auto] chay nen, ghi capnhat\ket-qua.txt
 # CAP-NHAT-NGAY.cmd va QUAY-LAI-BAN-TRUOC.cmd cu van goi tep nay.
@@ -56,7 +56,10 @@ $tmp = Join-Path $env:TEMP ("tmn-cn-" + [guid]::NewGuid().ToString('N').Substrin
 New-Item -ItemType Directory $tmp -Force | Out-Null
 try {
   $mf = Join-Path $tmp 'manifest.json'
-  try { Tai ($Base + 'manifest.json?t=' + [DateTime]::UtcNow.Ticks) $mf } catch { Ghi "Không kết nối được máy chủ cập nhật: $($_.Exception.Message)"; return (Kq $false 'Không có mạng hoặc máy chủ không trả lời' $cur.build '' 0) }
+  # 06/12: doc danh sach tu 3 nguon GitHub (Pages, raw, jsDelivr), nguon nao duoc truoc thi dung
+  $nguonMf = @($Base, 'https://raw.githubusercontent.com/laptopplus247-afk/games/main/tmn/app/', 'https://cdn.jsdelivr.net/gh/laptopplus247-afk/games@main/tmn/app/'); $loiMf = ''; $coMf = $false
+  foreach ($nb in $nguonMf) { try { Tai ($nb + 'manifest.json?t=' + [DateTime]::UtcNow.Ticks) $mf; $coMf = $true; break } catch { $loiMf = $_.Exception.Message } }
+  if (-not $coMf) { Ghi "Không kết nối được máy chủ cập nhật: $loiMf"; return (Kq $false 'Không có mạng hoặc máy chủ không trả lời' $cur.build '' 0) }
   $m = [IO.File]::ReadAllText($mf, [Text.Encoding]::UTF8) | ConvertFrom-Json
   if (-not $m.seq -or -not $m.files) { Ghi 'Tệp danh sách cập nhật hỏng.'; return (Kq $false 'Danh sách cập nhật hỏng' $cur.build '' 0) }
   if ([long]$m.seq -le $cur.seq) { Ghi "Đang là bản mới nhất ($($cur.build))."; return (Kq $true 'Đang là bản mới nhất' $cur.build $cur.build 0) }
@@ -67,9 +70,15 @@ try {
     $rel = ([string]$f.p) -replace '/', '\'
     if (-not $rel -or $rel -match '\.\.|^[\\/]|:' -or $rel -match $cam) { continue }
     $dst = Join-Path $Root $rel
-    if ((Test-Path -LiteralPath $dst) -and ((Sha $dst) -eq ([string]$f.sha).ToLower())) { continue }
-    $u = $(if ("$($f.u)" -like 'https://laptopplus247-afk.github.io/games/*') { [string]$f.u } else { $Base + (([string]$f.p) -replace '\\', '/') })
-    $can += [pscustomobject]@{ rel = $rel; sha = ([string]$f.sha).ToLower(); size = [long]$f.size; url = $u }
+    if (Test-Path -LiteralPath $dst) {
+      $sl = Sha $dst; if ($sl -eq ([string]$f.sha).ToLower()) { continue }
+      # 06/12 (sep): chi thay khi tep tren USB la 1 ban cu da phat hanh (so 'old'); tep la hoac moi hon (chep tay o shop) thi giu nguyen
+      if ($f.PSObject.Properties['old'] -and -not (@($f.old) | Where-Object { $sl.StartsWith(([string]$_).ToLower()) })) { Ghi "Giữ tệp trên USB (khác mọi bản đã phát hành): $rel ($($sl.Substring(0,8)))"; continue }
+    }
+    $u = $(if ("$($f.u)" -like 'https://laptopplus247-afk.github.io/games/*') { [string]$f.u } elseif ($f.chi_drive) { '' } else { $Base + (([string]$f.p) -replace '\\', '/') })
+    $d = $(if ("$($f.d)" -match '^[\w-]{20,80}$') { 'https://drive.usercontent.google.com/download?id=' + $f.d + '&export=download&confirm=t' } else { '' })
+    if (-not $u -and -not $d) { continue }
+    $can += [pscustomobject]@{ rel = $rel; sha = ([string]$f.sha).ToLower(); size = [long]$f.size; url = $u; drive = $d }
   }
   $mb = [math]::Round((($can | Measure-Object size -Sum).Sum) / 1MB, 1)
   if ($Kiem) { Ghi "Có bản mới $($m.build): $($can.Count) tệp, $mb MB."; return (Kq $true "Có bản mới $($m.build)" $cur.build $m.build $can.Count) }
@@ -85,8 +94,11 @@ try {
   foreach ($c in $can) {
     $i++; $out = Join-Path $tmp ('f\' + $c.rel); New-Item -ItemType Directory (Split-Path $out) -Force | Out-Null
     if (-not $Im) { Write-Progress -Activity 'Đang tải bản cập nhật' -Status "$i/$($can.Count): $($c.rel)" -PercentComplete ([int](100 * $i / [math]::Max(1, $can.Count))) }
-    Tai ($c.url + '?s=' + $c.sha.Substring(0, 8)) $out
-    if ((Sha $out) -ne $c.sha) { throw "Tệp tải về sai mã kiểm: $($c.rel)" }
+    $okT = $false
+    foreach ($uu in @($(if ($c.url) { $c.url + '?s=' + $c.sha.Substring(0, 8) }), $(if ($c.drive) { $c.drive + '&s=' + $c.sha.Substring(0, 8) })) | Where-Object { $_ }) {
+      try { Tai $uu $out; if ((Sha $out) -eq $c.sha) { $okT = $true; break } else { Ghi "Sai mã kiểm, thử nguồn khác: $($c.rel)" } } catch { Ghi "Tải lỗi ($($_.Exception.Message)), thử nguồn khác: $($c.rel)" }
+    }
+    if (-not $okT) { throw "Tệp tải về sai mã kiểm hoặc không tải được: $($c.rel)" }
   }
   if (-not $Im) { Write-Progress -Activity 'Đang tải bản cập nhật' -Completed }
 
