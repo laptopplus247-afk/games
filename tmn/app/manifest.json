@@ -1,22 +1,21 @@
 {
- "build": "c1203-1746",
- "seq": 202612031746,
+ "build": "c1206-1047",
+ "seq": 202612061047,
  "files": [
   {
+   "p": "TestMayNhanh.ps1",
+   "sha": "5e2c173a39144c5c0631aff2b00e1c9a08e3e619737648cbae187d176d1ba6b5",
+   "size": 488297
+  },
+  {
    "p": "capnhat/gui-nhat-ky.ps1",
-   "sha": "d842a88e14422276cf4b951729a16b67ff6d11218f21e91a8367e12df894cbd3",
-   "size": 6107
+   "sha": "ace8138df486839668e71c4cf77181996caf94be1744d63d39efedf9ebe35503",
+   "size": 6504
   },
   {
    "p": "capnhat/updater.ps1",
    "sha": "9485c32bab07c23f9f19176a7252dedf8792beb038b0244ac989f3fff0a46d64",
    "size": 10439
-  },
-  {
-   "p": "phan-mem/kho.json",
-   "sha": "698be7d77e3976eb02bd56a76a57431200352f09197570ac3171986140d1d959",
-   "size": 7942873,
-   "u": "https://laptopplus247-afk.github.io/games/tmn/kho.json"
   },
   {
    "p": "tools/kho-phan-mem.ps1",

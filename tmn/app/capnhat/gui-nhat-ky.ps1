@@ -1,4 +1,4 @@
-﻿# capnhat\gui-nhat-ky.ps1 - USB cua hang gui DU nhat ky ve sheet cua shop (ban USB 03/12, anh 12:24)
+﻿# capnhat\gui-nhat-ky.ps1 (06/12: tep moi nhat truoc + nap-boot/camera) - USB cua hang gui DU nhat ky ve sheet cua shop (ban USB 03/12, anh 12:24)
 # Chi chay khi co wifi\cho-phep-nho.txt (USB cua hang). USB ban cho khach khong gui gi (luat dem luot dung).
 # Gui tiep tu cho da gui (logs\da-gui-du.json), moi tin <= 15 dong, < 7 KB. Bo serial, MAC, IP, ten may, ten tai khoan, SSID, key.
 # Dich: Apps Script dem luot dung (e=log, tab "Nhat ky loi"). Gioi han may chu: 20 tin/ID/ngay -> phan con lai gui hom sau.
@@ -42,13 +42,13 @@ try {
   # cho da gui
   $curF = Join-Path $logs 'da-gui-du.json'; $cur = @{}
   if (Test-Path $curF) { try { $o = Get-Content $curF -Raw | ConvertFrom-Json; foreach ($pp in $o.PSObject.Properties) { $cur[$pp.Name] = [int]$pp.Value } } catch {} }
-  $mau = 'app-loi-*.txt', 'tmnboot-*.txt', 'khoi-dong*.txt', 'capnhat-*.txt', 'winlite-*.txt', 'cai-win-*.txt'
-  $tep = @(foreach ($m in $mau) { Get-ChildItem -LiteralPath $logs -Filter $m -File -ErrorAction SilentlyContinue }) | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-7) } | Sort-Object LastWriteTime
+  $mau = 'app-loi-*.txt', 'nap-boot*.txt', 'moc-boot*.txt', 'camera*.txt', 'tmnboot-*.txt', 'khoi-dong*.txt', 'capnhat-*.txt', 'winlite-*.txt', 'cai-win-*.txt'   # 06/12: them nap-boot/moc-boot/camera
+  $tep = @(foreach ($m in $mau) { Get-ChildItem -LiteralPath $logs -Filter $m -File -ErrorAction SilentlyContinue }) | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-7) } | Sort-Object LastWriteTime -Descending   # 06/12: tep MOI NHAT gui truoc (truoc gui tep cu truoc, het 20 tin/ngay chua toi ket qua hom nay)
   $guiDuoc = 0; $dung = $false
   foreach ($t in $tep) {
     if ($dung) { break }
     $dong = @(Get-Content -LiteralPath $t.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
-    $k = $t.Name; $tu = [int]$cur[$k]; if ($tu -gt $dong.Count) { $tu = 0 }
+    $k = $t.Name; $tu = [int]$cur[$k]; if ($tu -gt $dong.Count) { $tu = 0 }; if (-not $cur.ContainsKey($k) -and $dong.Count -gt 45) { $tu = $dong.Count - 45 }   # 06/12: tep chua gui bao gio thi chi lay 45 dong cuoi (3 tin)
     while ($tu -lt $dong.Count) {
       if ($guiDuoc -ge 20) { $dung = $true; break }
       $lo = New-Object System.Collections.ArrayList; $j = $tu; $bytes = 600
