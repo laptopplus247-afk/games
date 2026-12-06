@@ -31,5 +31,17 @@
  ],
  "tools/mo-rong/20-tu-cap-nhat.ps1": [
   "79d11977"
+ ],
+ "tools/si-run.ps1": [
+  "13143f3c",
+  "28c97f1a",
+  "69d9f5ac"
+ ],
+ "tools/game-shop.ps1": [
+  "67950bf4",
+  "298ed060"
+ ],
+ "phan-mem/kho.json": [
+  "698be7d7"
  ]
 }

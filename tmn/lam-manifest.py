@@ -6,7 +6,7 @@ BASE = 'https://laptopplus247-afk.github.io/games/tmn/'
 ngoai = {  # duong dan tren USB -> tep trong tmn/
   'tools/kho-phan-mem.ps1': 'kho-phan-mem.ps1',
   'tools/kho-tich-hop.ps1': 'kho-tich-hop.ps1',
-  # 'phan-mem/kho.json': 'kho.json',  # 06/12: bo, USB 1 khong co tep nay, khong day 7,9MB khi chua can
+  'phan-mem/kho.json': 'kho.json',  # 06/12 18:05 sep: can full kho ~16,6 nghin phan mem tren USB
 }
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 files = []

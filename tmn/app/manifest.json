@@ -1,6 +1,6 @@
 {
- "build": "c1206-1052",
- "seq": 202612061052,
+ "build": "c1206-1804",
+ "seq": 202612061804,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -38,6 +38,22 @@
    "d": "1oWm14lwSA_uUo1jd5LXobbeVnOtHzW6H"
   },
   {
+   "p": "phan-mem/kho.json",
+   "sha": "698be7d77e3976eb02bd56a76a57431200352f09197570ac3171986140d1d959",
+   "size": 7942873,
+   "u": "https://laptopplus247-afk.github.io/games/tmn/kho.json",
+   "old": []
+  },
+  {
+   "p": "tools/game-shop.ps1",
+   "sha": "298ed06037c2520d80e32806d4b257b036e89c48c0eff203381d5aafa3f22210",
+   "size": 13155,
+   "old": [
+    "67950bf4"
+   ],
+   "d": "1Z4a3oDCxWBI4hVxnWO0vjX4jHcT2QuP9"
+  },
+  {
    "p": "tools/kho-phan-mem.ps1",
    "sha": "10ee516be690311b4330ea6bee1a8c1498fbc4a844c88c45a2fd3515d98434c2",
    "size": 17561,
@@ -66,6 +82,16 @@
    "size": 1830,
    "old": [],
    "d": "1UQVGWmvOtmwQF66oYStsPZvc8_TEdYlG"
+  },
+  {
+   "p": "tools/si-run.ps1",
+   "sha": "69d9f5ac3100c5bb4d92b13916411aba2199e22454a3058ba0e7f424b226c232",
+   "size": 25941,
+   "old": [
+    "13143f3c",
+    "28c97f1a"
+   ],
+   "d": "1bh13Nwb81n4OfhUV78c0UfMCunYInhlT"
   }
  ]
 }
