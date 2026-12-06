@@ -1,6 +1,6 @@
 {
- "build": "c1206-1804",
- "seq": 202612061804,
+ "build": "c1206-1805",
+ "seq": 202612061805,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -42,7 +42,9 @@
    "sha": "698be7d77e3976eb02bd56a76a57431200352f09197570ac3171986140d1d959",
    "size": 7942873,
    "u": "https://laptopplus247-afk.github.io/games/tmn/kho.json",
-   "old": []
+   "old": [
+    "1e0d8611"
+   ]
   },
   {
    "p": "tools/game-shop.ps1",
