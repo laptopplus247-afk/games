@@ -1,1 +1,132 @@
-[]
+[
+{
+"d": "2026-12-07",
+"k": "sms",
+"lv": 1,
+"h": "Số lạ",
+"t": "Quà Giáng sinh tri ân khách hàng: bạn được chọn nhận 1 điện thoại mới. Điền địa chỉ và nộp 49.000đ phí ship tại: quatang-noel.example",
+"s": 1,
+"o": [
+"Quà bất ngờ kèm đòi nộp phí ship qua link lạ",
+"Nhắc Giáng sinh",
+"Có số tiền nhỏ",
+"Tin nhắn ngắn"
+],
+"w": "Phí ship nhỏ chỉ là mồi để bạn nhập thẻ vào trang lạ. Quà thật không bắt bạn trả tiền trước.",
+"tip": "Quà bất ngờ mà đòi tiền thì bỏ qua."
+},
+{
+"d": "2026-12-07",
+"k": "sms",
+"lv": 1,
+"h": "SaoMaiBank",
+"t": "SaoMai Bank: Hệ thống bảo trì từ 23h đến 1h đêm nay, một số giao dịch có thể chậm. Không cần thao tác gì.",
+"s": 0,
+"w": "Tin chỉ báo lịch bảo trì, không link, không đòi thông tin và không bắt bạn làm gì.",
+"tip": "Tin thật thường chỉ thông báo, không thúc giục."
+},
+{
+"d": "2026-12-07",
+"k": "chat",
+"lv": 2,
+"h": "Zalo: \"Chủ nhà\" (đăng phòng trên mạng)",
+"t": "Phòng này nhiều người xem rồi, bạn chuyển cọc 3 triệu giữ phòng ngay hôm nay, mai gặp xem sau. Mình đang ở xa, gửi qua tài khoản này nhé.",
+"s": 1,
+"o": [
+"Bắt cọc trước khi xem phòng, chủ ở xa, giục trong ngày",
+"Nhiều người xem phòng",
+"Nhắn qua Zalo",
+"Có giá cụ thể"
+],
+"w": "Chiêu cho thuê nhà ma: đặt cọc xong thì bị chặn. Giao dịch thuê nhà chỉ nên làm khi đã xem nhà thật và gặp chủ nhà.",
+"tip": "Xem nhà trực tiếp, ký hợp đồng rồi mới cọc."
+},
+{
+"d": "2026-12-07",
+"k": "call",
+"lv": 2,
+"h": "Số trường học bạn đã lưu",
+"t": "\"Chào phụ huynh em Nam, thứ Sáu 19h trường họp phụ huynh online, đường dẫn cô gửi trong nhóm lớp. Không có khoản thu nào ạ.\"",
+"s": 0,
+"w": "Số bạn đã lưu, thông tin khớp việc có thật, không đòi tiền hay mã và hướng bạn vào nhóm lớp quen.",
+"tip": "Hỏi lại giáo viên chủ nhiệm nếu còn nghi ngờ."
+},
+{
+"d": "2026-12-07",
+"k": "mail",
+"lv": 3,
+"h": "Từ: ketoan@nhacungcap.example\nTiêu đề: Hóa đơn điện tử T12",
+"t": "Gửi anh/chị hóa đơn điện tử tháng 12, tải tệp nén để xem chi tiết.\nĐính kèm: HoaDon_T12.zip (mật khẩu: 1234)",
+"s": 1,
+"o": [
+"Tệp nén có mật khẩu gửi kèm ngay trong thư",
+"Thư nói về hóa đơn",
+"Có tệp đính kèm",
+"Giọng văn lịch sự"
+],
+"w": "Tệp nén có mật khẩu giúp mã độc né phần mềm quét thư. Hóa đơn điện tử thật thường tra cứu trên cổng của nhà cung cấp.",
+"tip": "Không mở tệp nén lạ, hỏi lại bộ phận kế toán bằng cách gọi điện."
+},
+{
+"d": "2026-12-07",
+"k": "call",
+"lv": 3,
+"h": "Bạn tự gọi hotline ghi trên thẻ",
+"t": "Bạn tự gọi tổng đài ghi trên thẻ để báo mất thẻ. Nhân viên xác nhận đã khóa thẻ ngay trong cuộc gọi và nhắc: \"Chúng tôi không bao giờ hỏi OTP hay mật khẩu.\"",
+"s": 0,
+"w": "Chính bạn chủ động gọi số in trên thẻ, nhân viên chỉ xử lý đúng việc bạn báo, không đòi OTP và còn cảnh báo không chia sẻ mã.",
+"tip": "Bạn tự chủ động gọi số chính thức là cách an toàn nhất."
+},
+{
+"d": "2026-12-07",
+"k": "call",
+"lv": 4,
+"h": "Số lạ, giọng giống cháu ngoại",
+"t": "\"Bà ơi cháu đây, cháu bị tai nạn, bà chuyển giúp cháu 15 triệu viện phí vào số này, đừng nói với mẹ cháu nhé, cháu mất điện thoại đang mượn máy bạn.\"",
+"s": 1,
+"o": [
+"Giọng giống người thân nhưng đòi chuyển gấp và dặn giấu cha mẹ",
+"Gọi bằng số lạ",
+"Nhắc tai nạn",
+"Gọi bà ngọt ngào"
+],
+"w": "Giọng nói có thể được làm giả bằng công nghệ. Dặn giấu người nhà và gọi từ số lạ là dấu hiệu rõ.",
+"tip": "Cúp máy, gọi lại số cũ của cháu hoặc hỏi người nhà ngay."
+},
+{
+"d": "2026-12-07",
+"k": "sms",
+"lv": 4,
+"h": "Ứng dụng sàn Vạn Phát (thông báo trong ứng dụng)",
+"t": "Đơn #VP5520 đổi lịch giao sang ngày mai. Xem chi tiết trong mục Đơn hàng của tôi trên ứng dụng.",
+"s": 0,
+"w": "Thông báo chỉ nhắc bạn mở ứng dụng, không link lạ, không đòi thanh toán.",
+"tip": "Mở ứng dụng chính thức thay vì bấm link trong tin."
+},
+{
+"d": "2026-12-07",
+"k": "sms",
+"lv": 5,
+"h": "Số lạ",
+"t": "Bạn đã chuyển nhầm 8.000.000đ cho chúng tôi, quét mã QR đính kèm để NHẬN LẠI tiền về tài khoản trước 17h hôm nay.",
+"s": 1,
+"o": [
+"Quét QR để \"nhận lại\" tiền thực ra là trả tiền cho họ",
+"Có số tiền lớn",
+"Có hạn 17h",
+"Nhắc chuyển nhầm"
+],
+"w": "Quét QR trong ứng dụng ngân hàng là lệnh chuyển tiền đi, không phải nhận tiền. Chuyển nhầm thật được xử lý qua ngân hàng hai bên.",
+"tip": "Nhận tiền không cần quét QR của người lạ."
+},
+{
+"d": "2026-12-07",
+"k": "chat",
+"lv": 5,
+"h": "Zalo: nhóm gia đình",
+"t": "Tin: \"Mẹ đổi sang số này nhé.\"\nBạn gọi số cũ của mẹ, mẹ nghe máy và nói đúng câu hỏi riêng chỉ hai mẹ con biết.",
+"s": 0,
+"w": "Bạn xác minh bằng cuộc gọi tới số cũ và một câu hỏi riêng, tin chỉ báo đổi số, không xin tiền.",
+"tip": "Gọi lại số cũ cộng câu hỏi riêng là xác minh đáng tin nhất."
+}
+]
