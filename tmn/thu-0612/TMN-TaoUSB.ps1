@@ -85,12 +85,12 @@ function Get-Goi($g, $bar) {
 }
 function Install-Goi($g, [string]$tep, [string]$B, [string]$D, $bar) {
   $goc = if ($g.phan -eq 'BOOT') { $B } else { $D }; $dich = if ($g.dich) { Join-Path $goc $g.dich } else { $goc }
-  New-Item -ItemType Directory -Force $dich | Out-Null
+  if (-not (Test-Path -LiteralPath $dich)) { New-Item -ItemType Directory -Force $dich | Out-Null }
   switch ($g.loai) {
     'zip' {
       $z = [IO.Compression.ZipFile]::OpenRead($tep); $i = 0
       try { foreach ($e in $z.Entries) { $i++; $p = Join-Path $dich ($e.FullName -replace '/', '\'); if ($e.FullName.EndsWith('/')) { New-Item -ItemType Directory -Force $p | Out-Null; continue }
-          New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); if ($i % 20 -eq 0) { $bar.Value = [int](1000 * $i / $z.Entries.Count); [Windows.Forms.Application]::DoEvents() } } } finally { $z.Dispose() }
+          $pd = Split-Path $p; if (-not (Test-Path -LiteralPath $pd)) { New-Item -ItemType Directory -Force $pd | Out-Null }; [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); if ($i % 20 -eq 0) { $bar.Value = [int](1000 * $i / $z.Entries.Count); [Windows.Forms.Application]::DoEvents() } } } finally { $z.Dispose() }
     }
     'cab' { $o = & expand.exe -F:* "$tep" "$dich" 2>&1; if ($LASTEXITCODE -ne 0) { throw "expand lỗi $LASTEXITCODE" }
       if ($g.chimuc) { $cm = Join-Path (Split-Path $dich) 'chi-muc.csv'; $cu = @(); if (Test-Path -LiteralPath $cm) { $cu = [IO.File]::ReadAllLines($cm) }
@@ -113,14 +113,29 @@ function Get-OTmn($disk) {
 function Read-MucUsb([string]$D) { $f = Join-Path $D 'tmn-muc.json'; if (Test-Path -LiteralPath $f) { try { return (Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json) } catch {} }; $null }
 function New-UsbTrang($disk, [long]$bootByte) {
   L "Xoá và chia ổ USB [$($disk.Number)] $($disk.FriendlyName)"
-  Clear-Disk -Number $disk.Number -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
-  Initialize-Disk -Number $disk.Number -PartitionStyle MBR -ErrorAction SilentlyContinue; if ((Get-Disk -Number $disk.Number).PartitionStyle -ne 'MBR') { Set-Disk -Number $disk.Number -PartitionStyle MBR }
+  $n = $disk.Number
+  Clear-Disk -Number $n -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
+  Initialize-Disk -Number $n -PartitionStyle MBR -ErrorAction SilentlyContinue; if ((Get-Disk -Number $n).PartitionStyle -ne 'MBR') { Set-Disk -Number $n -PartitionStyle MBR -ErrorAction SilentlyContinue }
+  Update-HostStorageCache -ErrorAction SilentlyContinue; Update-Disk -Number $n -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
+  $dk = Get-Disk -Number $n
   $mb = [math]::Max(4096, [math]::Ceiling($bootByte / 1MB) + 1024); if ($mb -gt 30000) { $mb = 30000 }
-  $p1 = New-Partition -DiskNumber $disk.Number -Size ($mb * 1MB) -IsActive -AssignDriveLetter; Format-Volume -Partition $p1 -FileSystem FAT32 -NewFileSystemLabel 'TMN-BOOT' -Confirm:$false | Out-Null
-  $p2 = New-Partition -DiskNumber $disk.Number -UseMaximumSize -AssignDriveLetter; Format-Volume -Partition $p2 -FileSystem NTFS -NewFileSystemLabel 'TMN-DATA' -Confirm:$false | Out-Null
+  $tron = [math]::Floor($dk.Size / 1MB); if ($mb -gt ($tron - 2048)) { $mb = [math]::Max(1024, $tron - 2048) }
+  L ("  ổ {0}, kiểu {1}, chỗ trống liền {2}, phân vùng boot {3} MB" -f (Get-Co $dk.Size), $dk.PartitionStyle, (Get-Co $dk.LargestFreeExtent), $mb)
+  try {
+    $p1 = New-Partition -DiskNumber $n -Size ($mb * 1MB) -IsActive -AssignDriveLetter -ErrorAction Stop; Format-Volume -Partition $p1 -FileSystem FAT32 -NewFileSystemLabel 'TMN-BOOT' -Confirm:$false -ErrorAction Stop | Out-Null
+    $p2 = New-Partition -DiskNumber $n -UseMaximumSize -AssignDriveLetter -ErrorAction Stop; Format-Volume -Partition $p2 -FileSystem NTFS -NewFileSystemLabel 'TMN-DATA' -Confirm:$false -ErrorAction Stop | Out-Null
+  } catch {
+    L "  chia bằng Storage lỗi ($($_.Exception.Message.Trim())), chia lại bằng diskpart"
+    $sc = Join-Path $env:TEMP 'tmn-diskpart.txt'
+    @("select disk $n", 'clean', 'convert mbr', "create partition primary size=$mb", 'active', 'format fs=fat32 quick label=TMN-BOOT', 'assign', 'create partition primary', 'format fs=ntfs quick label=TMN-DATA', 'assign', 'exit') | Set-Content -Path $sc -Encoding ASCII
+    $o = & diskpart.exe /s $sc 2>&1; $rc = $LASTEXITCODE; Remove-Item $sc -ErrorAction SilentlyContinue
+    L ("  diskpart mã {0}: {1}" -f $rc, ((@($o) | Where-Object { "$_".Trim() } | Select-Object -Last 3) -join ' / '))
+    if ($rc -ne 0) { throw "chia ổ USB lỗi (diskpart mã $rc)" }
+  }
   Start-Sleep -Seconds 2; Get-OTmn $disk
 }
 function Set-UsbBaoVe($m, $o) {
+  $ErrorActionPreference = 'Continue'
   # Biểu tượng + tên ổ (autorun.inf chỉ icon/label, không tự chạy) và khoá ghi ACL phân vùng dữ liệu
   $app = @($m.goi | Where-Object id -eq 'app')[0]; $appDir = if ($app -and $app.dich) { $app.dich } else { 'TMN-Boot' }
   $ico = Join-Path $o.D "$appDir\desktop\tmn.ico"
@@ -137,8 +152,10 @@ function Set-UsbBaoVe($m, $o) {
   [IO.File]::WriteAllText((Join-Path $o.D 'tmn-goc.json'), ($goi | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding($false)))
   # SID chung mọi máy: 544 Administrators, 18 SYSTEM, 545 Users, 11 Authenticated Users
   $d = $o.D.TrimEnd('\'); $logs = Join-Path $o.D "$appDir\logs"; New-Item -ItemType Directory -Force -Path $logs | Out-Null
-  $a = & icacls.exe "$d\" /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' '*S-1-5-11:(OI)(CI)RX' /T /C /Q 2>&1
-  $b = & icacls.exe $logs /grant '*S-1-5-32-545:(OI)(CI)M' '*S-1-5-11:(OI)(CI)M' /T /C /Q 2>&1
+  $a = & icacls.exe "$d\" /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' '*S-1-5-11:(OI)(CI)RX' /C /Q 2>&1
+  $e = & icacls.exe "$d\" /remove:g '*S-1-1-0' /C /Q 2>&1
+  $r = & icacls.exe "$d\*" /reset /T /C /Q 2>&1
+  $b = & icacls.exe $logs /grant '*S-1-5-32-545:(OI)(CI)M' '*S-1-5-11:(OI)(CI)M' /C /Q 2>&1
   L "Khoá ghi TMN-DATA (chỉ $appDir\logs ghi được khi không quyền admin): mã $LASTEXITCODE"
 }
 function Invoke-Tao($m, $disk, [int]$muc, [bool]$moi, $bar, $barTong) {
