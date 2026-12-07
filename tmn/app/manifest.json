@@ -1,6 +1,6 @@
 {
- "build": "c1206-1805",
- "seq": 202612061805,
+ "build": "c1207-1029",
+ "seq": 202612071029,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -80,10 +80,11 @@
   },
   {
    "p": "tools/mo-rong/20-tu-cap-nhat.ps1",
-   "sha": "79d11977289730e23b6612eb448f113417c23cb41a6baaab5a2b8b1ea06cfa4d",
-   "size": 1830,
-   "old": [],
-   "d": "1UQVGWmvOtmwQF66oYStsPZvc8_TEdYlG"
+   "sha": "d25db50a3d55d4d5e2874cb21d207bc16752377740c118bc11cc6b138b66ed94",
+   "size": 2301,
+   "old": [
+    "79d11977"
+   ]
   },
   {
    "p": "tools/si-run.ps1",
