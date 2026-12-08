@@ -11,7 +11,7 @@ if ($tuCN -and (Test-Path $script:TmnUpd) -and -not $env:LPCHECK_TEST) {
       if ($script:CnN -eq 0) {
         $script:CnN = 1
         try { $net = [Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable() } catch { $net = $false }
-        if (-not $net) { $script:CnT.Stop(); return }
+        if (-not $net) { $script:CnN = 0; $script:CnCho = [int]$script:CnCho + 1; if ($script:CnCho -gt 40) { $script:CnT.Stop() }; return }   # 08/12: trong boot Wi-Fi noi sau khi mo app ~1-2 phut -> cho mang toi 10 phut (truoc day bo cuoc sau 15 giay nen USB 1 khong bao gio tu cap nhat)
         try { Remove-Item $script:CnKq -Force -ErrorAction SilentlyContinue; Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$script:TmnUpd`"", '-Root', "`"$Root`"", '-Auto') -WindowStyle Hidden } catch { $script:CnT.Stop(); return }
         $script:CnT.Interval = 5000; return
       }
