@@ -1,4 +1,4 @@
-﻿# tools\mo-rong\20-tu-cap-nhat.ps1 - tu cap nhat qua mang khi mo app (ban USB 03/12, anh 12:24)
+﻿# tools\mo-rong\20-tu-cap-nhat.ps1 - tu cap nhat qua mang khi mo app (ban USB 03/12, anh 12:24; 07/12 cho mang toi 10 phut, chay ca trong USB boot)
 # Chay khi: USB cua hang (wifi\cho-phep-nho.txt) hoac tmn.ini tu_cap_nhat=1. Chay nen, khong hoi, khong mo trinh duyet.
 # Nguon: GitHub Pages cua shop (capnhat\updater.ps1). Giu ban cu o TMN-old, quay lai bang QUAY-LAI-BAN-TRUOC.cmd.
 $script:TmnUpd = Join-Path $Root 'capnhat\updater.ps1'
@@ -11,7 +11,9 @@ if ($tuCN -and (Test-Path $script:TmnUpd) -and -not $env:LPCHECK_TEST) {
       if ($script:CnN -eq 0) {
         $script:CnN = 1
         try { $net = [Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable() } catch { $net = $false }
-        if (-not $net) { $script:CnN = 0; $script:CnCho = [int]$script:CnCho + 1; if ($script:CnCho -gt 40) { $script:CnT.Stop() }; return }   # 08/12: trong boot Wi-Fi noi sau khi mo app ~1-2 phut -> cho mang toi 10 phut (truoc day bo cuoc sau 15 giay nen USB 1 khong bao gio tu cap nhat)
+        # 07/12 (sep 10:14): trong USB boot Wi-Fi thuong noi sau 15 giay -> cho mang toi da 10 phut (40 lan x 15 giay) thay vi bo luon
+        if ($net) { try { $net = @([Net.Dns]::GetHostAddresses('laptopplus247-afk.github.io')).Count -gt 0 } catch { $net = $false } }
+        if (-not $net) { $script:CnW = 1 + [int]$script:CnW; $script:CnN = 0; if ($script:CnW -ge 40) { $script:CnT.Stop(); Write-AppLog 'tu cap nhat: 10 phut chua co mang, bo qua lan nay' }; return }
         try { Remove-Item $script:CnKq -Force -ErrorAction SilentlyContinue; Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$script:TmnUpd`"", '-Root', "`"$Root`"", '-Auto') -WindowStyle Hidden } catch { $script:CnT.Stop(); return }
         $script:CnT.Interval = 5000; return
       }
