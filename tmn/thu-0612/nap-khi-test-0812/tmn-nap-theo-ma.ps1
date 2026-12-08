@@ -37,7 +37,8 @@ function MaNhom {
     if (-not $ids -or -not ($ids | Where-Object { $_ -match $cau.Ma })) { continue }
     $inf = ''
     if ($p.Driver) { $inf = "$((Get-ItemProperty -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $p.Driver)).InfPath)".ToLowerInvariant(); if ($inf -and $cau.Chung -notcontains $inf) { continue } }
-    [void]$kq.Add([pscustomobject]@{ Ten = "$($p.DeviceDesc)" -replace '^.*;', ''; Inf = $inf; Ma = @($ids | ForEach-Object { $_.ToUpperInvariant() }) })
+    $tenTb = ("$($p.DeviceDesc)" -replace '^.*;', ''); $maTb = @($ids | ForEach-Object { $_.ToUpperInvariant() })
+    [void]$kq.Add([pscustomobject]@{ Ten = $tenTb; Inf = $inf; Ma = $maTb })
   } } }
   $kq
 }
