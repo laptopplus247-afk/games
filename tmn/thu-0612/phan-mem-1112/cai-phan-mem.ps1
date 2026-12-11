@@ -154,7 +154,7 @@ function Ly-Do-Winget([string]$ma) {
 
 # ---------- vong nhan viec ----------
 $kho = Tim-Kho; $dm = @{}
-if ($kho -and (Test-Path (Join-Path $kho 'danh-muc.json'))) { try { foreach ($m in @(Get-Content (Join-Path $kho 'danh-muc.json') -Raw -Encoding UTF8 | ConvertFrom-Json)) { if ($m.id) { $dm["$($m.id)"] = $m } } } catch { Ghi "khong doc duoc danh-muc.json: $($_.Exception.Message)" } }
+if ($kho -and (Test-Path (Join-Path $kho 'danh-muc.json'))) { try { $dmJ = Get-Content (Join-Path $kho 'danh-muc.json') -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($m in @($dmJ)) { if ($m.id) { $dm["$($m.id)"] = $m } } } catch { Ghi "khong doc duoc danh-muc.json: $($_.Exception.Message)" } }
 Ghi ("bat dau: Windows ban {0}, bo cai USB {1} goi, winget app dua {2}{3}" -f [Environment]::OSVersion.Version.Build, $dm.Count, $(if ($wg) { 'co' } else { 'khong' }), $(if ($ChiXem) { ', CHI XEM' } else { '' }))
 $wgSan = $null; $wgThu = $false; $xong = @{}; $nghi = Get-Date
 Buoc 'san-sang'
