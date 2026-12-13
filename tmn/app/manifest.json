@@ -1,6 +1,6 @@
 {
- "build": "c1207-1029",
- "seq": 202612071029,
+ "build": "c1213-2032",
+ "seq": 202612132032,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -85,6 +85,12 @@
    "old": [
     "79d11977"
    ]
+  },
+  {
+   "p": "tools/mo-rong/26-quet-khong-dung.ps1",
+   "sha": "6b997d1c84396574672892af06f5791beef88683ca33284cc187b8557ed9e604",
+   "size": 3240,
+   "old": []
   },
   {
    "p": "tools/si-run.ps1",
