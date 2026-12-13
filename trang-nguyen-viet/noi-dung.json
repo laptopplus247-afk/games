@@ -278,5 +278,145 @@
   "e": "Sông Tiền và sông Hậu đổ ra Biển Đông qua nhiều cửa sông, bồi đắp nên đồng bằng.",
   "s": "SGK Địa lí THPT, Bộ GD&ĐT",
   "d": "2026-12-14"
+ },
+ {
+  "l": 3,
+  "c": "ls",
+  "q": "Chiến dịch Việt Bắc thu – đông 1947 đã làm thất bại chiến lược nào của thực dân Pháp?",
+  "o": [
+   "Chiến lược \"đánh nhanh, thắng nhanh\"",
+   "Chiến lược \"đánh chắc, tiến chắc\"",
+   "Chiến lược \"bình định\"",
+   "Chiến lược \"chiến tranh cục bộ\""
+  ],
+  "e": "Pháp tấn công Việt Bắc từ tháng 10/1947 nhằm tiêu diệt cơ quan đầu não kháng chiến; ta bảo toàn lực lượng, Pháp phải chuyển sang đánh lâu dài.",
+  "s": "SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 3,
+  "c": "ls",
+  "q": "Bộ quốc sử đầu tiên của nước ta, hoàn thành năm 1272 dưới triều Trần, có tên là gì?",
+  "o": [
+   "Đại Việt sử ký (Lê Văn Hưu)",
+   "Đại Việt sử ký toàn thư (Ngô Sĩ Liên)",
+   "Đại Nam thực lục",
+   "Việt sử thông giám cương mục"
+  ],
+  "e": "Lê Văn Hưu biên soạn Đại Việt sử ký, chép từ Triệu Đà đến Lý Chiêu Hoàng; bộ sử gốc đã thất lạc nhưng nội dung được dùng lại trong các bộ sử sau.",
+  "s": "Đại Việt sử ký toàn thư",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 3,
+  "c": "dl",
+  "q": "Hồ tự nhiên nước ngọt lớn nhất Việt Nam là hồ nào?",
+  "o": [
+   "Hồ Ba Bể",
+   "Hồ Tây",
+   "Hồ Thác Bà",
+   "Hồ Dầu Tiếng"
+  ],
+  "e": "Hồ Ba Bể nằm trong vườn quốc gia Ba Bể, dài hơn 8 km, là hồ nước ngọt tự nhiên lớn nhất cả nước. Hồ Thác Bà và Dầu Tiếng là hồ nhân tạo.",
+  "s": "SGK Địa lí THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 3,
+  "c": "dl",
+  "q": "Hang Sơn Đoòng, được coi là hang tự nhiên lớn nhất thế giới theo thể tích, nằm trong vườn quốc gia nào?",
+  "o": [
+   "Phong Nha – Kẻ Bàng",
+   "Cúc Phương",
+   "Cát Tiên",
+   "Bạch Mã"
+  ],
+  "e": "Một người dân địa phương phát hiện cửa hang năm 1991; đoàn khảo sát Anh – Việt công bố ra thế giới năm 2009.",
+  "s": "UNESCO (whc.unesco.org); Wikipedia: Hang Sơn Đoòng",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 3,
+  "c": "ls",
+  "q": "Khởi nghĩa Lam Sơn do Lê Lợi lãnh đạo được phát động vào năm nào?",
+  "o": [
+   "1418",
+   "1407",
+   "1427",
+   "1428"
+  ],
+  "e": "Năm 1418 Lê Lợi dựng cờ khởi nghĩa ở Lam Sơn (Thanh Hóa), tự xưng Bình Định Vương; cuộc kháng chiến kéo dài đến cuối năm 1427.",
+  "s": "SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 4,
+  "c": "ls",
+  "q": "Hiệp ước Giáp Tuất, ký với Pháp, được ký vào năm nào?",
+  "o": [
+   "1874",
+   "1862",
+   "1883",
+   "1884"
+  ],
+  "e": "Hiệp ước ký ngày 15/3/1874, Pháp được thêm quyền lợi về thương mại, lãnh sự và triều đình nhà Nguyễn bị ràng buộc nặng nề hơn.",
+  "s": "Wikipedia: Treaty of Saigon (1874); SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 4,
+  "c": "ls",
+  "q": "Thảm án Lệ Chi Viên, gắn với tên danh thần Nguyễn Trãi, xảy ra vào năm nào?",
+  "o": [
+   "1442",
+   "1428",
+   "1460",
+   "1527"
+  ],
+  "e": "Năm 1442, vua Lê Thái Tông đột ngột qua đời ở Lệ Chi Viên; Nguyễn Trãi bị khép tội và chịu án oan, sau này được vua Lê Thánh Tông minh oan.",
+  "s": "Đại Việt sử ký toàn thư",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 4,
+  "c": "vh",
+  "q": "Tên gốc của tác phẩm thường gọi là \"Truyện Kiều\" của Nguyễn Du là gì?",
+  "o": [
+   "Đoạn trường tân thanh",
+   "Kim Vân Kiều truyện",
+   "Quốc âm thi tập",
+   "Chinh phụ ngâm"
+  ],
+  "e": "Nguyễn Du đặt tên Đoạn trường tân thanh (tiếng kêu mới đứt ruột); \"Truyện Kiều\" là cách gọi dân gian.",
+  "s": "Ngữ văn THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 4,
+  "c": "vh",
+  "q": "\"Cung oán ngâm khúc\", khúc ngâm bằng chữ Nôm theo thể song thất lục bát, được cho là của tác giả nào?",
+  "o": [
+   "Nguyễn Gia Thiều",
+   "Nguyễn Du",
+   "Đặng Trần Côn",
+   "Hồ Xuân Hương"
+  ],
+  "e": "Nguyễn Gia Thiều (1741–1798) viết Cung oán ngâm khúc, nói lên nỗi oán của người cung nữ.",
+  "s": "Ngữ văn THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
+ },
+ {
+  "l": 4,
+  "c": "vh",
+  "q": "\"Nhật ký trong tù\" của Hồ Chí Minh là tập thơ viết bằng chữ nào?",
+  "o": [
+   "Chữ Hán",
+   "Chữ Nôm",
+   "Chữ Quốc ngữ",
+   "Chữ Pháp"
+  ],
+  "e": "Tập thơ viết bằng chữ Hán trong thời gian 1942–1943 gồm 133 bài.",
+  "s": "Ngữ văn THPT, Bộ GD&ĐT",
+  "d": "2026-12-21"
  }
 ]
