@@ -12,7 +12,11 @@
   "ce112db2",
   "5e2c173a",
   "db81e87b",
-  "471af374"
+  "471af374",
+  "80b166ba",
+  "59328a68",
+  "250aa7c2",
+  "e6c30bd9"
  ],
  "capnhat/gui-nhat-ky.ps1": [
   "d842a88e",
@@ -61,5 +65,15 @@
  "tools/mo-rong/27-ram-kieu.ps1": [
   "43951bdb",
   "7010cb85"
+ ],
+ "tools/TmnTestUI.ps1": [
+  "32745255",
+  "98014fc6"
+ ],
+ "desktop/tmn-an-fastboot.au3": [
+  "96cb887a"
+ ],
+ "tools/mo-rong/25-dung-hinh.ps1": [
+  "df9aa017"
  ]
 }

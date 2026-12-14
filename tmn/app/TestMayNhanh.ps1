@@ -528,7 +528,7 @@ function Get-GpuLabel([string]$name, [string]$pnp) {
     $types = @{20='DDR';21='DDR2';24='DDR3';26='DDR4';27='LPDDR';28='LPDDR2';29='LPDDR3';30='LPDDR4';34='DDR5';35='LPDDR5'}
     $mem = @(Get-CimInstance Win32_PhysicalMemory)
     $r.ramGB = [math]::Round((($mem | Measure-Object Capacity -Sum).Sum) / 1GB, 1)
-    $r.ram = @($mem | ForEach-Object { [ordered]@{ slot = "$($_.DeviceLocator)"; gb = [math]::Round($_.Capacity / 1GB, 1); mhz = $_.ConfiguredClockSpeed; maxMhz = $_.Speed; type = $types[[int]$_.SMBIOSMemoryType]; maker = "$($_.Manufacturer)".Trim(); part = "$($_.PartNumber)".Trim(); serial = "$($_.SerialNumber)".Trim(); ff = [int]$_.FormFactor; smt = [int]$_.SMBIOSMemoryType; onboard = (([int]$_.FormFactor -notin 6, 8, 12) -or ("$($_.DeviceLocator) $($_.BankLabel)" -match 'on ?board|solder|ONBOARD|Row|Memory Down') -or ([int]$_.SMBIOSMemoryType -in 29, 30, 35, 36)) } })
+    $r.ram = @($mem | ForEach-Object { $cm = ("$($_.DeviceLocator) $($_.BankLabel) $($_.PartNumber)" -match 'CAMM') -or ([int]$_.FormFactor -eq 6 -and [int]$_.SMBIOSMemoryType -eq 34); [ordered]@{ slot = "$($_.DeviceLocator)"; gb = [math]::Round($_.Capacity / 1GB, 1); mhz = $_.ConfiguredClockSpeed; maxMhz = $_.Speed; type = "$($types[[int]$_.SMBIOSMemoryType])$(if ($cm) { ' CAMM' })"; maker = "$($_.Manufacturer)".Trim(); part = "$($_.PartNumber)".Trim(); serial = "$($_.SerialNumber)".Trim(); ff = [int]$_.FormFactor; smt = [int]$_.SMBIOSMemoryType; onboard = -not $cm -and (([int]$_.FormFactor -notin 6, 8, 12) -or ("$($_.DeviceLocator) $($_.BankLabel)" -match 'on ?board|solder|ONBOARD|Row|Memory Down') -or ([int]$_.SMBIOSMemoryType -in 29, 30, 35, 36)) } })
     $r.ramSlots = (Get-CimInstance Win32_PhysicalMemoryArray | Measure-Object MemoryDevices -Sum).Sum
     $r.ramMaxGB = [math]::Round(((Get-CimInstance Win32_PhysicalMemoryArray | Measure-Object MaxCapacityEx -Sum).Sum) / 1MB)
   }
@@ -1612,34 +1612,41 @@ function Msg($t) { [void][TmnBox]::Show($t, $AppName) }
 # Tu chon theo Windows + tu doi khi tho bam phim chi bo cuc do co (phim JIS, phim ISO, phim so). Phim "gon" (o) may khong co thi ghi "máy không có phím này", khong tinh loi.
 # Moi phim: @(scan code, nhan, do rong, 'o' = co the khong co tren laptop gon). Nhan phim Nhat viet latinh (Windows khong co phong Nhat se hien o vuong).
 function Get-KbRows([string]$kieu) {
-  $r0 = @(@(0x01,'Esc'),@(0x3B,'F1'),@(0x3C,'F2'),@(0x3D,'F3'),@(0x3E,'F4'),@(0x3F,'F5'),@(0x40,'F6'),@(0x41,'F7'),@(0x42,'F8'),@(0x43,'F9'),@(0x44,'F10'),@(0x57,'F11'),@(0x58,'F12'),@(0x152,'Ins',1,'o'),@(0x153,'Del'))
+  # 06/12 (sep 23:34): bo cuc lai giong laptop that. Hang F khong con Ins/Del; Ins/Del/Home/End/PgUp/PgDn ve cum rieng ben phai ($KBNAV), mui ten hinh chu T ngua ($KBMUI), Menu canh Ctrl phai.
+  $r0 = @(@(0x01,'Esc'),@(0x3B,'F1'),@(0x3C,'F2'),@(0x3D,'F3'),@(0x3E,'F4'),@(0x3F,'F5'),@(0x40,'F6'),@(0x41,'F7'),@(0x42,'F8'),@(0x43,'F9'),@(0x44,'F10'),@(0x57,'F11'),@(0x58,'F12'))
   $num = @(@(0x02,'1'),@(0x03,'2'),@(0x04,'3'),@(0x05,'4'),@(0x06,'5'),@(0x07,'6'),@(0x08,'7'),@(0x09,'8'),@(0x0A,'9'),@(0x0B,'0'),@(0x0C,'-'))
   $qw = @(@(0x10,'Q'),@(0x11,'W'),@(0x12,'E'),@(0x13,'R'),@(0x14,'T'),@(0x15,'Y'),@(0x16,'U'),@(0x17,'I'),@(0x18,'O'),@(0x19,'P'))
   $as = @(@(0x1E,'A'),@(0x1F,'S'),@(0x20,'D'),@(0x21,'F'),@(0x22,'G'),@(0x23,'H'),@(0x24,'J'),@(0x25,'K'),@(0x26,'L'),@(0x27,';'))
   $zx = @(@(0x2C,'Z'),@(0x2D,'X'),@(0x2E,'C'),@(0x2F,'V'),@(0x30,'B'),@(0x31,'N'),@(0x32,'M'),@(0x33,','),@(0x34,'.'),@(0x35,'/'))
-  $nav = @(@(0x14B,'←'),@(0x148,'↑'),@(0x150,'↓'),@(0x14D,'→'))
-  $r6 = @(@(0x147,'Home',1,'o'),@(0x14F,'End',1,'o'),@(0x149,'PgUp',1,'o'),@(0x151,'PgDn',1,'o'),@(0x15D,'Menu',1,'o'))
+  $ph = @(@(0x138,'Alt',1.2),@(0x15D,'Menu',1,'o'),@(0x11D,'Ctrl',1.3,'o'))
   switch ($kieu) {
     'JIS' { @($r0,
         ((,@(0x29,'Hankaku',1.4)) + $num + @(@(0x0D,'^'),@(0x7D,'¥'),@(0x0E,'Backspace',1.4))),
         ((,@(0x0F,'Tab',1.5)) + $qw + @(@(0x1A,'@'),@(0x1B,'['),@(0x1C,'Enter',1.5))),
         ((,@(0x3A,'Caps',1.8)) + $as + @(@(0x28,':'),@(0x2B,']'))),
         ((,@(0x2A,'Shift',2.2)) + $zx + @(@(0x73,'ro'),@(0x36,'Shift',1.8))),
-        (@(@(0x1D,'Ctrl',1.4),@(0x15B,'Win',1.1),@(0x38,'Alt',1.1),@(0x7B,'Muhen',1.2),@(0x39,'Space',3.4),@(0x79,'Henkan',1.2),@(0x70,'Kana',1.2),@(0x138,'Alt',1.1),@(0x11D,'Ctrl',1.2,'o')) + $nav), $r6) }
+        (@(@(0x1D,'Ctrl',1.2),@(0x2FF,'Fn',1,'o'),@(0x15B,'Win',1),@(0x38,'Alt',1),@(0x7B,'Muhen',1.2),@(0x39,'Space',3),@(0x79,'Henkan',1.2),@(0x70,'Kana',1.2)) + $ph)) }
     'ISO' { @($r0,
         ((,@(0x29,'`')) + $num + @(@(0x0D,'='),@(0x0E,'Backspace',2))),
         ((,@(0x0F,'Tab',1.5)) + $qw + @(@(0x1A,'['),@(0x1B,']'),@(0x1C,'Enter',1.5))),
         ((,@(0x3A,'Caps',1.8)) + $as + @(@(0x28,"'"),@(0x2B,'#'))),
         (@(@(0x2A,'Shift',1.3),@(0x56,'\')) + $zx + (,@(0x36,'Shift',2.6))),
-        (@(@(0x1D,'Ctrl',1.4),@(0x15B,'Win',1.2),@(0x38,'Alt',1.2),@(0x39,'Space',5.5),@(0x138,'Alt',1.2),@(0x11D,'Ctrl',1.4,'o')) + $nav), $r6) }
+        (@(@(0x1D,'Ctrl',1.2),@(0x2FF,'Fn',1,'o'),@(0x15B,'Win',1),@(0x38,'Alt',1.1),@(0x39,'Space',5.2)) + $ph)) }
     default { @($r0,
         ((,@(0x29,'`')) + $num + @(@(0x0D,'='),@(0x0E,'Backspace',2))),
         ((,@(0x0F,'Tab',1.5)) + $qw + @(@(0x1A,'['),@(0x1B,']'),@(0x2B,'\',1.5))),
         ((,@(0x3A,'Caps',1.8)) + $as + @(@(0x28,"'"),@(0x1C,'Enter',2.2))),
         ((,@(0x2A,'Shift',2.4)) + $zx + (,@(0x36,'Shift',2.6))),
-        (@(@(0x1D,'Ctrl',1.4),@(0x15B,'Win',1.2),@(0x38,'Alt',1.2),@(0x39,'Space',5.5),@(0x138,'Alt',1.2),@(0x11D,'Ctrl',1.4,'o')) + $nav), $r6) }
+        (@(@(0x1D,'Ctrl',1.2),@(0x2FF,'Fn',1,'o'),@(0x15B,'Win',1),@(0x38,'Alt',1.1),@(0x39,'Space',5.2)) + $ph)) }
   }
 }
+# cum dieu huong ben phai hang so + hang Tab (nhu ban phim day du), mui ten chu T ngua: len o hang Shift, trai/xuong/phai o hang duoi cung
+$KBNAV = @(@(@(0x152,'Ins',1,'o'),@(0x147,'Home',1,'o'),@(0x149,'PgUp',1,'o')), @(@(0x153,'Del'),@(0x14F,'End',1,'o'),@(0x151,'PgDn',1,'o')))
+$KBMUI = @(@(0x148,'▲'), @(0x14B,'◀'), @(0x150,'▼'), @(0x14D,'▶'))
+# Fn: ma gia 0x2FF (phan cung khong bao Fn len Windows); bam Fn + F1..F12 ra phim media (am luong, tat tieng, phat/dung, bai truoc/sau) thi tinh Fn tot
+$KBFN = @(0x130, 0x12E, 0x120, 0x122, 0x124, 0x110, 0x119, 0x16C, 0x16D, 0x121, 0x16B)
+# ky tu phu (giu Shift) ve goc tren trai nhu phim that (bo US)
+$KBSH = @{ '`' = '~'; '1' = '!'; '2' = '@'; '3' = '#'; '4' = '$'; '5' = '%'; '6' = '^'; '7' = '&'; '8' = '*'; '9' = '('; '0' = ')'; '-' = '_'; '=' = '+'; '[' = '{'; ']' = '}'; '\' = '|'; ';' = ':'; "'" = '"'; ',' = '<'; '.' = '>'; '/' = '?' }
 # phim so: 5 hang x 4 cot (o trong = $null)
 $KBNUM = @(@(@(0x145,'Num'),@(0x135,'/'),@(0x37,'*'),@(0x4A,'-')), @(@(0x47,'7'),@(0x48,'8'),@(0x49,'9'),@(0x4E,'+')), @(@(0x4B,'4'),@(0x4C,'5'),@(0x4D,'6'),$null), @(@(0x4F,'1'),@(0x50,'2'),@(0x51,'3'),@(0x11C,'Enter')), @(@(0x52,'0',2),@(0x53,'.'),$null))
 $KBTEN = @{ 0x1D = 'Ctrl trái'; 0x11D = 'Ctrl phải'; 0x38 = 'Alt trái'; 0x138 = 'Alt phải'; 0x2A = 'Shift trái'; 0x36 = 'Shift phải'; 0x11C = 'Enter phím số'; 0x52 = '0 phím số'; 0x53 = '. phím số' }
@@ -1656,20 +1663,59 @@ function Get-KbAuto {
   [pscustomobject]@{ kieu = $k; so = ((-not $isLap) -or $inch -ge 15.5); gon = $isLap; nguon = "Windows bao kieu ban phim $t (khong dung), ma san pham $(if ($sku -match '#ABJ\b') { 'hang Nhat #ABJ' } else { 'khong phai #ABJ' }), ngon ngu nhap '$lang', man $inch inch, laptop $isLap" }
 }
 # ve ban phim ao vao $f; giu trang thai da nhan / may khong co theo scan code qua cac lan doi bo cuc
+# 06/12 (sep 23:43-23:50): kieu SANG mau Laptopplus - phim bo goc co do day, ky tu phu goc tren, phim da nhan xanh #1f5fd0 + dau tich, phim vua bam do #e30613
+$script:KbFont = New-Object Drawing.Font('Segoe UI Semibold', 10); $script:KbFontNho = New-Object Drawing.Font('Segoe UI', 8)
+$script:KbDeck = [Drawing.Color]::FromArgb(226, 234, 247)
+$script:KbVe = { param($s, $e)
+  $g = $e.Graphics; $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'ClearTypeGridFit'; $g.Clear($script:KbDeck)
+  $w = $s.Width - 1; $h = $s.Height - 1; $lip = 4
+  $mk = { param($x, $y, $ww, $hh, $rr) $p = New-Object Drawing.Drawing2D.GraphicsPath; $d = 2 * $rr; $p.AddArc($x, $y, $d, $d, 180, 90); $p.AddArc($x + $ww - $d, $y, $d, $d, 270, 90); $p.AddArc($x + $ww - $d, $y + $hh - $d, $d, $d, 0, 90); $p.AddArc($x, $y + $hh - $d, $d, $d, 90, 90); $p.CloseFigure(); $p }
+  $c = $s.BackColor; $f1 = { param($v, $m) [int][Math]::Max(0, [Math]::Min(255, $v * $m)) }
+  $dk = [Drawing.Color]::FromArgb((& $f1 $c.R 0.72), (& $f1 $c.G 0.74), (& $f1 $c.B 0.78))
+  $pb = & $mk 0 2 $w ($h - 2) 7; $bb = New-Object Drawing.SolidBrush($dk); $g.FillPath($bb, $pb)
+  $pt = & $mk 1 0 ($w - 2) ($h - $lip) 7; $fb = New-Object Drawing.SolidBrush($c); $g.FillPath($fb, $pt)
+  $tb = New-Object Drawing.SolidBrush($s.ForeColor); $t = $s.Text
+  if ($script:KbSt.got.ContainsKey([int]$s.AccessibleName) -and $w -gt 30) { $pn = New-Object Drawing.Pen([Drawing.Color]::White, 2); $g.DrawLines($pn, [Drawing.Point[]]@((New-Object Drawing.Point(($w - 14), 8)), (New-Object Drawing.Point(($w - 11), 11)), (New-Object Drawing.Point(($w - 6), 5)))); $pn.Dispose() }
+  if ($KBSH.ContainsKey($t) -and $script:KbSt.kieu -eq 'ANSI') {
+    $sb = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(150, $s.ForeColor)); $g.DrawString($KBSH[$t], $script:KbFontNho, $sb, 6, 3); $sb.Dispose(); $g.DrawString($t, $s.Font, $tb, 6, ($h - $lip - 22)) }
+  elseif ('▲', '◀', '▼', '▶' -contains $t) { $cx = $w / 2; $cy = ($h - $lip) / 2; $a = 7; $pp = switch ($t) { '▲' { @(@($cx, ($cy - $a)), @(($cx - $a), ($cy + $a - 2)), @(($cx + $a), ($cy + $a - 2))) } '▼' { @(@($cx, ($cy + $a)), @(($cx - $a), ($cy - $a + 2)), @(($cx + $a), ($cy - $a + 2))) } '◀' { @(@(($cx - $a), $cy), @(($cx + $a - 2), ($cy - $a)), @(($cx + $a - 2), ($cy + $a))) } default { @(@(($cx + $a), $cy), @(($cx - $a + 2), ($cy - $a)), @(($cx - $a + 2), ($cy + $a))) } }
+    $g.FillPolygon($tb, [Drawing.PointF[]]@($pp | ForEach-Object { New-Object Drawing.PointF([single]$_[0], [single]$_[1]) })) }   # ve tam giac, khong phu thuoc phong chu trong PE
+  elseif ($t.Length -eq 1 -and $t -match '[A-Z0-9]') { $g.DrawString($t, $s.Font, $tb, 7, 5) }
+  else { $sf = New-Object Drawing.StringFormat; $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'; $g.DrawString($t, $s.Font, $tb, (New-Object Drawing.RectangleF(1, 0, ($w - 2), ($h - $lip))), $sf); $sf.Dispose() }
+  foreach ($o in @($pb, $bb, $pt, $fb, $tb)) { $o.Dispose() } }
 function Draw-Kb($f, $st) {
   foreach ($c in @($f.Controls | Where-Object { "$($_.Tag)" -like 'kb*' })) { $f.Controls.Remove($c); $c.Dispose() }
-  $st.map = @{}; $y = 52; $x0 = 14; $u = 46; $maxX = 0
-  $add = { param($k, $x, $y, $w) $l = New-Object Windows.Forms.Label; $l.Text = $k[1]; $l.TextAlign = 'MiddleCenter'; $l.BorderStyle = 'FixedSingle'; $l.Location = "$x,$y"; $l.Size = "$w,38"; $l.Tag = 'kbk'
-    $opt = ($k.Count -gt 3 -and $k[3] -eq 'o' -and $st.gon); $sc = [int]$k[0]; $l.AccessibleName = "$sc"; $l.AccessibleDescription = $(if ($opt) { 'o' } else { '' }); $l.Cursor = 'Hand'
+  $st.map = @{}; $y0 = 156; $x0 = 34; $u = 48; $gp = 5; $kh = 42; $rh = 47
+  $add = { param($k, $x, $y, $w, $hh) $l = New-Object Windows.Forms.Label; $l.Text = $k[1]; $l.TextAlign = 'MiddleCenter'; $l.Location = "$x,$y"; $l.Size = "$w,$hh"; $l.Tag = 'kbk'; $l.Font = $script:KbFont; $l.Add_Paint($script:KbVe)
+    $opt = (($k.Count -gt 3 -and $k[3] -eq 'o' -and $st.gon) -or [int]$k[0] -eq 0x2FF); $sc = [int]$k[0]; $l.AccessibleName = "$sc"; $l.AccessibleDescription = $(if ($opt) { 'o' } else { '' }); $l.Cursor = 'Hand'
     $l.Add_Click({ $s2 = [int]$this.AccessibleName; if ($script:KbSt.got.ContainsKey($s2)) { return }; if ($script:KbSt.none.ContainsKey($s2)) { $script:KbSt.none.Remove($s2) } else { $script:KbSt.none[$s2] = 1 }; Paint-Kb $script:KbSt })
     $f.Controls.Add($l); $st.map[$sc] = $l }
-  foreach ($row in (Get-KbRows $st.kieu)) { $x = $x0; foreach ($k in $row) { $w = $u; if ($k.Count -gt 2 -and $k[2]) { $w = [int]($u * $k[2] + 4 * ($k[2] - 1)) }; & $add $k $x $y $w; $x += $w + 4 }; if ($x -gt $maxX) { $maxX = $x }; $y += 42 }
-  if ($st.so) { $nx = $maxX + 18; $ny = 52 + 42; foreach ($row in $KBNUM) { $x = $nx; foreach ($k in $row) { if ($k) { $w = $u; if ($k.Count -gt 2) { $w = $u * 2 + 4 }; & $add $k $x $ny $w; $x += $w + 4 } else { $x += $u + 4 } }; $ny += 42 }; $maxX = $nx + 4 * ($u + 4) }
-  $f.ClientSize = New-Object Drawing.Size(([Math]::Max(760, $maxX + 14)), ($y + 40)); $st.info.Location = "14,$($y + 8)"; Paint-Kb $st }
+  $kw = { param($k) if ($k.Count -gt 2 -and $k[2]) { [int]($u * $k[2] + $gp * ($k[2] - 1)) } else { $u } }
+  $rw = { param($row) $s = 0; foreach ($k in $row) { $s += (& $kw $k) + $gp }; $s - $gp }
+  $rows = @(Get-KbRows $st.kieu); $tg = & $rw $rows[1]; $y = $y0
+  # 06/12: moi hang cung mep phai voi hang so (phim cuoi gian ra, hang duoi gian phim Space); hang F chia nhom Esc | F1-F4 | F5-F8 | F9-F12
+  $ew = 0; $lien = ($st.kieu -ne 'ANSI')
+  for ($i = 0; $i -lt $rows.Count; $i++) { $row = @($rows[$i]); $x = $x0; $dd = $tg - (& $rw $row); if ($i -eq 3 -and $lien -and $ew) { $dd -= $ew + $gp }; $sj = $row.Count - 1; for ($q = 0; $q -lt $row.Count; $q++) { if ($row[$q][1] -eq 'Space') { $sj = $q } }
+    for ($j = 0; $j -lt $row.Count; $j++) { $k = $row[$j]; $w = & $kw $k
+      if ($i -eq 0) { if ($dd -gt 0 -and $j -in 1, 5, 9) { $x += [int]($dd / 3) } }
+      elseif ($j -eq $sj) { $w = [Math]::Max($u, $w + $dd) }
+      $hh = $kh; if ($lien -and $i -eq 2 -and [int]$k[0] -eq 0x1C) { $hh = $kh + $rh; $ew = $w }   # UK/JP: Enter cao 2 hang (chu L)
+      & $add $k $x $y $w $hh; $x += $w + $gp }
+    $y += $rh }
+  $nx = $x0 + $tg + 16
+  for ($i = 0; $i -lt $KBNAV.Count; $i++) { $x = $nx; foreach ($k in $KBNAV[$i]) { & $add $k $x ($y0 + ($i + 1) * $rh) $u $kh; $x += $u + $gp } }
+  & $add $KBMUI[0] ($nx + $u + $gp) ($y0 + 4 * $rh) $u $kh
+  for ($i = 1; $i -le 3; $i++) { & $add $KBMUI[$i] ($nx + ($i - 1) * ($u + $gp)) ($y0 + 5 * $rh) $u $kh }
+  $maxX = $nx + 3 * ($u + $gp)
+  if ($st.so) { $px = $maxX + 14; $ny = $y0 + $rh; foreach ($row in $KBNUM) { $x = $px; foreach ($k in $row) { if ($k) { $w = $u; if ($k.Count -gt 2) { $w = $u * 2 + $gp }; $hh = $(if ([int]$k[0] -in 0x4E, 0x11C) { $kh + $rh } else { $kh }); & $add $k $x $ny $w $hh; $x += $w + $gp } else { $x += $u + $gp } }; $ny += $rh }; $maxX = $px + 4 * ($u + $gp) }
+  $W = [Math]::Max(900, $maxX + 34); $st.deck = New-Object Drawing.Rectangle(18, ($y0 - 16), ($W - 36), ($y - $y0 + 20))
+  $f.ClientSize = New-Object Drawing.Size($W, ($y + 44)); $st.info.Location = "34,$($y + 14)"
+  $st.hop.Location = "$($W - 250),14"; $st.bar.Width = $W - 320; $f.Invalidate(); Paint-Kb $st }
 function Paint-Kb($st) {
-  foreach ($e in $st.map.GetEnumerator()) { $l = $e.Value; if ($st.got.ContainsKey($e.Key)) { $l.BackColor = [Drawing.Color]::FromArgb(23, 131, 74); $l.ForeColor = 'White' } elseif ($st.none.ContainsKey($e.Key)) { $l.BackColor = [Drawing.Color]::FromArgb(250, 250, 250); $l.ForeColor = [Drawing.Color]::FromArgb(170, 170, 170) } elseif ($l.AccessibleDescription -eq 'o') { $l.BackColor = [Drawing.Color]::FromArgb(248, 249, 251); $l.ForeColor = [Drawing.Color]::FromArgb(120, 128, 140) } else { $l.BackColor = [Drawing.Color]::FromArgb(238, 240, 244); $l.ForeColor = [Drawing.Color]::Black } }
-  $k = Kb-Ket $st; $st.info.Text = "Đã nhận $($k.n)/$($k.can) phím$(if ($k.miss.Count) { '' } else { ' - đủ hết, bàn phím tốt' }). Phím nhạt: máy có thể không có. Bấm vào một phím nếu máy không có phím đó."
-  foreach ($b in $st.btn) { $b.BackColor = $(if ($b.AccessibleName -eq $st.kieu) { [Drawing.Color]::FromArgb(31, 95, 208) } else { [Drawing.Color]::FromArgb(238, 240, 244) }); $b.ForeColor = $(if ($b.AccessibleName -eq $st.kieu) { [Drawing.Color]::White } else { [Drawing.Color]::Black }) } }
+  foreach ($e in $st.map.GetEnumerator()) { $l = $e.Value; if ($st.got.ContainsKey($e.Key)) { if ($e.Key -eq $st.cur) { $l.BackColor = [Drawing.Color]::FromArgb(227, 6, 19) } else { $l.BackColor = [Drawing.Color]::FromArgb(31, 95, 208) }; $l.ForeColor = 'White' } elseif ($st.none.ContainsKey($e.Key)) { $l.BackColor = [Drawing.Color]::FromArgb(214, 221, 232); $l.ForeColor = [Drawing.Color]::FromArgb(140, 152, 172) } elseif ($l.AccessibleDescription -eq 'o') { $l.BackColor = [Drawing.Color]::FromArgb(240, 244, 250); $l.ForeColor = [Drawing.Color]::FromArgb(110, 128, 160) } else { $l.BackColor = [Drawing.Color]::White; $l.ForeColor = [Drawing.Color]::FromArgb(11, 31, 58) }; $l.Invalidate() }
+  $k = Kb-Ket $st; $st.dem.Text = "Đã nhận $($k.n)/$($k.can) phím$(if ($k.miss.Count) { '' } else { ' - đủ hết, bàn phím tốt' })"; $st.bar.Tag = $(if ($k.can) { [double]$k.n / $k.can } else { 0 }); $st.bar.Invalidate()
+  $st.info.Text = 'Xanh dương = đã nhận    Đỏ = phím vừa bấm    Nhạt = máy có thể không có (bấm vào phím để đánh dấu)    Fn: bấm Fn + phím âm lượng'
+  foreach ($b in $st.btn) { $b.BackColor = $(if ($b.AccessibleName -eq $st.kieu) { [Drawing.Color]::FromArgb(31, 95, 208) } else { $script:KbDeck }); $b.ForeColor = $(if ($b.AccessibleName -eq $st.kieu) { [Drawing.Color]::White } else { [Drawing.Color]::FromArgb(11, 31, 58) }) } }
 function Kb-Ket($st) { $miss = @(); $vang = @(); $n = 0; $can = 0
   foreach ($e in $st.map.GetEnumerator()) { $sc = $e.Key; $l = $e.Value; $opt = ($l.AccessibleDescription -eq 'o')
     $tn = $(if ($KBTEN.ContainsKey($sc)) { $KBTEN[$sc] } else { $l.Text }); if ($st.got.ContainsKey($sc)) { $n++; $can++ } elseif ($st.none.ContainsKey($sc) -or $opt) { $vang += $tn } else { $miss += $tn; $can++ } }
@@ -1677,17 +1723,32 @@ function Kb-Ket($st) { $miss = @(); $vang = @(); $n = 0; $can = 0
 $runKb = {
   if ($script:HasTestUI) { Show-KbTest; return }
   $au = Get-KbAuto; Write-AppLog "ban phim: tu chon $($au.kieu)$(if ($au.so) { ' + phim so' })$(if ($au.gon) { ' (gon)' }) | $($au.nguon)"
-  $f = New-Object LPKeyForm; $f.Text = 'Test bàn phím - bấm lần lượt từng phím (đóng cửa sổ khi xong)'; $f.StartPosition = 'CenterParent'; $f.BackColor = 'White'; $f.Font = New-Object Drawing.Font('Segoe UI', 9)
-  $st = [pscustomobject]@{ kieu = $au.kieu; so = $au.so; gon = $au.gon; got = @{}; none = @{}; map = @{}; la = @{}; info = $null; btn = @(); f = $f }; $script:KbSt = $st
-  $st.info = New-Object Windows.Forms.Label; $st.info.AutoSize = $true; $f.Controls.Add($st.info)
-  $x = 14; foreach ($kk in @(@('ANSI', 'US'), @('ISO', 'Châu Âu'), @('JIS', 'Nhật'))) { $b = New-Object Windows.Forms.Button; $b.Text = $kk[1]; $b.AccessibleName = $kk[0]; $b.FlatStyle = 'Flat'; $b.Location = "$x,10"; $b.Size = '74,30'; $b.TabStop = $false; $b.Add_Click({ $script:KbSt.kieu = $this.AccessibleName; Write-AppLog "ban phim: tho doi sang $($this.AccessibleName)"; Draw-Kb $script:KbSt.f $script:KbSt }); $f.Controls.Add($b); $st.btn += $b; $x += 78 }   # 26/11: ten nut de hieu
-  $cS = New-Object Windows.Forms.CheckBox; $cS.Text = 'Có phím số'; $cS.AutoSize = $true; $cS.Location = "$($x + 10),15"; $cS.Checked = $st.so; $cS.TabStop = $false; $cS.Add_CheckedChanged({ $script:KbSt.so = $this.Checked; Draw-Kb $script:KbSt.f $script:KbSt }); $f.Controls.Add($cS); $st | Add-Member -NotePropertyName cS -NotePropertyValue $cS
-  $cG = New-Object Windows.Forms.CheckBox; $cG.Text = 'Bàn phím laptop gọn (có thể thiếu Home, End, PgUp, PgDn, Ins, Ctrl phải)'; $cG.AutoSize = $true; $cG.Location = "$($x + 120),15"; $cG.Checked = $st.gon; $cG.TabStop = $false; $cG.Add_CheckedChanged({ $script:KbSt.gon = $this.Checked; Draw-Kb $script:KbSt.f $script:KbSt }); $f.Controls.Add($cG)
+  $f = New-Object LPKeyForm; $f.Text = 'Test bàn phím - bấm lần lượt từng phím (đóng cửa sổ khi xong)'; $f.StartPosition = 'CenterParent'; $f.BackColor = [Drawing.Color]::White; $f.Font = New-Object Drawing.Font('Segoe UI', 9)
+  $st = [pscustomobject]@{ kieu = $au.kieu; so = $au.so; gon = $au.gon; got = @{}; none = @{}; map = @{}; la = @{}; info = $null; btn = @(); f = $f; cur = -1; deck = $null; dem = $null; bar = $null; hop = $null; vua = $null; ma = $null }; $script:KbSt = $st
+  $st.info = New-Object Windows.Forms.Label; $st.info.AutoSize = $true; $st.info.ForeColor = [Drawing.Color]::FromArgb(110, 128, 160); $f.Controls.Add($st.info)
+  # 06/12: phan dau - dai do/xanh, ten man, so phim, thanh tien do, o "Phim vua bam"; khung than may ve sau ban phim
+  $f.Add_Paint({ param($s, $e) $g = $e.Graphics; $g.SmoothingMode = 'AntiAlias'; $g.FillRectangle((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(31, 95, 208))), 0, 0, $s.ClientSize.Width, 5); $g.FillRectangle((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(227, 6, 19))), 0, 0, [int]($s.ClientSize.Width * 0.18), 5)
+    $r = $script:KbSt.deck; if ($r) { $p = New-Object Drawing.Drawing2D.GraphicsPath; $d = 32; $p.AddArc($r.X, $r.Y, $d, $d, 180, 90); $p.AddArc($r.Right - $d, $r.Y, $d, $d, 270, 90); $p.AddArc($r.Right - $d, $r.Bottom - $d, $d, $d, 0, 90); $p.AddArc($r.X, $r.Bottom - $d, $d, $d, 90, 90); $p.CloseFigure(); $g.FillPath((New-Object Drawing.SolidBrush($script:KbDeck)), $p); $p.Dispose() } })
+  $l1 = New-Object Windows.Forms.Label; $l1.Text = 'TEST BÀN PHÍM'; $l1.Font = New-Object Drawing.Font('Segoe UI', 14, [Drawing.FontStyle]::Bold); $l1.ForeColor = [Drawing.Color]::FromArgb(11, 31, 58); $l1.AutoSize = $true; $l1.Location = '30,14'; $f.Controls.Add($l1)
+  $l2 = New-Object Windows.Forms.Label; $l2.Text = 'laptopplus.vn'; $l2.ForeColor = [Drawing.Color]::FromArgb(227, 6, 19); $l2.AutoSize = $true; $l2.Location = '33,44'; $f.Controls.Add($l2)
+  $st.dem = New-Object Windows.Forms.Label; $st.dem.Font = New-Object Drawing.Font('Segoe UI', 12, [Drawing.FontStyle]::Bold); $st.dem.ForeColor = [Drawing.Color]::FromArgb(11, 31, 58); $st.dem.AutoSize = $true; $st.dem.Location = '30,72'; $f.Controls.Add($st.dem)
+  $st.bar = New-Object LPCanvas; $st.bar.Location = '34,108'; $st.bar.Size = '600,12'; $st.bar.Tag = 0.0; $f.Controls.Add($st.bar)
+  $st.bar.Add_Paint({ param($s, $e) $g = $e.Graphics; $g.SmoothingMode = 'AntiAlias'; $g.Clear([Drawing.Color]::White); $w = $s.Width - 1; $v = [double]$s.Tag
+    $g.FillRectangle((New-Object Drawing.SolidBrush($script:KbDeck)), 0, 2, $w, 8); $x = [int]($w * $v); if ($x -gt 0) { $g.FillRectangle((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(31, 95, 208))), 0, 2, $x, 8); $g.FillEllipse((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(227, 6, 19))), ([Math]::Max(0, $x - 6)), 0, 12, 12) } })
+  $st.hop = New-Object Windows.Forms.Panel; $st.hop.Size = '216,96'; $st.hop.BackColor = $script:KbDeck; $f.Controls.Add($st.hop)
+  $lh = New-Object Windows.Forms.Label; $lh.Text = 'Phím vừa bấm'; $lh.ForeColor = [Drawing.Color]::FromArgb(110, 128, 160); $lh.AutoSize = $true; $lh.Location = '12,8'; $st.hop.Controls.Add($lh)
+  $st.vua = New-Object Windows.Forms.Label; $st.vua.Text = '-'; $st.vua.Font = New-Object Drawing.Font('Segoe UI', 20, [Drawing.FontStyle]::Bold); $st.vua.ForeColor = [Drawing.Color]::FromArgb(11, 31, 58); $st.vua.AutoSize = $true; $st.vua.Location = '10,30'; $st.hop.Controls.Add($st.vua)
+  $st.ma = New-Object Windows.Forms.Label; $st.ma.Text = ''; $st.ma.ForeColor = [Drawing.Color]::FromArgb(110, 128, 160); $st.ma.AutoSize = $true; $st.ma.Location = '12,72'; $st.hop.Controls.Add($st.ma)
+  $x = 230; foreach ($kk in @(@('ANSI', 'US'), @('ISO', 'UK'), @('JIS', 'Nhật'))) { $b = New-Object Windows.Forms.Button; $b.Text = $kk[1]; $b.AccessibleName = $kk[0]; $b.FlatStyle = 'Flat'; $b.Location = "$x,16"; $b.Size = '84,30'; $b.TabStop = $false; $b.Add_Click({ $script:KbSt.kieu = $this.AccessibleName; Write-AppLog "ban phim: tho doi sang $($this.AccessibleName)"; Draw-Kb $script:KbSt.f $script:KbSt }); $f.Controls.Add($b); $st.btn += $b; $x += 78 }   # 26/11: ten nut de hieu
+  $cS = New-Object Windows.Forms.CheckBox; $cS.Text = 'Có phím số'; $cS.AutoSize = $true; $cS.Location = "$($x + 10),22"; $cS.Checked = $st.so; $cS.TabStop = $false; $cS.Add_CheckedChanged({ $script:KbSt.so = $this.Checked; Draw-Kb $script:KbSt.f $script:KbSt }); $f.Controls.Add($cS); $st | Add-Member -NotePropertyName cS -NotePropertyValue $cS
+  $cG = New-Object Windows.Forms.CheckBox; $cG.Text = 'Bàn phím laptop gọn (có thể thiếu Home, End, PgUp, PgDn, Ins, Ctrl phải)'; $cG.AutoSize = $true; $cG.Location = "$($x + 120),22"; $cG.Checked = $st.gon; $cG.TabStop = $false; $cG.Add_CheckedChanged({ $script:KbSt.gon = $this.Checked; Draw-Kb $script:KbSt.f $script:KbSt }); $f.Controls.Add($cG)
   Draw-Kb $f $st
   $f.add_ScanDown({ param($s, $sc) $st = $script:KbSt; $sc = [int]$sc
     if ($st.kieu -ne 'JIS' -and $KBJIS -contains $sc) { $st.kieu = 'JIS'; Write-AppLog 'ban phim: thay phim chi JIS co -> doi sang JIS'; Draw-Kb $st.f $st }
     elseif ($st.kieu -eq 'ANSI' -and $KBISO -contains $sc) { $st.kieu = 'ISO'; Write-AppLog 'ban phim: thay phim chi ISO co -> doi sang ISO'; Draw-Kb $st.f $st }
     if (-not $st.so -and $KBNP -contains $sc -and -not $st.map.ContainsKey($sc)) { $st.so = $true; $st.cS.Checked = $true; Write-AppLog 'ban phim: thay phim so -> bat phim so' }
+    if ($KBFN -contains $sc -and $st.map.ContainsKey(0x2FF)) { $st.got[0x2FF] = 1; $st.none.Remove(0x2FF); $st.vua.Text = 'Fn'; $st.ma.Text = ("Fn + phím media, mã 0x{0:X}" -f $sc); $st.cur = 0x2FF; Paint-Kb $st; return }
+    $st.vua.Text = $(if ($st.map.ContainsKey($sc)) { $(if ($KBTEN.ContainsKey($sc)) { $KBTEN[$sc] } else { $st.map[$sc].Text }) } else { '?' }); $st.ma.Text = ("mã 0x{0:X}" -f $sc); $st.cur = $sc
     if ($st.map.ContainsKey($sc)) { $st.got[$sc] = 1; $st.none.Remove($sc) } elseif (-not $st.la.ContainsKey($sc)) { $st.la[$sc] = 1; Write-AppLog ("ban phim: ma phim ngoai so do: 0x{0:X}" -f $sc) }; Paint-Kb $st })   # 26/11: ghi ma phim la de biet phim nao thieu
   if ($script:KbThu) { & $script:KbThu $f }   # chi de thu: bom ma phim
   [void]$(if ($script:STP) { ST-Skin $f }; $f.ShowDialog($form))

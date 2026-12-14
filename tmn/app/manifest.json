@@ -1,11 +1,11 @@
 {
- "build": "c1214-1149",
- "seq": 202612141149,
+ "build": "c1214-1202",
+ "seq": 202612141202,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
-   "sha": "471af37415d657875f1451f4f11f96b4cf7f2525d8d5b0d09cf34c64a5e3853a",
-   "size": 488474,
+   "sha": "e6c30bd97e5b7cc3281281f8a8c0d821fe7fbfffe6f8e7c926474e8d1b1e1359",
+   "size": 497987,
    "old": [
     "712ad069",
     "f6394c29",
@@ -17,7 +17,11 @@
     "0db7418a",
     "ce112db2",
     "5e2c173a",
-    "db81e87b"
+    "db81e87b",
+    "471af374",
+    "80b166ba",
+    "59328a68",
+    "250aa7c2"
    ]
   },
   {
@@ -53,6 +57,14 @@
    "u": "https://laptopplus247-afk.github.io/games/tmn/kho.json",
    "old": [
     "1e0d8611"
+   ]
+  },
+  {
+   "p": "tools/TmnTestUI.ps1",
+   "sha": "98014fc67a6f54814c7fc57afa3a2cd8d067798d81dd8016168283c53f7fdb0a",
+   "size": 40875,
+   "old": [
+    "32745255"
    ]
   },
   {
