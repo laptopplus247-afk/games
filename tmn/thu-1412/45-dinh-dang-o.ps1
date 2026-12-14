@@ -61,10 +61,27 @@ function DDO-Chay($ddoO, [bool]$ddoGpt, [int]$ddoGB1, [string]$ddoNhan) {
   # kiem ket qua that: phai co phan vung NTFS tren o do
   $ddoSau = @(); try { $ddoSau = @(Get-Partition -DiskNumber $ddoO.n -ErrorAction Stop | Where-Object { $_.Type -notmatch 'Reserved' -and $_.Size -gt 100MB } | ForEach-Object { $ddoVv = $null; try { $ddoVv = $_ | Get-Volume -ErrorAction Stop } catch {}; "$(if ($_.DriveLetter -and "$($_.DriveLetter)" -match '[A-Z]') { "$($_.DriveLetter):" } else { '(chưa có chữ ổ)' }) $([math]::Round($_.Size / 1GB)) GB $(if ($ddoVv) { $ddoVv.FileSystem })" }) } catch {}
   $ddoDat = ($ddoMa -eq 0 -and $ddoSau.Count -ge $(if ($ddoGB1 -gt 0) { 2 } else { 1 }) -and -not (@($ddoSau) -notmatch 'NTFS').Count)
-  if ($ddoDat) { Write-AppLog ("dinh dang o: xong | " + ($ddoSau -join ' ; ')); return ("XONG. Ổ $($ddoO.model) đã định dạng lại:`r`n" + ($ddoSau -join "`r`n")) }
+  if ($ddoDat) {
+    # 14/12 (sep: o loi phai bao ro): ghi thu 1 MB len tung phan vung moi roi doc lai; o hong kieu 'dinh dang duoc nhung khong giu du lieu' se lo o day
+    $ddoGhiLoi = ''
+    try {
+      foreach ($ddoPt in @(Get-Partition -DiskNumber $ddoO.n -ErrorAction Stop | Where-Object { $_.DriveLetter -and "$($_.DriveLetter)" -match '[A-Z]' })) {
+        $ddoTf = "$($ddoPt.DriveLetter):\tmn-thu-ghi.tmp"; $ddoB1 = New-Object byte[] (1MB); (New-Object Random).NextBytes($ddoB1)
+        [IO.File]::WriteAllBytes($ddoTf, $ddoB1); $ddoB2 = [IO.File]::ReadAllBytes($ddoTf); Remove-Item -LiteralPath $ddoTf -Force -ErrorAction SilentlyContinue
+        if ($ddoB2.Length -ne $ddoB1.Length -or [Convert]::ToBase64String($ddoB2) -ne [Convert]::ToBase64String($ddoB1)) { $ddoGhiLoi = "ổ $($ddoPt.DriveLetter): đọc lại không khớp dữ liệu vừa ghi"; break }
+      }
+    } catch { $ddoGhiLoi = "không ghi/đọc thử được: $($_.Exception.Message)" }
+    if ($ddoGhiLoi) { Write-AppLog "loi dinh dang o: dinh dang xong nhung ghi thu loi | $ddoGhiLoi"; return ("Ổ CỨNG LỖI: định dạng được nhưng ghi thử không đạt ($ddoGhiLoi).`r`nỔ này không dùng để cài Windows được, cần thay ổ.") }
+    Write-AppLog ("dinh dang o: xong, ghi thu dat | " + ($ddoSau -join ' ; ')); return ("XONG. Ổ $($ddoO.model) đã định dạng lại, ghi thử đạt:`r`n" + ($ddoSau -join "`r`n"))
+  }
   $ddoNgan = $ddoKq; if ($ddoNgan.Length -gt 260) { $ddoNgan = $ddoNgan.Substring($ddoNgan.Length - 260) }
   Write-AppLog ("loi dinh dang o: ma $ddoMa | sau: " + ($ddoSau -join ' ; ') + " | $ddoNgan")
-  return ("LỖI (mã $ddoMa). Ổ có thể đang ở trạng thái dở dang, bấm định dạng lại hoặc kiểm tra ổ.`r`n" + $ddoNgan)
+  $ddoChiDoc = $false; try { $ddoChiDoc = [bool](Get-Disk -Number $ddoO.n -ErrorAction Stop).IsReadOnly } catch {}
+  $ddoVi = $(if ($ddoChiDoc -or $ddoKq -match '(?i)write.protect|read.only') { 'Ổ đang bị KHOÁ GHI (chỉ đọc). Ổ SSD hỏng thường tự khoá như vậy: cần thay ổ.' }
+    elseif ($ddoKq -match '(?i)I/O device error|cyclic redundancy|CRC|not ready|not functioning|device error|hardware') { 'Ổ báo lỗi đọc/ghi phần cứng: ổ hỏng, cần thay ổ (hoặc kiểm tra lại khe cắm, cáp ổ).' }
+    else { 'Chưa định dạng được ổ này. Bấm Định dạng lại một lần; vẫn lỗi thì ổ có vấn đề, nên thay ổ.' })
+  Write-AppLog "loi dinh dang o: bao tho | chi doc=$ddoChiDoc | $ddoVi"
+  return ("Ổ CỨNG LỖI (mã $ddoMa). $ddoVi`r`nChi tiết: " + $(if ($ddoNgan.Length -gt 140) { $ddoNgan.Substring($ddoNgan.Length - 140) } else { $ddoNgan }))
 }
 function DDO-Mo {
   $script:ddoDs = @(); try { $script:ddoDs = @(DDO-DanhSach) } catch { Write-AppLog "loi dinh dang o: doc danh sach o: $($_.Exception.Message)"; Msg 'Chưa đọc được danh sách ổ cứng của máy.'; return }
