@@ -34,7 +34,7 @@ function DDO-DanhSach {
     if ($ddoWin) { $ddoTT = 'ĐANG CÓ WINDOWS' } elseif ($ddoKhoa) { $ddoTT = 'có phân vùng mã hoá / không đọc được' } elseif ($ddoDung -gt 1GB) { $ddoTT = "có dữ liệu, đã dùng $([math]::Round($ddoDung / 1GB)) GB" } elseif ($ddoSoPV) { $ddoTT = "có $ddoSoPV phân vùng, gần như trống" }
     $ddoOut += [pscustomobject]@{ n = [int]$ddoD.Number; model = "$($ddoD.FriendlyName)".Trim(); gb = [math]::Round($ddoD.Size / 1GB); size = [long]$ddoD.Size; kieu = ((@($ddoBus, $ddoKieu) | Where-Object { $_ }) -join ' '); tt = $ddoTT; win = $ddoWin; coDuLieu = ($ddoWin -or $ddoKhoa -or $ddoDung -gt 1GB) }
   }
-  , @($ddoOut)
+  $ddoOut
 }
 function DDO-Uefi { $ddoF = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control' -ErrorAction SilentlyContinue).PEFirmwareType; return ($ddoF -ne 1) }
 function DDO-Chay($ddoO, [bool]$ddoGpt, [int]$ddoGB1, [string]$ddoNhan) {
