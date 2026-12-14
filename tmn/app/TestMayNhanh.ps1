@@ -528,7 +528,7 @@ function Get-GpuLabel([string]$name, [string]$pnp) {
     $types = @{20='DDR';21='DDR2';24='DDR3';26='DDR4';27='LPDDR';28='LPDDR2';29='LPDDR3';30='LPDDR4';34='DDR5';35='LPDDR5'}
     $mem = @(Get-CimInstance Win32_PhysicalMemory)
     $r.ramGB = [math]::Round((($mem | Measure-Object Capacity -Sum).Sum) / 1GB, 1)
-    $r.ram = @($mem | ForEach-Object { [ordered]@{ slot = "$($_.DeviceLocator)"; gb = [math]::Round($_.Capacity / 1GB, 1); mhz = $_.ConfiguredClockSpeed; maxMhz = $_.Speed; type = $types[[int]$_.SMBIOSMemoryType]; maker = "$($_.Manufacturer)".Trim(); part = "$($_.PartNumber)".Trim(); serial = "$($_.SerialNumber)".Trim(); ff = [int]$_.FormFactor; smt = [int]$_.SMBIOSMemoryType; onboard = (([int]$_.FormFactor -notin 8, 12) -or ("$($_.DeviceLocator) $($_.BankLabel)" -match 'on ?board|solder|ONBOARD|Row|Memory Down') -or ([int]$_.SMBIOSMemoryType -in 29, 30, 35, 36)) } })
+    $r.ram = @($mem | ForEach-Object { [ordered]@{ slot = "$($_.DeviceLocator)"; gb = [math]::Round($_.Capacity / 1GB, 1); mhz = $_.ConfiguredClockSpeed; maxMhz = $_.Speed; type = $types[[int]$_.SMBIOSMemoryType]; maker = "$($_.Manufacturer)".Trim(); part = "$($_.PartNumber)".Trim(); serial = "$($_.SerialNumber)".Trim(); ff = [int]$_.FormFactor; smt = [int]$_.SMBIOSMemoryType; onboard = (([int]$_.FormFactor -notin 6, 8, 12) -or ("$($_.DeviceLocator) $($_.BankLabel)" -match 'on ?board|solder|ONBOARD|Row|Memory Down') -or ([int]$_.SMBIOSMemoryType -in 29, 30, 35, 36)) } })
     $r.ramSlots = (Get-CimInstance Win32_PhysicalMemoryArray | Measure-Object MemoryDevices -Sum).Sum
     $r.ramMaxGB = [math]::Round(((Get-CimInstance Win32_PhysicalMemoryArray | Measure-Object MaxCapacityEx -Sum).Sum) / 1MB)
   }
@@ -928,7 +928,7 @@ function Get-Rows($d) {
     $i = 0
     foreach ($m in $rams) { $i++
       $nn = if ($m.maxMhz -and $m.mhz -and [int]$m.mhz -lt [int]$m.maxMhz * 0.8) { 'chạy thấp hơn định mức' } else { '' }
-      & $add 'Cấu hình' "   Khe $i" "$(if ($m.onboard) { 'Hàn ' })$($m.gb) GB $(if ($m.maxMhz) { $m.maxMhz } else { $m.mhz })" 'info' $nn }
+      & $add 'Cấu hình' "   Khe $i" "$(if ($m.onboard) { 'Hàn ' })$($m.gb) GB $(if ($m.maxMhz) { $m.maxMhz } else { $m.mhz })$(if (-not $m.onboard -and "$($m.part)".Trim()) { ' · ' + "$($m.part)".Trim() })" 'info' $nn }
     for ($k = 1; $k -le $free; $k++) { & $add 'Cấu hình' "   Khe $($rams.Count + $k)" 'Trống' 'info' '' } }
     if ($run.Count) {
       $mx = @($rams | ForEach-Object { [int]$_.maxMhz } | Sort-Object -Descending | Select-Object -First 1)[0]
