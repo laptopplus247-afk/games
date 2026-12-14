@@ -1,6 +1,6 @@
 {
- "build": "c1214-1409",
- "seq": 202612141409,
+ "build": "c1214-1938",
+ "seq": 202612141938,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -44,10 +44,11 @@
   },
   {
    "p": "desktop/tmn-bang-may.ps1",
-   "sha": "2928b7d18743155cbc2c621b259d80ebd8df6012498462a5c9c00c8e48f86d0f",
-   "size": 17359,
+   "sha": "a31b2a353771cc001409bd9414342991cc4c61a6667542b4784b868648287959",
+   "size": 20847,
    "old": [
-    "5efddc2c"
+    "5efddc2c",
+    "2928b7d1"
    ]
   },
   {
@@ -133,6 +134,18 @@
    "p": "tools/mo-rong/28-mic-muc-thu.ps1",
    "sha": "c6716d47649c3dfb7bb697821190e56f734cdbe02dd47a41a8561ab269c1fb41",
    "size": 6167,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/45-dinh-dang-o.ps1",
+   "sha": "f8157494411522eb6f3059f02812b2ce78ed1d10d1a4e604ed34051c80134ff0",
+   "size": 16422,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/46-bao-loi-o.ps1",
+   "sha": "652d08a55f0d9defb0624e1ea0389235cf4cb54d0dc179c1397b52c5586e80a8",
+   "size": 8632,
    "old": []
   },
   {

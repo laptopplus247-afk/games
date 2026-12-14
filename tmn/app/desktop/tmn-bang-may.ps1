@@ -90,6 +90,7 @@ function Draw-Wall($rows, $path, $format) {
   $lc = [Drawing.Color]::FromArgb(225, 0, 200, 255); $lgW = [Drawing.Color]::FromArgb(240, 255, 255, 255)
   $f1 = New-Object Drawing.Font('Segoe UI', [float]($Hh * 0.95), [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel); $f2 = New-Object Drawing.Font('Segoe UI Light', [float]($Hh * 0.95), [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
   $w1 = $g.MeasureString('TMN', $f1).Width; $w2 = $g.MeasureString('BOOT', $f2).Width; $hexR = $Hh * 0.62; $total = $hexR * 2 + $Hh * 0.35 + $w1 - $Hh * 0.18 + $w2; $x0 = $cx - $total / 2
+  if ($script:IconPhai -gt 0 -and $x0 -lt ($script:IconPhai + 16 * $u)) { $x0 = [float][math]::Min($script:IconPhai + 16 * $u, [math]::Max(0, $script:SW - $total - 16 * $u)) }   # 14/12: logo khong nam duoi cot bieu tuong
   $hc = New-Object Drawing.PointF([float]($x0 + $hexR), $cy)
   $hex = [Drawing.PointF[]]@(foreach ($i in 0..5) { $a = [math]::PI / 3 * $i - [math]::PI / 2; New-Object Drawing.PointF([float]($hc.X + $hexR * [math]::Cos($a)), [float]($hc.Y + $hexR * [math]::Sin($a))) })
   $g.FillPolygon((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(40, $lc.R, $lc.G, $lc.B))), $hex); $g.DrawPolygon((New-Object Drawing.Pen($lc, [float]([math]::Max(2, $Hh * 0.05)))), $hex)
@@ -109,6 +110,7 @@ function Draw-Wall($rows, $path, $format) {
   $pw = [int][math]::Min($script:SW * 0.5, [math]::Max(340 * $u, $keyW + $vw + 52 * $u))
   $ph = [int](44 * $u + $rowH * $rows.Count + 10 * $u)
   $px = $script:SW - $pw - [int](24 * $u); $py = [int](24 * $u)
+  $script:BangX = $px
   if (-not $Out) { $giu = [int][math]::Max($pw, 520 * $u); try { Set-Content (Join-Path $env:TEMP 'tmn-infobox.txt') "$($script:SW - $giu - [int](24 * $u)),$py,$giu,$ph" -Encoding ASCII } catch {} }
   $gp = New-Object Drawing.Drawing2D.GraphicsPath; $d = [int](20 * $u)
   $gp.AddArc($px, $py, $d, $d, 180, 90); $gp.AddArc($px + $pw - $d, $py, $d, $d, 270, 90); $gp.AddArc($px + $pw - $d, $py + $ph - $d, $d, $d, 0, 90); $gp.AddArc($px, $py + $ph - $d, $d, $d, 90, 90); $gp.CloseFigure()
@@ -131,6 +133,29 @@ function Draw-Wall($rows, $path, $format) {
 
 $scr = [Windows.Forms.Screen]::PrimaryScreen.Bounds
 $script:SW = $(if ($W) { $W } else { $scr.Width }); $script:SH = $(if ($H) { $H } else { $scr.Height })
+# 14/12 (sep: bieu tuong va giao dien phai tu nhan theo do phan giai): tinh lai khoang cach luoi bieu tuong desktop theo man hinh that,
+# de moi bieu tuong nam gon thanh cot ben trai, khong de len bang thong tin may. Chi gui lenh sap xep cho desktop, khong doi tep nao.
+try { Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class TmnDesk { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t); [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool RedrawWindow(IntPtr h, IntPtr r, IntPtr g, uint f); public static IntPtr List() { IntPtr pm = FindWindow("Progman", null); IntPtr dv = FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null); if (dv == IntPtr.Zero) { IntPtr w = IntPtr.Zero; for (int i = 0; i < 64; i++) { w = FindWindowEx(IntPtr.Zero, w, "WorkerW", null); if (w == IntPtr.Zero) break; dv = FindWindowEx(w, IntPtr.Zero, "SHELLDLL_DefView", null); if (dv != IntPtr.Zero) break; } } if (dv == IntPtr.Zero) return IntPtr.Zero; return FindWindowEx(dv, IntPtr.Zero, "SysListView32", null); } }' } catch {}
+$script:XepGhi = ''; $script:IconPhai = 0
+function Xep-BieuTuong {
+  try {
+    $lv = [TmnDesk]::List(); if ($lv -eq [IntPtr]::Zero) { return }
+    $n = [TmnDesk]::SendMessage($lv, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64(); if ($n -lt 1) { return }
+    $wa = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+    $tl = 1.0; try { $gx = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $tl = [math]::Max(1.0, $gx.DpiX / 96.0); $gx.Dispose() } catch {}
+    $cy = [int](84 * $tl); $hang = [int][math]::Max(1, [math]::Floor(($wa.Height - 8) / $cy)); $cot = [int][math]::Ceiling($n / $hang)
+    $rong = $(if ($script:BangX -gt 0) { $script:BangX - 12 } else { [int]($wa.Width * 0.5) })
+    $cx = [int][math]::Max(76 * $tl, [math]::Min(124 * $tl, [math]::Floor($rong / $cot)))
+    $script:IconPhai = [int]($cot * $cx)
+    $cu = [TmnDesk]::SendMessage($lv, 0x1033, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64(); $cuX = $cu -band 0xFFFF; $cuY = ($cu -shr 16) -band 0xFFFF
+    if ([math]::Abs($cuX - $cx) -le 2 -and [math]::Abs($cuY - $cy) -le 2) { return }
+    [void][TmnDesk]::SendMessage($lv, 0x1035, [IntPtr]::Zero, [IntPtr](($cy -shl 16) -bor $cx))
+    [void][TmnDesk]::SendMessage($lv, 0x1016, [IntPtr]::Zero, [IntPtr]::Zero)
+    [void][TmnDesk]::RedrawWindow($lv, [IntPtr]::Zero, [IntPtr]::Zero, 0x185)   # ve lai ngay, khong thi man hinh con giu vi tri cu
+    $ghi = "$($wa.Width)x$($wa.Height) dpi $([math]::Round($tl * 96)) | $n bieu tuong | luoi cu ${cuX}x${cuY} -> ${cx}x${cy} | $cot cot x $hang hang | bang x=$($script:BangX)"
+    if ($ghi -ne $script:XepGhi) { $script:XepGhi = $ghi; Add-Content (Join-Path $env:TEMP 'tmn-bang-may.log') "$(Get-Date -Format HH:mm:ss) xep bieu tuong: $ghi" }
+  } catch { try { Add-Content (Join-Path $env:TEMP 'tmn-bang-may.log') "$(Get-Date -Format HH:mm:ss) xep bieu tuong loi: $($_.Exception.Message)" } catch {} }
+}
 # 14/12: mo lai app bang loi tat thi app ghi tmn-scan.json sang thu muc tam khac (vd B:\Temp) -> canh moi noi, lay tep moi nhat
 $script:ScanCoDinh = $PSBoundParameters.ContainsKey('ScanFile'); $script:ScanGoc = $ScanFile
 function Tim-Scan {
@@ -167,7 +192,7 @@ $stamp = ''; $lan = 0; $t0 = Get-Date; $daQuet = $false   # lan 5 (khoang 20 gia
 while ($true) {
   try {
     $scr = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $ScanFile = Tim-Scan
-    $now = "$($scr.Width)x$($scr.Height)|$([Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable())|$(if (Test-Path $ScanFile) { (Get-Item $ScanFile).LastWriteTimeUtc.Ticks })"
+    $now = "$($scr.Width)x$($scr.Height)|$([Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable())|$(if (Test-Path $ScanFile) { (Get-Item $ScanFile).LastWriteTimeUtc.Ticks })|$($script:IconPhai)"
     $lan++; if ($now -ne $stamp -or $lan -eq 5) {
       $script:SW = $scr.Width; $script:SH = $scr.Height
       Draw-Wall @(Get-Rows (Read-Scan)) $wall ([Drawing.Imaging.ImageFormat]::Bmp)
@@ -182,5 +207,6 @@ while ($true) {
       $app = Join-Path (Split-Path -Parent $PSScriptRoot) 'TestMayNhanh.ps1'
       $env:TMN_SCANONLY = '1'; try { Start-Process powershell -ArgumentList '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$app`"" -WindowStyle Hidden } finally { $env:TMN_SCANONLY = $null }
       Add-Content (Join-Path $env:TEMP 'tmn-bang-may.log') "$(Get-Date -Format HH:mm:ss) quet ngam: da goi" } } catch { Add-Content (Join-Path $env:TEMP 'tmn-bang-may.log') "$(Get-Date -Format HH:mm:ss) quet ngam loi: $($_.Exception.Message)" }
+  Xep-BieuTuong
   Start-Sleep -Seconds 4
 }
