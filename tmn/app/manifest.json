@@ -1,6 +1,6 @@
 {
- "build": "c1214-1133",
- "seq": 202612141133,
+ "build": "c1214-1142",
+ "seq": 202612141142,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -98,6 +98,12 @@
    "p": "tools/mo-rong/26-quet-khong-dung.ps1",
    "sha": "6b997d1c84396574672892af06f5791beef88683ca33284cc187b8557ed9e604",
    "size": 3240,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/27-ram-kieu.ps1",
+   "sha": "43951bdb6c15ef517303cc219d37b2965b82f139a941a72c8126634963bea840",
+   "size": 838,
    "old": []
   },
   {
