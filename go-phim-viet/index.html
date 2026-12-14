@@ -425,14 +425,15 @@ function startPT(pi){
 
 /* ---------- 6. Bài soạn thảo: 3 bài ---------- */
 const fold=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const boldHas=(h,rx)=>{const d=document.createElement('div');d.innerHTML=h;return [...d.querySelectorAll('b,strong')].some(e=>rx.test(fold(e.textContent)))};
 const lines=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
 const SOAN=[
  {name:'Bài 1: Bảng giá',sub:'gõ, in đậm, sao chép, in nghiêng',tools:0,tasks:[
   {t:'Gõ dòng chữ: <b>BẢNG GIÁ LAPTOP</b> (có dấu hoặc không dấu đều được).',ok:(h,t)=>/BANG GIA LAPTOP/.test(fold(t))},
-  {t:'Bôi đen chữ BẢNG GIÁ LAPTOP (kéo chuột hoặc Shift + mũi tên), nhấn <b>Ctrl + B</b> để in đậm.',ok:(h)=>/<(b|strong)[^>]*>[^<]*BANG GIA LAPTOP[^<]*<\/(b|strong)>/i.test(fold(h))},
+  {t:'Bôi đen chữ BẢNG GIÁ LAPTOP (kéo chuột hoặc Shift + mũi tên), nhấn <b>Ctrl + B</b> để in đậm.',ok:(h)=>boldHas(h,/BANG GIA LAPTOP/i)},
   {t:'Xuống dòng (Enter), gõ: <b>Xin chào quý khách</b>.',ok:(h,t)=>/BANG GIA LAPTOP[\s\S]*Xin chao quy khach/i.test(fold(t))},
   {t:'Bôi đen dòng "Xin chào quý khách", nhấn <b>Ctrl + C</b>, đưa con trỏ xuống cuối rồi nhấn <b>Ctrl + V</b> (xuất hiện 2 lần).',ok:(h,t)=>(fold(t).match(/Xin chao quy khach/gi)||[]).length>=2},
-  {t:'Bôi đen một chữ bất kỳ, nhấn <b>Ctrl + I</b> để in nghiêng.',ok:(h)=>/<(i|em)[^>]*>[^<]+<\/(i|em)>/i.test(h)},
+  {t:'Bôi đen một chữ bất kỳ, nhấn <b>Ctrl + I</b> để in nghiêng.',ok:(h)=>{const d=document.createElement('div');d.innerHTML=h;return [...d.querySelectorAll('i,em')].some(e=>e.textContent.trim())}},
   {t:'Nhấn <b>Ctrl + A</b> chọn tất cả rồi <b>Ctrl + U</b> để gạch chân cả bài.',ok:(h)=>/<u[^>]*>/i.test(h)||/underline/i.test(h)}]},
  {name:'Bài 2: Thư mời',sub:'căn lề, nhiều dòng, hoàn tác',tools:0,tasks:[
   {t:'Gõ tiêu đề: <b>THƯ MỜI</b>.',ok:(h,t)=>/THU MOI/.test(fold(t))},
@@ -442,31 +443,38 @@ const SOAN=[
   {t:'Bôi đen dòng cuối, nhấn <b>Ctrl + R</b> để căn phải.',ok:(h)=>/text-align:\s*right|align="right"/i.test(h)},
   {t:'Nhấn <b>Ctrl + A</b> rồi <b>Ctrl + U</b> để gạch chân cả bài.',ok:(h)=>/<u[^>]*>/i.test(h)||/underline/i.test(h)}]},
  {name:'Bài 3: Báo giá có bảng',sub:'danh sách, bảng, căn lề',tools:1,tasks:[
-  {t:'Gõ tiêu đề <b>BÁO GIÁ</b> và in đậm bằng <b>Ctrl + B</b>.',ok:(h)=>/<(b|strong)[^>]*>[^<]*BAO GIA[^<]*<\/(b|strong)>/i.test(fold(h))},
+  {t:'Gõ tiêu đề <b>BÁO GIÁ</b> và in đậm bằng <b>Ctrl + B</b>.',ok:(h)=>boldHas(h,/BAO GIA/i)},
   {t:'Xuống dòng, bấm nút <b>Danh sách</b> và gõ 3 mục, mỗi mục một dòng.',ok:(h)=>(h.match(/<li[ >]/gi)||[]).length>=3},
   {t:'Bấm nút <b>Chèn bảng</b> để thêm bảng 3 cột.',ok:(h)=>/<table/i.test(h)},
   {t:'Gõ chữ vào ít nhất 3 ô của bảng.',ok:(h)=>{const d=document.createElement('div');d.innerHTML=h;return [...d.querySelectorAll('td,th')].filter(c=>c.textContent.trim()).length>=3}},
   {t:'Chọn một dòng ngoài bảng, nhấn <b>Ctrl + E</b> để căn giữa.',ok:(h)=>/text-align:\s*center|align="center"|<center/i.test(h)},
+  {t:'Nhấn <b>Ctrl + A</b> rồi <b>Ctrl + I</b> để in nghiêng cả bài.',ok:(h)=>/<(i|em)[^>]*>/i.test(h)}]},
+ {name:'Bài 4: Thông báo có đánh số',sub:'danh sách đánh số, căn lề, in đậm',tools:2,fresh:'2026-12-14',tasks:[
+  {t:'Gõ tiêu đề <b>THÔNG BÁO</b> rồi nhấn <b>Ctrl + E</b> để căn giữa.',ok:(h,t)=>/THONG BAO/.test(fold(t))&&/text-align:\s*center|align="center"|<center/i.test(h)},
+  {t:'Bôi đen chữ THÔNG BÁO, nhấn <b>Ctrl + B</b> để in đậm.',ok:(h)=>boldHas(h,/THONG BAO/i)},
+  {t:'Xuống dòng, bấm nút <b>1. Đánh số</b> và gõ 3 việc cần làm, mỗi việc một dòng.',ok:(h)=>/<ol[ >]/i.test(h)&&(h.match(/<li[ >]/gi)||[]).length>=3},
+  {t:'Thoát khỏi danh sách (nhấn Enter hai lần), gõ dòng <b>Trân trọng</b>.',ok:(h,t)=>/<\/ol>[\s\S]*Tran trong/i.test(fold(h))},
+  {t:'Đặt con trỏ ở dòng "Trân trọng", nhấn <b>Ctrl + R</b> để căn phải.',ok:(h)=>/text-align:\s*right|align="right"/i.test(h)},
   {t:'Nhấn <b>Ctrl + A</b> rồi <b>Ctrl + I</b> để in nghiêng cả bài.',ok:(h)=>/<(i|em)[^>]*>/i.test(h)}]}
 ];
 function viewSoan(){
  const done=store.get('soan2',[]);const open=i=>i===0||done.includes(i-1);
- $('#view').innerHTML=`<div class="card"><h2>Bài soạn thảo kiểu Word</h2><div class="mut">3 bài, khó dần. Xong bài trước thì mở bài sau. Gõ có dấu (bật Unikey) hoặc không dấu đều được tính.</div>
- <div class="grid">${SOAN.map((b,i)=>`<button class="lv ${open(i)?'':'lock'}" data-i="${i}" data-ok="${open(i)?1:0}"><b>${open(i)?'':'🔒 '}${b.name}${done.includes(i)?' ✅':''}</b><span>${b.sub}</span></button>`).join('')}</div></div><div id="sbox"></div>`;
+ $('#view').innerHTML=`<div class="card"><h2>Bài soạn thảo kiểu Word</h2><div class="mut">${SOAN.length} bài, khó dần. Xong bài trước thì mở bài sau. Gõ có dấu (bật Unikey) hoặc không dấu đều được tính.</div>
+ <div class="grid">${SOAN.map((b,i)=>`<button class="lv ${open(i)?'':'lock'}" data-i="${i}" data-ok="${open(i)?1:0}"><b>${open(i)?'':'🔒 '}${b.name}${done.includes(i)?' ✅':''}${b.fresh&&Date.now()-new Date(b.fresh).getTime()<7*864e5?' 🆕':''}</b><span>${b.sub}</span></button>`).join('')}</div></div><div id="sbox"></div>`;
  $('.grid').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;if(b.dataset.ok==='1')startSoan(+b.dataset.i);else{sfx('bad');say('Hãy xong bài trước để mở bài này.')}}
 }
 function startSoan(bi){
  const B=SOAN[bi];track('level_start',{mode:'soan',bai:bi+1});
  $('#sbox').innerHTML=`<div class="card"><h2>${B.name}</h2>
- <ul class="chk" id="chk">${B.tasks.map((x,i)=>`<li id="t${i}">☐ ${x.t}</li>`).join('')}</ul>
- ${B.tools?'<div class="row" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn alt" id="bl">• Danh sách</button><button class="btn alt" id="bt">▦ Chèn bảng</button></div>':''}
+ <ul class="chk" id="chk">${B.tasks.map((x,i)=>`<li id="t${i}"><span class="mk">☐</span> ${x.t}</li>`).join('')}</ul>
+ ${B.tools?'<div class="row" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn alt" id="bl">• Danh sách</button><button class="btn alt" id="bt">▦ Chèn bảng</button>'+(B.tools===2?'<button class="btn alt" id="bn">1. Đánh số</button>':'')+'</div>':''}
  <div class="editor" id="ed" contenteditable="true" spellcheck="false"></div>
  <div class="mut" style="margin-top:8px" id="msg">Nhấp vào khung và bắt đầu gõ.</div>
  <div class="mut" style="margin-top:8px">Muốn dùng Word, Excel bản quyền đầy đủ trên máy? <a href="https://laptopplus.vn/?utm_source=go-phim-viet&utm_medium=game&utm_campaign=office" target="_blank" rel="noopener">Xem phần mềm Office tại laptopplus.vn</a>.</div></div>`;
  const ed=$('#ed');let finished=false;
- const check=()=>{let n=0;B.tasks.forEach((x,i)=>{const li=$('#t'+i);const g=x.ok(ed.innerHTML,ed.innerText);if(g)n++;li.classList.toggle('ok',g);li.firstChild.textContent=(g?'☑ ':'☐ ')+li.textContent.slice(2)});
+ const check=()=>{let n=0;B.tasks.forEach((x,i)=>{const li=$('#t'+i);const g=x.ok(ed.innerHTML,ed.innerText);if(g)n++;li.classList.toggle('ok',g);li.querySelector('.mk').textContent=g?'☑':'☐'});
   $('#msg').textContent=`Hoàn thành ${n}/${B.tasks.length} việc`;
-  if(n===B.tasks.length&&!finished){finished=true;const d=store.get('soan2',[]);if(!d.includes(bi)){d.push(bi);store.set('soan2',d)}track('level_complete',{mode:'soan',bai:bi+1});reward(40+bi*15,'Bạn soạn thảo rất chuẩn!');$('#msg').textContent='🎉 Xuất sắc! Đã xong '+B.name+(bi<2?', bài kế đã mở.':'.')}};
+  if(n===B.tasks.length&&!finished){finished=true;const d=store.get('soan2',[]);if(!d.includes(bi)){d.push(bi);store.set('soan2',d)}track('level_complete',{mode:'soan',bai:bi+1});reward(40+bi*15,'Bạn soạn thảo rất chuẩn!');$('#msg').textContent='🎉 Xuất sắc! Đã xong '+B.name+(bi<SOAN.length-1?', bài kế đã mở.':'.')}};
  ed.addEventListener('keydown',e=>{if(!e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   const m={e:'justifyCenter',l:'justifyLeft',r:'justifyRight'}[k];if(m){e.preventDefault();document.execCommand(m);check();return}
   if(k==='b'||k==='i'||k==='u'){setTimeout(check,0)}
@@ -474,6 +482,7 @@ function startSoan(bi){
  ed.addEventListener('input',check);
  const sel=()=>{if(cur==='soan'&&$('#ed'))check()};document.addEventListener('selectionchange',sel);
  const c3=cleanup;cleanup=()=>{document.removeEventListener('selectionchange',sel);c3&&c3()};
+ if(B.tools===2){$('#bn').onclick=()=>{ed.focus();document.execCommand('insertOrderedList');check()}}
  if(B.tools){$('#bl').onclick=()=>{ed.focus();document.execCommand('insertUnorderedList');check()};
   $('#bt').onclick=()=>{ed.focus();document.execCommand('insertHTML',false,'<table border="1" style="border-collapse:collapse;width:100%"><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table><p><br></p>');check()}}
 }
