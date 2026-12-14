@@ -1864,7 +1864,7 @@ $runCharge = {
   if ($b.Charging -and $b.ChargeRate -gt 0) { $t += "`nCông suất sạc vào: $([math]::Round($b.ChargeRate/1000,1)) W"; $script:Note['charge'] = "Sạc vào $([math]::Round($b.ChargeRate/1000,1)) W" }
   $t += "`n`nCách test: rút sạc rồi bấm lại để xem thời gian dùng; cắm sạc rồi bấm lại để xem có sạc vào không. Lắc nhẹ jack sạc, nếu chập chờn là chân sạc lỏng."
   $cst = if ($b.PowerOnline -and ($b.Charging -or $b.RemainingCapacity -ge $full * 0.97)) { 'ok' } elseif (-not $b.PowerOnline -and $b.Discharging) { 'ok' } else { 'warn' }
-  $cn = if ($b.Charging -and $b.ChargeRate -gt 0) { "sạc vào $([math]::Round($b.ChargeRate/1000,1)) W" } elseif ($b.PowerOnline) { 'cắm sạc, pin gần đầy' } elseif ($b.Discharging) { "đang chạy pin $([math]::Round($b.DischargeRate/1000,1)) W" } else { 'cắm sạc nhưng không thấy sạc vào' }
+  $cn = if ($b.Charging -and $b.ChargeRate -gt 0) { "sạc vào $([math]::Round($b.ChargeRate/1000,1)) W" } elseif ($b.PowerOnline) { 'cắm sạc, pin gần đầy' } elseif ($b.Discharging) { if ($b.DischargeRate -gt 0 -and $b.DischargeRate -lt 500000) { "đang chạy pin $([math]::Round($b.DischargeRate/1000,1)) W" } else { 'đang chạy pin' } } else { 'cắm sạc nhưng không thấy sạc vào' }
   Set-Test 'charge' $cst $cn
   Msg $t
 }

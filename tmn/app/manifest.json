@@ -1,11 +1,11 @@
 {
- "build": "c1214-1045",
- "seq": 202612141045,
+ "build": "c1214-1100",
+ "seq": 202612141100,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
-   "sha": "5e2c173a39144c5c0631aff2b00e1c9a08e3e619737648cbae187d176d1ba6b5",
-   "size": 488297,
+   "sha": "db81e87b7e36b9dc440058ea7e1bd1602cc550e707e7b03b6790634ebd6dab81",
+   "size": 488390,
    "old": [
     "712ad069",
     "f6394c29",
@@ -15,9 +15,9 @@
     "d081a13e",
     "ab751433",
     "0db7418a",
-    "ce112db2"
-   ],
-   "d": "1De-X5ddUVPZ1ylyMO0m07oHTmSo5KR5y"
+    "ce112db2",
+    "5e2c173a"
+   ]
   },
   {
    "p": "capnhat/gui-nhat-ky.ps1",
