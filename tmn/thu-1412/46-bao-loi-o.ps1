@@ -1,7 +1,7 @@
 ﻿# tools\mo-rong\46-bao-loi-o.ps1 - bao O CUNG LOI ngay luc mo app trong boot (sep go 14/12 16:51 "cho thêm báo lỗi ổ cứng").
 # Sau khi boot nap driver xong: xem co cua Windows (khoa ghi, khong khoe, dung luong 0) + DOC THU 1 MB o dau, giua, cuoi tung o trong may.
 # Chi DOC, khong ghi gi len o. Chay nen (khong dung hinh app). Khong dung den phan quet/cham diem cua app. Khong ghi serial vao nhat ky.
-function BLO-Hien($bloDong) {
+function BLO-Hien($bloDong, $bloCuoi) {
   try {
     $script:bloF = New-Object Windows.Forms.Form
     $script:bloF.Text = 'Ổ cứng có vấn đề'; $script:bloF.StartPosition = 'CenterScreen'; $script:bloF.FormBorderStyle = 'FixedDialog'; $script:bloF.MaximizeBox = $false; $script:bloF.MinimizeBox = $false
@@ -9,7 +9,7 @@ function BLO-Hien($bloDong) {
     $script:bloF.AutoScaleMode = 'Dpi'; $script:bloF.ClientSize = New-Object Drawing.Size(560, 300)
     $script:bloL1 = New-Object Windows.Forms.Label; $script:bloL1.Text = 'Ổ CỨNG CÓ VẤN ĐỀ'; $script:bloL1.ForeColor = [Drawing.Color]::FromArgb(200, 30, 30); $script:bloL1.Font = New-Object Drawing.Font('Segoe UI', 13, [Drawing.FontStyle]::Bold)
     $script:bloL1.Location = New-Object Drawing.Point(16, 12); $script:bloL1.Size = New-Object Drawing.Size(528, 30)
-    $script:bloL2 = New-Object Windows.Forms.Label; $script:bloL2.Text = (($bloDong -join "`r`n`r`n") + "`r`n`r`nỔ như thế này thường không định dạng và không cài Windows được. Nên thay ổ hoặc cắm lại ổ rồi thử lại.")
+    $script:bloL2 = New-Object Windows.Forms.Label; $script:bloL2.Text = (($bloDong -join "`r`n`r`n") + "`r`n`r`n" + $bloCuoi)
     $script:bloL2.Location = New-Object Drawing.Point(16, 48); $script:bloL2.Size = New-Object Drawing.Size(528, 196)
     $script:bloB = New-Object Windows.Forms.Button; $script:bloB.Text = 'Đã hiểu'; $script:bloB.Size = New-Object Drawing.Size(110, 34); $script:bloB.Location = New-Object Drawing.Point(434, 254)
     $script:bloB.Add_Click({ try { $script:bloF.Close() } catch {} })
@@ -62,7 +62,7 @@ public static class TmnDocO {
             $mb = 1048576; $cho = @(@('đầu', [long]0), @('giữa', [long]([math]::Floor($o.Size / 2 / $mb) * $mb)), @('cuối', [long]([math]::Max(0, ([math]::Floor($o.Size / $mb) - 2)) * $mb)))
             foreach ($c in $cho) {
               try { $ms = [TmnDocO]::Doc([int]$o.Number, [long]$c[1]); if ($ms -gt 8000) { $ly += "đọc rất chậm ở $($c[0]) ổ (1 MB mất $([math]::Round($ms / 1000)) giây)" } }
-              catch { $m = "$($_.Exception.InnerException.Message)"; if (-not $m) { $m = "$($_.Exception.Message)" }; $ly += "ĐỌC THỬ LỖI ở $($c[0]) ổ ($m)" }
+              catch { $m = "$($_.Exception.InnerException.Message)"; if (-not $m) { $m = "$($_.Exception.Message)" }; $m = ("$m" -replace '\s+', ' ').Trim(); $ly += "ĐỌC THỬ LỖI ở $($c[0]) ổ ($m)" }
             }
           }
           if ($ly.Count) { $kq += ("$ten`: " + ($ly -join '; ')) }
@@ -87,8 +87,8 @@ public static class TmnDocO {
           else { try { $script:bloPS.Dispose() } catch {} }
           $bloGiay = [math]::Round(((Get-Date) - $script:bloBd).TotalSeconds)
           if ($script:bloTT.loi) { Write-AppLog "loi bao o cung: $($script:bloTT.loi)" }
-          if ($bloKq.Count) { foreach ($bloD in $bloKq) { Write-AppLog "loi o cung: $bloD" }; BLO-Hien $bloKq }
-          elseif (-not $script:bloTT.loi) { if ($script:bloTT.soO -eq 0) { Write-AppLog "loi o cung: khong thay o nao trong may (thieu driver o, hoac o chet/long) | $bloGiay giay" } else { Write-AppLog "o cung doc thu: $($script:bloTT.soO) o, khong thay loi | $bloGiay giay" } }
+          if ($bloKq.Count) { foreach ($bloD in $bloKq) { Write-AppLog "loi o cung: $bloD" }; BLO-Hien $bloKq 'Ổ như thế này thường không định dạng và không cài Windows được. Nên thay ổ hoặc cắm lại ổ rồi thử lại.' }
+          elseif (-not $script:bloTT.loi) { if ($script:bloTT.soO -eq 0) { Write-AppLog "loi o cung: khong thay o nao trong may (thieu driver o, hoac o chet/long) | $bloGiay giay"; BLO-Hien @('KHÔNG THẤY Ổ CỨNG NÀO trong máy.') 'Có thể ổ đã chết hoặc lỏng chân cắm, hoặc bản boot này chưa có driver cho ổ của máy. Chưa thấy ổ thì chưa định dạng và chưa cài Windows được. Thử cắm lại ổ rồi boot lại.' } else { Write-AppLog "o cung doc thu: $($script:bloTT.soO) o, khong thay loi | $bloGiay giay" } }
         } catch { try { $script:bloTm.Stop(); Write-AppLog "loi bao o cung: $($_.Exception.Message)" } catch {} }
       })
     $script:bloTm.Start()
