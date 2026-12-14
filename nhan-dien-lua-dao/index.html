@@ -51,6 +51,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .link{background:none;border:0;color:var(--pri);text-decoration:underline;padding:6px;font-size:14px}
 ul.rules{margin:6px 0 0;padding-left:20px}ul.rules li{margin:4px 0}
 html.in-frame body{min-height:0}
+.seg{border-bottom:2px dashed var(--mut);border-radius:4px;cursor:pointer;padding:3px 1px;line-height:2;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.seg:hover,.seg:focus{background:var(--tile);outline:none}
+.seg.bad{background:rgba(201,50,50,.9);color:#fff;border-bottom:2px solid #c93232}
+.seg.pick{outline:2px solid var(--warn)}
+.sbody{white-space:pre-line;word-break:break-word}
+.spothint{margin:8px 0 0}
 footer{margin-top:20px;text-align:center}footer a{color:var(--pri)}
 </style>
 </head>
@@ -177,7 +183,12 @@ function pickDaily(ds){for(let t=0;t<60;t++){const r=rng(hash(ds)+t),ids=[];let 
 function pickPractice(l){const c=Q.map((q,i)=>i).filter(i=>Q[i].lv===l&&avail(i));const un=c.filter(i=>!S.seen[i]);const r=rng(Date.now());const rest=c.filter(i=>S.seen[i]);return shuffle(un,r).concat(shuffle(rest,r)).slice(0,8)}
 // phiên chơi
 let G=null;
+function segHTML(q){return q.seg.map((x,j)=>`<span class="seg" role="button" tabindex="0" data-j="${j}" onclick="spot(${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();spot(${j})}">${esc(x)}</span>`).join('')}
 function mockHTML(q){const hd=q.h?`<div class="hd">${esc(q.h)}</div>`:'';
+ if(q.seg){const b=`<div class="sbody">${segHTML(q)}</div>`;
+  if(q.k==='call')return `<div class="mock">${hd}<div class="call">${b}</div></div>`;
+  if(q.k==='mail'||q.k==='web')return `<div class="mock">${hd}${q.u?`<div class="url">${esc(q.u)}</div>`:''}<div class="bd">${b}</div></div>`;
+  return `<div class="mock">${hd}<div class="bd"><span class="bub">${b}</span></div></div>`}
  if(q.k==='sms')return `<div class="mock">${hd}<div class="bd"><span class="bub">${esc(q.t)}</span></div></div>`;
  if(q.k==='chat'){return `<div class="mock">${hd}<div class="bd">${q.t.split('\n').map(x=>/^\(/.test(x)||/^Bạn gọi/.test(x)?`<div class="mut" style="margin:6px 0">${esc(x)}</div>`:`<div style="margin:6px 0"><span class="bub">${esc(x)}</span></div>`).join('')}</div></div>`}
  if(q.k==='call')return `<div class="mock">${hd}<div class="call">${esc(q.t)}</div></div>`;
@@ -191,27 +202,33 @@ function ask(){const q=Q[G.ids[G.i]];G.q=q;G.done=false;
  $('#app').innerHTML=`<div class="top"><button class="link" onclick="home()">← Trang chủ</button><span class="pill">${G.mode==='daily'?'Thử thách ngày':'Cấp '+G.lv+' · '+LV[G.lv-1].n}</span></div>
  <div class="card"><div class="top"><b>Câu ${G.i+1}/${G.ids.length}</b><span class="mut">${isNew(G.ids[G.i])?'🆕 Mới · ':''}${KIND[q.k]}</span></div>
  <div class="bar"><i style="width:${G.i/G.ids.length*100}%"></i></div>
- <p style="margin:12px 0 0"><b>Đây là thật hay lừa đảo?</b></p>${mockHTML(q)}
- <div class="vrow"><button class="vbtn real" onclick="verdict(0)">✅ Thật</button><button class="vbtn fake" onclick="verdict(1)">🚩 Lừa đảo</button></div>
+ ${q.seg?`<p style="margin:12px 0 0"><b>🔎 Chạm vào phần đáng ngờ nhất</b></p><p class="mut spothint">Nếu thấy cả tin này đều ổn, chọn "Tin này thật".</p>${mockHTML(q)}
+ <div class="row"><button class="btn alt" onclick="spot(-1)">✅ Tin này thật</button></div>`:`<p style="margin:12px 0 0"><b>Đây là thật hay lừa đảo?</b></p>${mockHTML(q)}
+ <div class="vrow"><button class="vbtn real" onclick="verdict(0)">✅ Thật</button><button class="vbtn fake" onclick="verdict(1)">🚩 Lừa đảo</button></div>`}
  <div id="fb" aria-live="polite"></div></div>`;window.scrollTo(0,0)}
-function verdict(v){if(G.done)return;const q=G.q,ok=(v===q.s);G.done=true;
+function spot(j){if(G.done)return;const q=G.q;
+ document.querySelectorAll('.seg').forEach(e=>{e.onclick=null;e.removeAttribute('tabindex');e.style.cursor='default';const x=+e.dataset.j;if(x===q.bad)e.classList.add('bad');else if(x===j)e.classList.add('pick')});
+ document.querySelectorAll('.row .btn').forEach(b=>b.disabled=true);
+ verdict(j<0?0:1,j===q.bad,true)}
+function verdict(v,okOverride,isSpot){if(G.done)return;const q=G.q,ok=(okOverride===undefined?v===q.s:okOverride);G.done=true;
  const first=!S.seen[G.ids[G.i]];S.seen[G.ids[G.i]]=1;
- track('answer',{level:q.lv,kind:q.k,scam:q.s,correct:ok?1:0,mode:G.mode});
+ track('answer',{level:q.lv,kind:q.k,scam:q.s,correct:ok?1:0,mode:G.mode,qtype:q.seg?'spot':'choose'});
  give('first');
  let gain=0;
  if(ok){S.ok=S.ok||{};S.ok[G.ids[G.i]]=1;S.run++;if(S.run>=10)give('k10');if(q.s)S.caught++;else S.real++;if(S.caught>=20)give('c20');if(S.real>=10)give('r10');if(G.mode==='daily'||first)gain=10;sndOk()}else{S.run=0;sndNo()}
  G.res.push(ok?1:0);G.xp+=gain;if(gain)addXP(gain);save();
  document.querySelectorAll('.vbtn').forEach(b=>b.disabled=true);
- if(ok&&q.s){G.sign=true;signStep(gain)}else explain(ok,gain,null)}
+ if(ok&&q.s&&!q.seg){G.sign=true;signStep(gain)}else explain(ok,gain,null)}
 function signStep(gain){const q=G.q,r=rng(hash(String(G.ids[G.i])+G.ds)),idx=shuffle([0,1,2,3],r);G.idx=idx;G.gain=gain;
  $('#fb').innerHTML=`<div class="fb ok"><b>Đúng, đây là lừa đảo!</b> ${gain?`+${gain} điểm`:''}<p style="margin:8px 0 0">Dấu hiệu rõ nhất là gì? (đúng được thêm 5 điểm)</p>${idx.map((j,n)=>`<button class="opt" data-j="${j}" onclick="sign(${j})">${esc(q.o[j])}</button>`).join('')}</div>`}
 function sign(j){if(!G.sign)return;G.sign=false;const q=G.q,ok=(j===0);document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const x=+b.dataset.j;if(x===0)b.classList.add('ok');else if(x===j)b.classList.add('no')});
  track('sign',{level:q.lv,correct:ok?1:0});let g=0;if(ok&&(G.mode==='daily'||!S.signSeen||!S.signSeen[G.ids[G.i]])){g=5;S.signSeen=S.signSeen||{};S.signSeen[G.ids[G.i]]=1;G.xp+=5;addXP(5);save()}
  setTimeout(()=>explain(true,G.gain,{signOk:ok,g}),500)}
+function sigText(q){return q.seg?'phần được tô đỏ: "'+q.seg[q.bad].trim().replace(/[.!\s]+$/,'')+'"':q.o[0]}
 function explain(ok,gain,sg){const q=G.q;const last=G.i===G.ids.length-1;
  const head=ok?(q.s?'Bạn đã nhận ra dấu hiệu.':'Đúng, đây là tin thật.'):(q.s?'Chưa đúng. Đây là LỪA ĐẢO.':'Chưa đúng. Đây là tin THẬT.');
- const extra=sg?(sg.signOk?` Bạn chọn đúng dấu hiệu${sg.g?' (+5 điểm)':''}.`:' Dấu hiệu đúng là: <b>'+esc(q.o[0])+'</b>.'):'';
- const html=`<div class="fb ${ok?'ok':'no'}" id="exp"><b>${head}</b>${extra}${(!ok&&q.s)?`<p style="margin:8px 0 0"><b>Dấu hiệu:</b> ${esc(q.o[0])}.</p>`:''}<p style="margin:8px 0 0">${esc(q.w)}</p><p style="margin:8px 0 0"><b>Mẹo:</b> ${esc(q.tip)}</p><button class="btn" style="margin-top:12px" onclick="${last?'finish()':'G.i++;ask()'}">${last?'Xem kết quả':'Câu tiếp theo'}</button></div>`;
+ const extra=sg?(sg.signOk?` Bạn chọn đúng dấu hiệu${sg.g?' (+5 điểm)':''}.`:' Dấu hiệu đúng là: <b>'+esc(sigText(q))+'</b>.'):'';
+ const html=`<div class="fb ${ok?'ok':'no'}" id="exp"><b>${head}</b>${extra}${(!ok&&q.s)?`<p style="margin:8px 0 0"><b>Dấu hiệu:</b> ${esc(sigText(q))}.</p>`:''}<p style="margin:8px 0 0">${esc(q.w)}</p><p style="margin:8px 0 0"><b>Mẹo:</b> ${esc(q.tip)}</p><button class="btn" style="margin-top:12px" onclick="${last?'finish()':'G.i++;ask()'}">${last?'Xem kết quả':'Câu tiếp theo'}</button></div>`;
  if(sg)$('#fb').insertAdjacentHTML('beforeend',html);else $('#fb').innerHTML=html;
  const b=document.querySelector('#exp .btn');if(b)b.focus({preventScroll:true});$('#exp').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function finish(){const sc=G.res.reduce((a,b)=>a+b,0);
@@ -264,7 +281,7 @@ function home(){clearTimeout(tm);G=null;
 function badges(){$('#app').innerHTML=`<div class="top"><button class="link" onclick="home()">← Trang chủ</button></div><div class="card"><h2>Huy hiệu</h2><div class="bg">${BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?'':'off'}"><span class="e">${b[1]}</span><b>${b[2]}</b><br><span class="mut">${b[3]}</span></div>`).join('')}</div></div>`;window.scrollTo(0,0)}
 try{const m=localStorage.getItem('gld_theme');if(m)document.documentElement.dataset.theme=m}catch(e){}
 load();track('open');home();
-try{fetch('noi-dung.json',{cache:'no-cache'}).then(x=>x.ok?x.json():[]).then(a=>{if(!Array.isArray(a)||!a.length)return;let n=0;a.forEach(q=>{if(q&&q.k&&q.lv>=1&&q.lv<=5&&q.t&&q.w&&q.tip&&(q.s?(Array.isArray(q.o)&&q.o.length===4):true)){Q.push(q);n++}});if(n&&!G)home()}).catch(()=>{})}catch(e){}
+try{fetch('noi-dung.json',{cache:'no-cache'}).then(x=>x.ok?x.json():[]).then(a=>{if(!Array.isArray(a)||!a.length)return;let n=0;a.forEach(q=>{if(q&&q.k&&q.lv>=1&&q.lv<=5&&q.t&&q.w&&q.tip&&(q.seg?(Array.isArray(q.seg)&&q.seg.length>=2&&q.seg.every(x=>typeof x==='string')&&Number.isInteger(q.bad)&&q.bad<q.seg.length&&(q.s?q.bad>=0:q.bad===-1)):(q.s?(Array.isArray(q.o)&&q.o.length===4):true))){Q.push(q);n++}});if(n&&!G)home()}).catch(()=>{})}catch(e){}
 try{if(window.parent!==window)document.documentElement.classList.add("in-frame")}catch(e){}
 function reportH(){try{if(window.parent!==window)window.parent.postMessage({type:"game-height",game:"nhan-dien-lua-dao",height:document.body.offsetHeight},"*")}catch(e){}}
 addEventListener("load",reportH);addEventListener("resize",reportH);try{new ResizeObserver(reportH).observe(document.body)}catch(e){}
