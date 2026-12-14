@@ -20,7 +20,8 @@
  ],
  "capnhat/gui-nhat-ky.ps1": [
   "d842a88e",
-  "ace8138d"
+  "ace8138d",
+  "67eeae4f"
  ],
  "capnhat/updater.ps1": [
   "9485c32b",
@@ -75,5 +76,9 @@
  ],
  "tools/mo-rong/25-dung-hinh.ps1": [
   "df9aa017"
+ ],
+ "desktop/tmn-bang-may.ps1": [
+  "5efddc2c",
+  "2928b7d1"
  ]
 }

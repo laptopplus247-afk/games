@@ -50,7 +50,7 @@ try {
     $dong = @(Get-Content -LiteralPath $t.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
     $k = $t.Name; $tu = [int]$cur[$k]; if ($tu -gt $dong.Count) { $tu = 0 }; if (-not $cur.ContainsKey($k) -and $dong.Count -gt 45) { $tu = $dong.Count - 45 }   # 06/12: tep chua gui bao gio thi chi lay 45 dong cuoi (3 tin)
     while ($tu -lt $dong.Count) {
-      if ($guiDuoc -ge 20) { $dung = $true; break }
+      # 14/12 (sep: gui nhat ky khong gioi han): bo tran 20 tin moi lan mo app
       $lo = New-Object System.Collections.ArrayList; $j = $tu; $bytes = 600
       while ($j -lt $dong.Count -and $lo.Count -lt 15) { $s = Sach $dong[$j]; $j++; if (-not $s.Trim()) { continue }; $b = [Text.Encoding]::UTF8.GetByteCount($s) + 8; if ($bytes + $b -gt 7000 -and $lo.Count) { $j--; break }; [void]$lo.Add($s); $bytes += $b }
       if (-not $lo.Count) { $tu = $j; $cur[$k] = $tu; continue }

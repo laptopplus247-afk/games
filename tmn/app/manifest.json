@@ -1,6 +1,6 @@
 {
- "build": "c1214-1202",
- "seq": 202612141202,
+ "build": "c1214-1409",
+ "seq": 202612141409,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -26,12 +26,12 @@
   },
   {
    "p": "capnhat/gui-nhat-ky.ps1",
-   "sha": "ace8138df486839668e71c4cf77181996caf94be1744d63d39efedf9ebe35503",
-   "size": 6504,
+   "sha": "67eeae4f71e4a3a908c1e24ad6bd274818db586c17ab6cf1d03fd3b1b646df23",
+   "size": 6531,
    "old": [
-    "d842a88e"
-   ],
-   "d": "1h93v96WRVbiNsM0MeRM3S_qmwZA70zWd"
+    "d842a88e",
+    "ace8138d"
+   ]
   },
   {
    "p": "capnhat/updater.ps1",
@@ -41,6 +41,14 @@
     "9485c32b"
    ],
    "d": "1oWm14lwSA_uUo1jd5LXobbeVnOtHzW6H"
+  },
+  {
+   "p": "desktop/tmn-bang-may.ps1",
+   "sha": "2928b7d18743155cbc2c621b259d80ebd8df6012498462a5c9c00c8e48f86d0f",
+   "size": 17359,
+   "old": [
+    "5efddc2c"
+   ]
   },
   {
    "p": "lib/pci-display.csv",
