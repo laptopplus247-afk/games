@@ -52,9 +52,10 @@ function DDO-Chay($ddoO, [bool]$ddoGpt, [int]$ddoGB1, [string]$ddoNhan) {
   Set-Content -LiteralPath $ddoS -Value $ddoL -Encoding ASCII
   Write-AppLog ("dinh dang o: bat dau | o $($ddoO.n) $($ddoO.model) $($ddoO.gb) GB $($ddoO.kieu) | $(if ($ddoGpt) { 'GPT' } else { 'MBR' }) | $(if ($ddoGB1 -gt 0) { "2 phan vung, dau $ddoGB1 GB" } else { '1 phan vung' })")
   $ddoPr = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\diskpart.exe') -ArgumentList '/s', "`"$ddoS`"" -WindowStyle Hidden -PassThru -RedirectStandardOutput $ddoR
+  $null = $ddoPr.Handle   # giu Handle, khong thi ExitCode rong tren PS 5.1
   $ddoT0 = Get-Date
   while (-not $ddoPr.HasExited) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 150; if (((Get-Date) - $ddoT0).TotalSeconds -gt 300) { try { $ddoPr.Kill() } catch {}; Write-AppLog 'loi dinh dang o: qua 5 phut, da dung diskpart'; return 'LỖI: diskpart chạy quá 5 phút, đã dừng. Kiểm tra lại ổ cứng.' } }
-  $ddoMa = $ddoPr.ExitCode
+  try { $ddoPr.WaitForExit() } catch {}; $ddoMa = $ddoPr.ExitCode
   $ddoKq = ''; try { $ddoKq = (Get-Content -LiteralPath $ddoR -ErrorAction Stop | Where-Object { "$_".Trim() }) -join ' | ' } catch {}
   Remove-Item -LiteralPath $ddoS -Force -ErrorAction SilentlyContinue
   # kiem ket qua that: phai co phan vung NTFS tren o do
@@ -69,7 +70,7 @@ function DDO-Mo {
   $script:ddoDs = @(); try { $script:ddoDs = @(DDO-DanhSach) } catch { Write-AppLog "loi dinh dang o: doc danh sach o: $($_.Exception.Message)"; Msg 'Chưa đọc được danh sách ổ cứng của máy.'; return }
   if (-not $script:ddoDs.Count) { Msg "Không thấy ổ cứng nào trong máy để định dạng.`r`n(USB boot, thẻ nhớ và ổ cắm ngoài không hiện ở đây.)`r`nMáy không nhận ổ: kiểm tra chế độ RAID/VMD trong BIOS."; return }
   $script:ddoF = New-Object Windows.Forms.Form; $script:ddoF.Text = 'Định dạng ổ cứng'; $script:ddoF.StartPosition = 'CenterParent'; $script:ddoF.FormBorderStyle = 'FixedDialog'; $script:ddoF.MaximizeBox = $false; $script:ddoF.MinimizeBox = $false
-  $script:ddoF.Font = New-Object Drawing.Font('Segoe UI', 10); $script:ddoF.ClientSize = New-Object Drawing.Size(640, 430)
+  $script:ddoF.Font = New-Object Drawing.Font('Segoe UI', 10); $script:ddoF.ClientSize = New-Object Drawing.Size(640, 500)
   $script:ddoC1 = New-Object Windows.Forms.Label; $script:ddoC1.Text = 'Chọn ổ cứng TRONG MÁY cần định dạng (USB boot, thẻ nhớ, ổ cắm ngoài không hiện ở đây):'; $script:ddoC1.SetBounds(16, 12, 610, 22)
   $script:ddoLb = New-Object Windows.Forms.ListBox; $script:ddoLb.SetBounds(16, 38, 608, 130); $script:ddoLb.IntegralHeight = $false
   foreach ($script:ddoO in $script:ddoDs) { [void]$script:ddoLb.Items.Add("Ổ $($script:ddoO.n)  ·  $($script:ddoO.model)  ·  $($script:ddoO.gb) GB  ·  $($script:ddoO.kieu)  ·  $($script:ddoO.tt)") }
@@ -88,9 +89,9 @@ function DDO-Mo {
   $script:ddoC2 = New-Object Windows.Forms.Label; $script:ddoC2.Text = 'Tên ổ (không dấu):'; $script:ddoC2.SetBounds(16, 276, 140, 22)
   $script:ddoTb = New-Object Windows.Forms.TextBox; $script:ddoTb.Text = 'Windows'; $script:ddoTb.MaxLength = 30; $script:ddoTb.SetBounds(160, 273, 200, 26)
   $script:ddoCb = New-Object Windows.Forms.Label; $script:ddoCb.Text = 'Định dạng là XOÁ SẠCH toàn bộ dữ liệu trên ổ được chọn, không lấy lại được. Khách còn dữ liệu thì sao chép ra trước.'; $script:ddoCb.ForeColor = [Drawing.Color]::FromArgb(200, 30, 30); $script:ddoCb.SetBounds(16, 310, 608, 44)
-  $script:ddoKq = New-Object Windows.Forms.Label; $script:ddoKq.Text = ''; $script:ddoKq.SetBounds(16, 356, 420, 64)
-  $script:ddoBt = New-Object Windows.Forms.Button; $script:ddoBt.Text = 'Định dạng'; $script:ddoBt.SetBounds(444, 380, 90, 34)
-  $script:ddoBd = New-Object Windows.Forms.Button; $script:ddoBd.Text = 'Đóng'; $script:ddoBd.SetBounds(540, 380, 84, 34); $script:ddoBd.Add_Click({ $script:ddoF.Close() })
+  $script:ddoKq = New-Object Windows.Forms.Label; $script:ddoKq.Text = ''; $script:ddoKq.SetBounds(16, 356, 608, 96)
+  $script:ddoBt = New-Object Windows.Forms.Button; $script:ddoBt.Text = 'Định dạng'; $script:ddoBt.SetBounds(444, 456, 90, 34)
+  $script:ddoBd = New-Object Windows.Forms.Button; $script:ddoBd.Text = 'Đóng'; $script:ddoBd.SetBounds(540, 456, 84, 34); $script:ddoBd.Add_Click({ $script:ddoF.Close() })
   $script:ddoBt.Add_Click({
       try {
         if ($script:ddoLb.SelectedIndex -lt 0) { Msg 'Chưa chọn ổ cần định dạng.'; return }
@@ -105,6 +106,7 @@ function DDO-Mo {
         $script:ddoBt.Enabled = $false; $script:ddoBd.Enabled = $false; $script:ddoLb.Enabled = $false; $script:ddoKq.Text = 'Đang định dạng, chờ chút...'; $script:ddoF.Refresh()
         $script:ddoTra = DDO-Chay $script:ddoO ([bool]$script:ddoRG.Checked) $script:ddoGB1 $script:ddoTb.Text
         $script:ddoKq.Text = $script:ddoTra
+        try { $script:ddoDs = @(DDO-DanhSach); $script:ddoLb.Items.Clear(); foreach ($script:ddoO in $script:ddoDs) { [void]$script:ddoLb.Items.Add("Ổ $($script:ddoO.n)  ·  $($script:ddoO.model)  ·  $($script:ddoO.gb) GB  ·  $($script:ddoO.kieu)  ·  $($script:ddoO.tt)") } } catch {}
         if ("$script:ddoTra" -like 'XONG*') { $script:ddoKq.ForeColor = [Drawing.Color]::FromArgb(20, 130, 60) } else { $script:ddoKq.ForeColor = [Drawing.Color]::FromArgb(200, 30, 30) }
       } catch { Write-AppLog "loi dinh dang o: $($_.Exception.Message)"; $script:ddoKq.Text = 'LỖI: ' + $_.Exception.Message }
       finally { $script:ddoBd.Enabled = $true; $script:ddoBt.Enabled = $true; $script:ddoLb.Enabled = $true }
