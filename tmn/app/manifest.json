@@ -1,6 +1,6 @@
 {
- "build": "c1214-1100",
- "seq": 202612141100,
+ "build": "c1214-1133",
+ "seq": 202612141133,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -36,6 +36,14 @@
     "9485c32b"
    ],
    "d": "1oWm14lwSA_uUo1jd5LXobbeVnOtHzW6H"
+  },
+  {
+   "p": "lib/pci-display.csv",
+   "sha": "3e9ec35fd60dd5403450c430803e56a8048724e4969b8564ed0de4ef900c1952",
+   "size": 91407,
+   "old": [
+    "14c6bbe1"
+   ]
   },
   {
    "p": "phan-mem/kho.json",
