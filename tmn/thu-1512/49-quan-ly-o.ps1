@@ -338,7 +338,7 @@ function QLO-ApDung {
   $qloXong = 0; $qloLoi = ''
   try {
     foreach ($qloT in @($script:qloCho)) {
-      $script:qloTt.Text = "Đang làm $($qloXong + 1)/$qloSo: $($qloT.ten) ..."; [Windows.Forms.Application]::DoEvents()
+      $script:qloTt.Text = "Đang làm $($qloXong + 1)/${qloSo}: $($qloT.ten) ..."; [Windows.Forms.Application]::DoEvents()
       Write-AppLog "quan ly o: bat dau | $($qloT.loai) | o $($qloT.o)"
       $qloKq = ''; try { $qloKq = QLO-Lam $qloT } catch { $qloKq = $_.Exception.Message }
       if ($qloKq) { $qloLoi = "Thao tác $($qloXong + 1) ($($qloT.ten)) KHÔNG làm được: $qloKq"; Write-AppLog "loi quan ly o: $($qloT.loai) o $($qloT.o): $qloKq"; break }
