@@ -420,7 +420,9 @@ function QLO-Mo {
 if ($script:InPE) {
   try {
     if (-not (Get-Command DDO-DanhSach -ErrorAction SilentlyContinue)) { throw 'thieu tep 45-dinh-dang-o' }
-    $bQuanLyO = Btn 'Quản lý ổ' 110; $bar.Controls.Add($bQuanLyO)
+    # sep 15/12 11:38: khong them nut len hang tren -> dua vao menu Tien ich; app khong co menu do thi moi dung nut
+    $bQuanLyO = $null; try { if ($cmT -is [Windows.Forms.ContextMenuStrip]) { $bQuanLyO = $cmT.Items.Add('Quản lý ổ (chia, định dạng, đổi cỡ)') } } catch { $bQuanLyO = $null }
+    if (-not $bQuanLyO) { $bQuanLyO = Btn 'Quản lý ổ' 110; $bar.Controls.Add($bQuanLyO) }
     $bQuanLyO.Add_Click({ try { QLO-Mo } catch { Write-AppLog "loi quan ly o: mo man: $($_.Exception.Message)"; Msg "Chưa mở được màn Quản lý ổ: $($_.Exception.Message)" } })
   } catch { try { Write-AppLog "loi quan ly o: them nut: $($_.Exception.Message)" } catch {} }
 }
