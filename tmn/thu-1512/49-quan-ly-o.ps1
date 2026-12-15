@@ -86,7 +86,7 @@ function QLO-VeLai {
       $qloI = New-Object Windows.Forms.ListViewItem("    $(QLO-Ten $qloP)$(if ($qloP.cho) { "  ($($qloP.cho))" } else { '' })")
       [void]$qloI.SubItems.Add((QLO-Co $qloP.size))
       [void]$qloI.SubItems.Add($(if ($qloP.dung -ge 0) { QLO-Co $qloP.dung } else { '—' }))
-      [void]$qloI.SubItems.Add($(if ($qloP.gap) { QLO-Co $qloP.size } elseif ($qloP.dung -ge 0) { QLO-Co ([math]::Max(0, $qloP.size - $qloP.dung)) } else { '—' }))
+      [void]$qloI.SubItems.Add($(if ($qloP.gap) { QLO-Co $qloP.size } elseif ($qloP.dung -ge 0) { QLO-Co ([math]::Max([long]0, [long]($qloP.size - $qloP.dung))) } else { '—' }))
       [void]$qloI.SubItems.Add($(if ($qloP.fs) { $qloP.fs } else { '—' }))
       [void]$qloI.SubItems.Add($qloP.loai)
       $qloI.Tag = @{ o = $qloO.n; off = [long]$qloP.off }
@@ -146,18 +146,19 @@ function QLO-Ve($qloG) {
 function QLO-Hoi([string]$qloTd, [string]$qloMt, $qloO2) {
   # hop hoi nho: $qloO2 = mang @{k;t;kind='so'|'chon'|'chu';val;min;max;items}; tra ve hashtable hoac $null
   $qloF = New-Object Windows.Forms.Form; $qloF.Text = $qloTd; $qloF.StartPosition = 'CenterParent'; $qloF.FormBorderStyle = 'FixedDialog'; $qloF.MaximizeBox = $false; $qloF.MinimizeBox = $false
-  $qloF.BackColor = [Drawing.Color]::White; $qloF.Font = $script:qloFs; $qloF.ClientSize = New-Object Drawing.Size(440, (110 + 34 * @($qloO2).Count + 40))
-  $qloL = New-Object Windows.Forms.Label; $qloL.Text = $qloMt; $qloL.SetBounds(16, 12, 408, 56); $qloF.Controls.Add($qloL)
-  $qloY = 74; $qloC = @{}
+  $qloF.BackColor = [Drawing.Color]::White; $qloF.Font = $script:qloFs; $qloCaoMt = 56; try { $qloCaoMt = [math]::Max(56, [Windows.Forms.TextRenderer]::MeasureText($qloMt, $script:qloFs, (New-Object Drawing.Size(488, 2000)), [Windows.Forms.TextFormatFlags]::WordBreak).Height + 8) } catch {}
+  $qloF.ClientSize = New-Object Drawing.Size(520, (54 + $qloCaoMt + 34 * @($qloO2).Count + 40))
+  $qloL = New-Object Windows.Forms.Label; $qloL.Text = $qloMt; $qloL.SetBounds(16, 12, 488, $qloCaoMt); $qloF.Controls.Add($qloL)
+  $qloY = 18 + $qloCaoMt; $qloC = @{}
   foreach ($qloX in @($qloO2)) {
     $qloL = New-Object Windows.Forms.Label; $qloL.Text = $qloX.t; $qloL.SetBounds(16, ($qloY + 3), 190, 22); $qloF.Controls.Add($qloL)
     if ($qloX.kind -eq 'so') { $qloI = New-Object Windows.Forms.NumericUpDown; $qloI.DecimalPlaces = 1; $qloI.Increment = 1; $qloI.Minimum = [decimal]$qloX.min; $qloI.Maximum = [decimal]$qloX.max; $qloI.Value = [decimal][math]::Min([math]::Max([double]$qloX.val, [double]$qloX.min), [double]$qloX.max) }
     elseif ($qloX.kind -eq 'chon') { $qloI = New-Object Windows.Forms.ComboBox; $qloI.DropDownStyle = 'DropDownList'; foreach ($qloM in @($qloX.items)) { [void]$qloI.Items.Add("$qloM") }; $qloI.SelectedItem = "$($qloX.val)"; if ($qloI.SelectedIndex -lt 0 -and $qloI.Items.Count) { $qloI.SelectedIndex = 0 } }
     else { $qloI = New-Object Windows.Forms.TextBox; $qloI.MaxLength = 30; $qloI.Text = "$($qloX.val)" }
-    $qloI.SetBounds(210, $qloY, 214, 24); $qloF.Controls.Add($qloI); $qloC[$qloX.k] = $qloI; $qloY += 34
+    $qloI.SetBounds(210, $qloY, 294, 24); $qloF.Controls.Add($qloI); $qloC[$qloX.k] = $qloI; $qloY += 34
   }
-  $qloBo = New-Object Windows.Forms.Button; $qloBo.Text = 'Thêm vào hàng chờ'; $qloBo.SetBounds(180, ($qloY + 14), 150, 32); $qloBo.DialogResult = 'OK'; $qloF.Controls.Add($qloBo); $qloF.AcceptButton = $qloBo
-  $qloBh = New-Object Windows.Forms.Button; $qloBh.Text = 'Thôi'; $qloBh.SetBounds(340, ($qloY + 14), 84, 32); $qloBh.DialogResult = 'Cancel'; $qloF.Controls.Add($qloBh); $qloF.CancelButton = $qloBh
+  $qloBo = New-Object Windows.Forms.Button; $qloBo.Text = 'Thêm vào hàng chờ'; $qloBo.SetBounds(246, ($qloY + 14), 164, 32); $qloBo.DialogResult = 'OK'; $qloF.Controls.Add($qloBo); $qloF.AcceptButton = $qloBo
+  $qloBh = New-Object Windows.Forms.Button; $qloBh.Text = 'Thôi'; $qloBh.SetBounds(420, ($qloY + 14), 84, 32); $qloBh.DialogResult = 'Cancel'; $qloF.Controls.Add($qloBh); $qloF.CancelButton = $qloBh
   try {
     if ($qloF.ShowDialog($script:qloF) -ne 'OK') { return $null }
     $qloKq = @{}
@@ -202,7 +203,7 @@ function QLO-Tao {
     @{ k = 'nhan'; t = 'Nhãn (không dấu)'; kind = 'chu'; val = 'Du lieu' },
     @{ k = 'chu'; t = 'Chữ ổ'; kind = 'chon'; items = @(QLO-ChuTrong); val = 'Tự chọn' })
   if (-not $qloH) { return }
-  $qloMb = [int][math]::Min($qloMax, [math]::Round($qloH.gb * 1024)); if ($qloH.gb -ge $qloMaxG) { $qloMb = [int]$qloMax }
+  $qloMb = [int][math]::Min([double]$qloMax, [double][math]::Round($qloH.gb * 1024)); if ($qloH.gb -ge $qloMaxG) { $qloMb = [int]$qloMax }
   if ($qloH.fs -eq 'FAT32' -and $qloMb -gt 32768) { Msg 'FAT32 chỉ tạo được tới 32 GB. Chọn NTFS hoặc exFAT.'; return }
   $qloNh = QLO-Nhan $qloH.nhan 'Du lieu'; if ($qloH.fs -eq 'FAT32' -and $qloNh.Length -gt 11) { $qloNh = $qloNh.Substring(0, 11) }
   $qloCh = $(if ($qloH.chu -eq 'Tự chọn') { '' } else { $qloH.chu })
@@ -224,12 +225,12 @@ function QLO-CoNoi {
   if ($qloP.cho) { Msg 'Phân vùng này đã có thao tác trong hàng chờ. Bấm Áp dụng trước rồi đổi cỡ.'; return }
   # cho trong ngay sau phan vung
   $qloSau = 0L; $qloThay = $false; foreach ($qloX in $qloC.o.pv) { if ($qloThay) { if ($qloX.gap) { $qloSau = [long]$qloX.size }; break }; if ($qloX.off -eq $qloP.off) { $qloThay = $true } }
-  $qloNay = [math]::Floor($qloP.size / 1MB); $qloMin = [math]::Ceiling(([math]::Max(0, $qloP.dung) + 1GB) / 1MB); if ($qloMin -gt $qloNay) { $qloMin = $qloNay }
-  $qloMax = $qloNay + [math]::Max(0, [math]::Floor($qloSau / 1MB) - 1)
+  $qloNay = [math]::Floor($qloP.size / 1MB); $qloMin = [math]::Ceiling(([math]::Max([long]0, [long]$qloP.dung) + 1GB) / 1MB); if ($qloMin -gt $qloNay) { $qloMin = $qloNay }
+  $qloMax = $qloNay + [math]::Max([double]0, [double]([math]::Floor($qloSau / 1MB) - 1))
   if ($qloMin -ge $qloMax) { Msg 'Phân vùng này gần đầy và phía sau không có chỗ chưa chia, nên không thu nhỏ hay nới rộng được.'; return }
   $qloMinG = [math]::Ceiling($qloMin / 1024 * 10) / 10; $qloMaxG = [math]::Floor($qloMax / 1024 * 10) / 10; $qloNayG = [math]::Round($qloNay / 1024, 1)
   if ($qloMinG -gt $qloMaxG) { Msg 'Khoảng đổi cỡ quá hẹp (dưới 0,1 GB).'; return }
-  $qloH = QLO-Hoi 'Thu nhỏ / Nới rộng' "$(QLO-Ten $qloP) đang $(QLO-Co $qloP.size), đã dùng $(QLO-Co ([math]::Max(0, $qloP.dung))).`r`nGõ cỡ mới: nhỏ nhất $qloMinG GB, lớn nhất $qloMaxG GB. Dữ liệu giữ nguyên.`r`nNới rộng chỉ lấy được chỗ chưa chia nằm ngay phía sau." @(
+  $qloH = QLO-Hoi 'Thu nhỏ / Nới rộng' "$(QLO-Ten $qloP) đang $(QLO-Co $qloP.size), đã dùng $(QLO-Co ([math]::Max([long]0, [long]$qloP.dung))).`r`nGõ cỡ mới: nhỏ nhất $qloMinG GB, lớn nhất $qloMaxG GB. Dữ liệu giữ nguyên.`r`nNới rộng chỉ lấy được chỗ chưa chia nằm ngay phía sau." @(
     @{ k = 'gb'; t = 'Cỡ mới (GB)'; kind = 'so'; min = $qloMinG; max = $qloMaxG; val = $qloNayG })
   if (-not $qloH) { return }
   $qloMb = [int][math]::Round($qloH.gb * 1024); if ($qloH.gb -ge $qloMaxG) { $qloMb = [int]$qloMax }
@@ -307,7 +308,7 @@ function QLO-Lam($qloT) {
     $qloGp = @($qloOt.pv | Where-Object { $_.gap } | Sort-Object { [math]::Abs($_.off - $qloT.off) }) | Select-Object -First 1
     if (-not $qloGp -or [math]::Abs($qloGp.off - $qloT.off) -gt 256MB) { return 'không tìm thấy chỗ chưa chia ở vị trí đã chọn (ổ đã đổi?)' }
     $qloOf = [long]([math]::Ceiling($qloGp.off / 1MB) * 1MB); $qloMx = [int]([math]::Floor(($qloGp.off + $qloGp.size - $qloOf) / 1MB) - 1)
-    $qloMbT = [int][math]::Min($qloT.mb, $qloMx); if ($qloMbT -lt 32) { return 'chỗ chưa chia thật quá nhỏ' }
+    $qloMbT = [int][math]::Min([double]$qloT.mb, [double]$qloMx); if ($qloMbT -lt 32) { return 'chỗ chưa chia thật quá nhỏ' }
     $qloD += "create partition primary size=$qloMbT offset=$([long]($qloOf / 1KB))"
     $qloD += "format quick fs=$($qloT.fs.ToLower()) label=`"$($qloT.nhan)`""; $qloD += $(if ($qloT.chu) { "assign letter=$($qloT.chu)" } else { 'assign' })
   } else {
@@ -409,7 +410,7 @@ function QLO-Mo {
   $script:qloVe.Add_MouseDown({ param($qloS, $qloE) try { foreach ($qloX in $script:qloO2) { if ($qloX.r.Contains($qloE.X, $qloE.Y)) { $script:qloChon = @{ o = $qloX.o; off = [long]$qloX.off }; QLO-VeLai; break } } } catch {} })
   # chan trang
   $script:qloTt = New-Object Windows.Forms.Label; $script:qloTt.SetBounds(12, ($qloH - 28), ($qloW - 430), 22); $script:qloTt.ForeColor = QLO-Mau 27 31 36; $script:qloF.Controls.Add($script:qloTt)
-  $qloGc = New-Object Windows.Forms.Label; $qloGc.Text = 'Chưa ghi gì vào ổ cho tới khi bấm Áp dụng · USB boot và ổ cắm ngoài được ẩn'; $qloGc.TextAlign = 'MiddleRight'; $qloGc.ForeColor = QLO-Mau 106 114 125; $qloGc.SetBounds(($qloW - 420), ($qloH - 28), 410, 22); $script:qloF.Controls.Add($qloGc)
+  $qloGc = New-Object Windows.Forms.Label; $qloGc.Text = 'Chưa ghi gì vào ổ cho tới khi bấm Áp dụng'; $qloGc.AutoEllipsis = $true; $qloGc.TextAlign = 'MiddleRight'; $qloGc.ForeColor = QLO-Mau 106 114 125; $qloGc.SetBounds(($qloW - 420), ($qloH - 28), 410, 22); $script:qloF.Controls.Add($qloGc)
   $script:qloF.Add_FormClosing({ param($qloS, $qloE) try { if (-not $script:qloKhung.Enabled) { $qloE.Cancel = $true; return }; if ($script:qloCho.Count -and [TmnBox]::Show('Còn thao tác chờ chưa Áp dụng. Đóng thì bỏ hết, ổ không đổi gì. Đóng?', 'Quản lý ổ', 'YesNo', 'Warning') -ne 'Yes') { $qloE.Cancel = $true } } catch {} })
   QLO-VeLai
   if (-not @($script:qloThat).Count) { $script:qloTt.Text = 'KHÔNG THẤY Ổ CỨNG NÀO trong máy (USB boot và ổ cắm ngoài không tính).' }
