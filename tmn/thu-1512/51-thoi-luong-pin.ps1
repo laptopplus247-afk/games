@@ -134,6 +134,18 @@ try {
   $script:tlpHang.Add_Paint({ param($tlpS, $tlpE) & $script:tlpKhop; try { if ($script:tlpTen -and $script:tlpTen.ForeColor.ToArgb() -ne $script:tlpMn.ForeColor.ToArgb()) { $script:tlpTen.ForeColor = $script:tlpMn.ForeColor }; if ($tlpS.BackColor.ToArgb() -ne $script:tlpMoc.BackColor.ToArgb()) { $tlpS.BackColor = $script:tlpMoc.BackColor } } catch {}; try { $tlpIn = Get-TmnIconName $tlpS.AccessibleName; if ($tlpIn) { Draw-TmnIcon $tlpE.Graphics $tlpIn $script:tlpIx ([int](($tlpS.ClientSize.Height - $script:tlpIc) / 2)) $script:tlpIc $TH.cyan } } catch {} })
   $tlpTen = New-Object Windows.Forms.Label; $tlpTen.Text = 'Thời lượng pin (3 mức)'; $tlpTen.Font = $tlpMn.Font; $tlpTen.ForeColor = $tlpMn.ForeColor; $tlpTen.AutoEllipsis = $true; $tlpTen.TextAlign = 'MiddleLeft'; $tlpTen.Location = $tlpMn.Location; $tlpTen.Size = $tlpMn.Size; $script:tlpHang.Controls.Add($tlpTen); $script:tlpTen = $tlpTen
   $tlpNut = New-Object Windows.Forms.Button; $tlpNut.Text = "$($tlpMb.Text)"; $tlpNut.Font = $tlpMb.Font; $tlpNut.FlatStyle = $tlpMb.FlatStyle; $tlpNut.BackColor = $tlpMb.BackColor; $tlpNut.ForeColor = $tlpMb.ForeColor; $tlpNut.Location = $tlpMb.Location; $tlpNut.Size = $tlpMb.Size; $script:tlpHang.Controls.Add($tlpNut); $script:tlpNut = $tlpNut; $script:tlpMb = $tlpMb
+  # v6: trong boot nut do duoc VE RIENG (su kien Paint gan vao nut), khong nam o BackColor -> gan lai dung ham ve cua nut mau cho nut moi
+  try {
+    $tlpCo = [Reflection.BindingFlags]'NonPublic,Instance,Static,Public'
+    $tlpEv = [ComponentModel.Component].GetProperty('Events', $tlpCo).GetValue($tlpMb, $null)
+    $tlpSoVe = 0
+    foreach ($tlpTenSk in @('EventPaint', 'EventMouseEnter', 'EventMouseLeave', 'EventEnabled')) {
+      $tlpFi = [Windows.Forms.Control].GetField($tlpTenSk, $tlpCo); if (-not $tlpFi) { continue }
+      $tlpDl = $tlpEv[$tlpFi.GetValue($null)]; if (-not $tlpDl) { continue }
+      switch ($tlpTenSk) { 'EventPaint' { $tlpNut.add_Paint([Windows.Forms.PaintEventHandler]$tlpDl); $tlpSoVe++ } 'EventMouseEnter' { $tlpNut.add_MouseEnter([EventHandler]$tlpDl) } 'EventMouseLeave' { $tlpNut.add_MouseLeave([EventHandler]$tlpDl) } 'EventEnabled' { $tlpNut.add_EnabledChanged([EventHandler]$tlpDl) } }
+    }
+    if ("$($tlpMb.Tag)" -eq 'red' -or $tlpSoVe) { } ; Write-AppLog "thoi luong pin: nut mau | ham ve $tlpSoVe | nen $($tlpMb.BackColor.Name) | chu $($tlpMb.ForeColor.Name) | kieu $($tlpMb.FlatStyle) | vien $($tlpMb.FlatAppearance.BorderSize) | loai $($tlpMb.GetType().Name) | UseVisualStyleBackColor $($tlpMb.UseVisualStyleBackColor)"
+  } catch { try { Write-AppLog "thoi luong pin: nut mau: khong chep duoc ham ve: $($_.Exception.Message)" } catch {} }
   $script:tlpDg = New-Object Windows.Forms.Label; $script:tlpDg.Text = 'Chưa test'; $script:tlpDg.Font = $tlpMt.Font; $script:tlpDg.ForeColor = [Drawing.Color]::DimGray; $script:tlpDg.AutoEllipsis = $true; $script:tlpDg.TextAlign = 'MiddleLeft'; $script:tlpDg.Location = $tlpMt.Location; $script:tlpDg.Size = $tlpMt.Size; $script:tlpHang.Controls.Add($script:tlpDg)
   try { $script:TT.SetToolTip($tlpTen, 'Rút sạc, chọn mức Nhẹ / Vừa / Nặng: app tự tạo tải, đo pin tụt thật rồi tính số giờ dùng khi sạc đầy.') } catch {}
   $deepPanel.Controls.Add($script:tlpHang); $deepPanel.Controls.SetChildIndex($script:tlpHang, $deepPanel.Controls.GetChildIndex($tlpMoc) + 1)
