@@ -34,13 +34,19 @@ function SLW-OWin {
 }
 function SLW-NoiLuu($slwBoL) {
   # noi luu tep sao luu: moi phan vung NTFS/exFAT co chu o, tru X: va o Windows dang chup
-  $slwOut = @()
+  # v2: bo phan vung nam tren chinh o dang chup; phan vung cua USB boot xep cuoi, co ghi chu, khong chon san
+  $slwOut = @(); $slwUsb = @(); $slwBootN = @(DDO-OBoot); $slwNguon = -1
+  try { if ("$slwBoL") { $slwNguon = [int](Get-Partition -DriveLetter "$slwBoL" -ErrorAction Stop).DiskNumber } } catch {}
   foreach ($slwV in @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and "$($_.DriveLetter)" -match '[A-W]' -and "$($_.FileSystem)" -in 'NTFS', 'exFAT' })) {
     if ("$($slwV.DriveLetter)" -eq "$slwBoL" -or "$($slwV.DriveLetter):" -eq "$env:SystemDrive") { continue }
     if ($slwV.SizeRemaining -lt 4GB) { continue }
-    $slwOut += [pscustomobject]@{ l = "$($slwV.DriveLetter)"; trong = [long]$slwV.SizeRemaining; ten = "$($slwV.DriveLetter): $(if ($slwV.FileSystemLabel) { $slwV.FileSystemLabel } else { 'không tên' }) · còn trống $([math]::Round($slwV.SizeRemaining / 1GB)) GB" }
+    $slwDn = -2; try { $slwDn = [int](Get-Partition -DriveLetter "$($slwV.DriveLetter)" -ErrorAction Stop).DiskNumber } catch {}
+    if ($slwDn -eq $slwNguon) { continue }
+    $slwLaUsb = ($slwBootN -contains $slwDn)
+    $slwMuc = [pscustomobject]@{ l = "$($slwV.DriveLetter)"; trong = [long]$slwV.SizeRemaining; usb = $slwLaUsb; ten = "$($slwV.DriveLetter): $(if ($slwV.FileSystemLabel) { $slwV.FileSystemLabel } else { 'không tên' }) · còn trống $([math]::Round($slwV.SizeRemaining / 1GB)) GB$(if ($slwLaUsb) { ' · USB boot đang dùng' })" }
+    if ($slwLaUsb) { $slwUsb += $slwMuc } else { $slwOut += $slwMuc }
   }
-  $slwOut
+  @($slwOut) + @($slwUsb)
 }
 function SLW-TepWim {
   $slwOut = @()
@@ -49,15 +55,30 @@ function SLW-TepWim {
 }
 function SLW-ChuTrong($slwBo) { foreach ($slwC in [char[]](90..68)) { if ("$slwC" -in $slwBo) { continue }; if (-not (Test-Path -LiteralPath "$($slwC):\") -and -not (Get-Volume -DriveLetter $slwC -ErrorAction SilentlyContinue)) { return "$slwC" } }; return '' }
 function SLW-Khoa([bool]$slwBat) { foreach ($slwC in @($script:slwB1, $script:slwB2, $script:slwB3, $script:slwC1, $script:slwC2, $script:slwC3, $script:slwC4, $script:slwG1, $script:slwG2)) { try { $slwC.Enabled = $slwBat } catch {} }; try { $script:slwBh.Enabled = -not $slwBat } catch {} }
+function SLW-NapNoi {
+  # nap o "Luu vao": giu noi tho da chon; chua chon thi lay o ngoai dau tien; chi con USB boot thi de trong cho tho tu chon
+  $script:slwDangNap = $true
+  try {
+    $slwBoL = ''; if ($script:slwWin.Count -and $script:slwC1.SelectedIndex -ge 0) { $slwBoL = $script:slwWin[$script:slwC1.SelectedIndex].l }
+    $script:slwNoi = @(SLW-NoiLuu $slwBoL); $script:slwC2.Items.Clear(); foreach ($slwX in $script:slwNoi) { [void]$script:slwC2.Items.Add($slwX.ten) }
+    $slwChon = -1
+    for ($slwI = 0; $slwI -lt $script:slwNoi.Count; $slwI++) { if ("$($script:slwNhoL)" -and $script:slwNoi[$slwI].l -eq "$($script:slwNhoL)") { $slwChon = $slwI; break } }
+    if ($slwChon -lt 0) { for ($slwI = 0; $slwI -lt $script:slwNoi.Count; $slwI++) { if (-not $script:slwNoi[$slwI].usb) { $slwChon = $slwI; break } } }
+    $script:slwC2.SelectedIndex = $slwChon
+  } finally { $script:slwDangNap = $false }
+}
 function SLW-NapDs {
   $script:slwWin = @(SLW-OWin); $script:slwC1.Items.Clear(); foreach ($slwX in $script:slwWin) { [void]$script:slwC1.Items.Add($slwX.ten) }; if ($script:slwWin.Count) { $script:slwC1.SelectedIndex = 0 }
-  $script:slwNoi = @(SLW-NoiLuu $(if ($script:slwWin.Count) { $script:slwWin[[math]::Max(0, $script:slwC1.SelectedIndex)].l } else { '' })); $script:slwC2.Items.Clear(); foreach ($slwX in $script:slwNoi) { [void]$script:slwC2.Items.Add($slwX.ten) }; if ($script:slwNoi.Count) { $script:slwC2.SelectedIndex = 0 }
+  SLW-NapNoi
   $script:slwTep = @(SLW-TepWim); $script:slwC3.Items.Clear(); foreach ($slwX in $script:slwTep) { [void]$script:slwC3.Items.Add($slwX) }; if ($script:slwTep.Count) { $script:slwC3.SelectedIndex = 0 }
-  $script:slwO = @(DDO-DanhSach); $script:slwC4.Items.Clear(); foreach ($slwX in $script:slwO) { [void]$script:slwC4.Items.Add("Ổ $($slwX.n) · $($slwX.model) · $($slwX.gb) GB · $($slwX.kieu) · $($slwX.tt)") }; if ($script:slwO.Count) { $script:slwC4.SelectedIndex = 0 }
+  $script:slwO = @(DDO-DanhSach); $script:slwC4.Items.Clear(); foreach ($slwX in $script:slwO) { [void]$script:slwC4.Items.Add("Ổ $($slwX.n) · $($slwX.model) · $($slwX.gb) GB · $($slwX.kieu) · $($slwX.tt)") }
+  # v2: khong chon san o dang co Windows; chi chon san o dau tien khong co Windows
+  $slwChonO = -1; for ($slwI = 0; $slwI -lt $script:slwO.Count; $slwI++) { if ("$($script:slwO[$slwI].tt)" -notmatch 'WINDOWS') { $slwChonO = $slwI; break } }
+  $script:slwC4.SelectedIndex = $slwChonO
 }
 function SLW-SaoLuu {
   if ($script:slwC1.SelectedIndex -lt 0) { $script:slwKq.Text = 'Không thấy Windows nào trên ổ trong máy để sao lưu (ổ khoá BitLocker thì không đọc được).'; return }
-  if ($script:slwC2.SelectedIndex -lt 0) { $script:slwKq.Text = 'Chưa có nơi lưu. Cắm ổ ngoài (NTFS hoặc exFAT) còn trống rồi bấm Làm mới.'; return }
+  if ($script:slwC2.SelectedIndex -lt 0) { $script:slwKq.Text = $(if ($script:slwNoi.Count) { 'Chưa chọn nơi lưu. Chọn ở ô "Lưu vào" (app không tự chọn USB boot).' } else { 'Chưa có nơi lưu. Cắm ổ ngoài (NTFS hoặc exFAT) còn trống rồi bấm Làm mới.' }); return }
   $slwW = $script:slwWin[$script:slwC1.SelectedIndex]; $slwN = $script:slwNoi[$script:slwC2.SelectedIndex]
   if ($slwN.trong -lt [long]($slwW.dung * 0.7)) { if ([TmnBox]::Show("Nơi lưu chỉ còn $([math]::Round($slwN.trong / 1GB)) GB, Windows đang dùng $([math]::Round($slwW.dung / 1GB)) GB. Có thể không đủ chỗ.`r`nVẫn sao lưu?", 'Sao lưu Windows', 'YesNo', 'Warning') -ne 'Yes') { return } }
   $slwMay = 'May'; try { $slwMay = ("$((Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).Model)" -replace '[^A-Za-z0-9]+', '-').Trim('-') } catch {}; if (-not $slwMay) { $slwMay = 'May' }; if ($slwMay.Length -gt 40) { $slwMay = $slwMay.Substring(0, 40) }
@@ -77,7 +98,7 @@ function SLW-SaoLuu {
 function SLW-Bung {
   $slwTep = "$($script:slwC3.Text)".Trim()
   if (-not $slwTep -or -not (Test-Path -LiteralPath $slwTep)) { $script:slwKq.Text = 'Chưa chọn tệp sao lưu (.wim).'; return }
-  if ($script:slwC4.SelectedIndex -lt 0) { $script:slwKq.Text = 'Không thấy ổ trong máy để bung.'; return }
+  if ($script:slwC4.SelectedIndex -lt 0) { $script:slwKq.Text = $(if ($script:slwO.Count) { 'Chưa chọn ổ đích. Ổ đang có Windows thì app không chọn sẵn, chọn ở ô "Bung vào ổ".' } else { 'Không thấy ổ trong máy để bung.' }); return }
   $slwO = $script:slwO[$script:slwC4.SelectedIndex]; $slwGpt = $script:slwG1.Checked
   $slwDT = -1; try { if ($slwTep -match '^([A-Za-z]):') { $slwDT = [int](Get-Partition -DriveLetter $Matches[1] -ErrorAction Stop).DiskNumber } } catch {}
   if ($slwDT -eq $slwO.n) { $script:slwKq.Text = 'Tệp sao lưu đang nằm trên chính ổ sẽ bị xoá. Chép tệp sang ổ khác trước.'; return }
@@ -109,6 +130,7 @@ function SLW-Bung {
   finally { SLW-Khoa $true; SLW-NapDs }
 }
 function SLW-Mo {
+  $script:slwNhoL = ''; $script:slwDangNap = $false
   if (-not (Get-Command DDO-DanhSach -ErrorAction SilentlyContinue)) { Msg 'Thiếu tệp Định dạng ổ cứng (45). Cập nhật app rồi mở lại.'; return }
   $script:slwF = New-Object Windows.Forms.Form; $script:slwF.Text = 'Sao lưu / Bung lại Windows'; $script:slwF.StartPosition = 'CenterParent'; $script:slwF.FormBorderStyle = 'FixedDialog'; $script:slwF.MaximizeBox = $false; $script:slwF.MinimizeBox = $false
   $script:slwF.Font = New-Object Drawing.Font('Segoe UI', 10); $script:slwF.AutoScaleMode = 'Dpi'; $script:slwF.ClientSize = New-Object Drawing.Size(760, 560); $script:slwF.BackColor = [Drawing.Color]::White
@@ -132,7 +154,8 @@ function SLW-Mo {
   $script:slwBh.Add_Click({ if ([TmnBox]::Show('Dừng việc đang chạy? Bung lại mà dừng giữa chừng thì ổ đích sẽ dở.', 'Dừng', 'YesNo', 'Warning') -eq 'Yes') { $script:slwDung = $true } })
   $slwBm.Add_Click({ try { SLW-NapDs } catch {} }); $slwBd.Add_Click({ if ($script:slwBh.Enabled) { return }; $script:slwF.Close() })
   $script:slwF.Add_FormClosing({ param($s, $e) if ($script:slwBh.Enabled) { $e.Cancel = $true } })
-  $script:slwC1.Add_SelectedIndexChanged({ try { $script:slwNoi = @(SLW-NoiLuu $script:slwWin[$script:slwC1.SelectedIndex].l); $script:slwC2.Items.Clear(); foreach ($slwX in $script:slwNoi) { [void]$script:slwC2.Items.Add($slwX.ten) }; if ($script:slwNoi.Count) { $script:slwC2.SelectedIndex = 0 } } catch {} })
+  $script:slwC1.Add_SelectedIndexChanged({ try { if (-not $script:slwDangNap) { SLW-NapNoi } } catch {} })
+  $script:slwC2.Add_SelectedIndexChanged({ try { if (-not $script:slwDangNap -and $script:slwC2.SelectedIndex -ge 0) { $script:slwNhoL = $script:slwNoi[$script:slwC2.SelectedIndex].l } } catch {} })
   $script:slwB1.Add_Click({ try { SLW-SaoLuu } catch { Write-AppLog "loi sao luu win: $($_.Exception.Message)" } })
   $script:slwB2.Add_Click({ try { SLW-Bung } catch { Write-AppLog "loi bung win: $($_.Exception.Message)" } })
   $script:slwB3.Add_Click({ try { $slwOd = New-Object Windows.Forms.OpenFileDialog; $slwOd.Filter = 'Tệp sao lưu Windows (*.wim)|*.wim'; if ($slwOd.ShowDialog($script:slwF) -eq 'OK') { $script:slwC3.Text = $slwOd.FileName } } catch { $script:slwKq.Text = 'Không mở được hộp chọn tệp. Gõ thẳng đường dẫn tệp vào ô.' } })
