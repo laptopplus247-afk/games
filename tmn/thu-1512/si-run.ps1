@@ -158,8 +158,8 @@ if ($S.sp -and -not $env:TMN_TEST_NOWATCH) {
   # nhat ky: vong nay da ghi bien khoi dong UEFI 227 lan (3 giay/lan) TRONG LUC Setup chay. Sua: khong ghi gi vao firmware
   # cho toi khi Setup da tu dat xong file khoi dong len phan vung EFI cua o dich; khi do cho 6 giay roi ghi DUNG 1 lan
   # (loi thi thu lai toi da 3 lan, cach 5 giay). Setup thoat ma chua ghi thi ghi 1 lan nhu cu.
-  function Test-EspXong { try { foreach ($pe in @(Get-Partition -DiskNumber ([int]$J.disk) -ErrorAction Stop | Where-Object { "$($_.GptType)" -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })) { foreach ($ap in @($pe.AccessPaths)) { if ("$ap" -and (Test-Path -LiteralPath ("$ap".TrimEnd('\') + '\EFI\Microsoft\Boot\bootmgfw.efi'))) { return $true } } } } catch {}; return $false }
-  $espLuc = $null; $thuDat = 0
+  function Test-EspXong { try { foreach ($pe in @(Get-Partition -DiskNumber ([int]$J.disk) -ErrorAction Stop | Where-Object { "$($_.GptType)" -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })) { foreach ($ap in @($pe.AccessPaths)) { if ("$ap") { $gk = "$ap".TrimEnd('\') + '\EFI\Microsoft\Boot'; if ((Test-Path -LiteralPath "$gk\bootmgfw.efi") -and (Test-Path -LiteralPath "$gk\BCD")) { $bcdF = Get-Item -LiteralPath "$gk\BCD" -Force -ErrorAction Stop; if ($bcdF.LastWriteTime -ge $canhTu) { return $true } } } } } } catch {}; return $false }
+  $canhTu = (Get-Date).AddSeconds(-5); $espLuc = $null; $thuDat = 0
   while ((Get-Date) -lt $tEnd) {
     $up = @(Get-Process -Name SetupHost, setup -ErrorAction SilentlyContinue)
     if ($J.uefi -and $setNext -eq 0 -and $thuDat -lt 3) {
