@@ -165,7 +165,7 @@ function SLW-Mo {
 if ($script:InPE) {
   try {
     # sep 15/12 11:38: khong them nut len hang tren -> dua vao menu Tien ich; app khong co menu do thi moi dung nut
-    $bSaoLuuWin = $null; try { if ($cmT -is [Windows.Forms.ContextMenuStrip]) { $bSaoLuuWin = $cmT.Items.Add('Sao lưu / Bung lại Windows') } } catch { $bSaoLuuWin = $null }
+    $bSaoLuuWin = $null; try { $tmnMenuTi = $null; if ($miB -is [Windows.Forms.ToolStripItem] -and $miB.Owner -is [Windows.Forms.ContextMenuStrip]) { $tmnMenuTi = $miB.Owner }; if ($tmnMenuTi) { $bSaoLuuWin = $tmnMenuTi.Items.Add('Sao lưu / Bung lại Windows') } } catch { $bSaoLuuWin = $null }
     if (-not $bSaoLuuWin) { $bSaoLuuWin = Btn 'Sao lưu / Bung Win' 160; $bar.Controls.Add($bSaoLuuWin) }
     $bSaoLuuWin.Add_Click({ try { SLW-Mo } catch { Write-AppLog "loi sao luu win: mo man: $($_.Exception.Message)"; Msg 'Chưa mở được màn Sao lưu / Bung lại Windows.' } })
   } catch { try { Write-AppLog "loi sao luu win: them nut: $($_.Exception.Message)" } catch {} }

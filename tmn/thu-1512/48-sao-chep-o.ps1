@@ -121,7 +121,7 @@ function SCO-Mo {
 if ($script:InPE) {
   try {
     # sep 15/12 11:38: khong them nut len hang tren -> dua vao menu Tien ich; app khong co menu do thi moi dung nut
-    $bSaoChepO = $null; try { if ($cmT -is [Windows.Forms.ContextMenuStrip]) { $bSaoChepO = $cmT.Items.Add('Sao chép ổ sang ổ') } } catch { $bSaoChepO = $null }
+    $bSaoChepO = $null; try { $tmnMenuTi = $null; if ($miB -is [Windows.Forms.ToolStripItem] -and $miB.Owner -is [Windows.Forms.ContextMenuStrip]) { $tmnMenuTi = $miB.Owner }; if ($tmnMenuTi) { $bSaoChepO = $tmnMenuTi.Items.Add('Sao chép ổ sang ổ') } } catch { $bSaoChepO = $null }
     if (-not $bSaoChepO) { $bSaoChepO = Btn 'Sao chép ổ sang ổ' 150; $bar.Controls.Add($bSaoChepO) }
     $bSaoChepO.Add_Click({ try { SCO-Mo } catch { Write-AppLog "loi sao chep o: mo man: $($_.Exception.Message)"; Msg 'Chưa mở được màn Sao chép ổ sang ổ.' } })
   } catch { try { Write-AppLog "loi sao chep o: them nut: $($_.Exception.Message)" } catch {} }
