@@ -108,17 +108,24 @@ function TLP-Mo {
   try { [void]$script:tlpF.ShowDialog($form) } finally { try { $script:tlpTm.Stop(); $script:tlpTm.Dispose() } catch {}; try { [TmnTai]::Dung = $true; [TmnTai]::GiuSang($false) } catch {}; $script:tlpF.Dispose() }
 }
 try {
-  # v2 (sep 15/12 11:38): KHONG dat nut o hang tren; them 1 dong vao trang Test sau, ngay duoi dong Do pin
+  # v3 (sep 15/12 11:38): KHONG dat nut o hang tren; them 1 dong vao trang Test sau, ngay duoi dong Do pin.
+  # Lay nguyen kich thuoc, vi tri, co chu tu dong "Do pin" (app da phong theo man hinh) de dong moi thang hang voi cac dong khac.
   $tlpMoc = @($deepPanel.Controls | Where-Object { "$($_.Tag)" -eq 'batlog' }) | Select-Object -First 1
-  $tlpCao = $(if ($tlpMoc) { $tlpMoc.Height } else { 46 })
-  $script:tlpHang = New-Object Windows.Forms.Panel; $script:tlpHang.Height = $tlpCao; $script:tlpHang.Width = $(if ($tlpMoc) { $tlpMoc.Width } else { 760 }); $script:tlpHang.Margin = '0,0,0,4'; $script:tlpHang.BorderStyle = 'FixedSingle'; $script:tlpHang.Tag = 'tlp-hang'
-  $tlpTen = New-Object Windows.Forms.Label; $tlpTen.Text = 'Thời lượng pin (3 mức)'; $tlpTen.Font = $BOLD; $tlpTen.AutoEllipsis = $true; $tlpTen.TextAlign = 'MiddleLeft'; $tlpTen.Location = New-Object Drawing.Point(60, 0); $tlpTen.Size = New-Object Drawing.Size(250, ($tlpCao - 2)); $script:tlpHang.Controls.Add($tlpTen)
-  $tlpBc = [math]::Max(30, $tlpCao - 14); $tlpBr = [math]::Max(80, [Windows.Forms.TextRenderer]::MeasureText('Chạy test', $BOLD).Width + 26)
-  $tlpNut = New-Object Windows.Forms.Button; $tlpNut.Text = 'Chạy test'; $tlpNut.Font = $BOLD; $tlpNut.FlatStyle = 'Flat'; $tlpNut.BackColor = $RED; $tlpNut.ForeColor = [Drawing.Color]::White; $tlpNut.Location = New-Object Drawing.Point(320, [int](($tlpCao - 2 - $tlpBc) / 2)); $tlpNut.Size = New-Object Drawing.Size($tlpBr, $tlpBc); $script:tlpHang.Controls.Add($tlpNut)
-  $script:tlpDg = New-Object Windows.Forms.Label; $script:tlpDg.Text = 'Chưa test'; $script:tlpDg.Font = $BOLD; $script:tlpDg.ForeColor = [Drawing.Color]::DimGray; $script:tlpDg.AutoEllipsis = $true; $script:tlpDg.TextAlign = 'MiddleLeft'; $script:tlpDg.Location = New-Object Drawing.Point((320 + $tlpBr + 12), 0); $script:tlpDg.Size = New-Object Drawing.Size(420, ($tlpCao - 2)); $script:tlpHang.Controls.Add($script:tlpDg)
+  $tlpMt = $script:TestLbl['batlog']; $tlpMb = $script:TestBtn['batlog']; $tlpMc = $script:TestCB['batlog']
+  $tlpMn = $null; if ($tlpMoc) { $tlpMn = @($tlpMoc.Controls | Where-Object { $_ -is [Windows.Forms.Label] -and $_ -ne $tlpMt }) | Select-Object -First 1 }
+  if (-not ($tlpMoc -and $tlpMt -and $tlpMb -and $tlpMn)) { throw 'khong thay dong Do pin trong trang Test sau' }
+  $script:tlpMoc = $tlpMoc; $script:tlpMt = $tlpMt
+  $script:tlpHang = New-Object Windows.Forms.Panel; $script:tlpHang.Size = $tlpMoc.Size; $script:tlpHang.Margin = $tlpMoc.Margin; $script:tlpHang.BorderStyle = $tlpMoc.BorderStyle; $script:tlpHang.BackColor = $tlpMoc.BackColor; $script:tlpHang.ForeColor = $tlpMoc.ForeColor; $script:tlpHang.Tag = 'tlp-hang'; $script:tlpHang.AccessibleName = "$($tlpMoc.AccessibleName)"
+  if ($tlpMc) { $tlpO = New-Object Windows.Forms.CheckBox; $tlpO.AutoSize = $true; $tlpO.Location = $tlpMc.Location; $tlpO.Checked = $false; $tlpO.Enabled = $false; $script:tlpHang.Controls.Add($tlpO); try { $script:TT.SetToolTip($tlpO, 'Bài này phải rút sạc và chọn mức nên không chạy trong hàng chờ') } catch {} }
+  $script:tlpIx = [int]($tlpMn.Left * 34 / 60); $script:tlpIc = [int]($tlpMn.Left * 18 / 60)
+  $script:tlpHang.Add_Paint({ param($tlpS, $tlpE) try { $tlpIn = Get-TmnIconName $tlpS.AccessibleName; if ($tlpIn) { Draw-TmnIcon $tlpE.Graphics $tlpIn $script:tlpIx ([int](($tlpS.ClientSize.Height - $script:tlpIc) / 2)) $script:tlpIc $TH.cyan } } catch {} })
+  $tlpTen = New-Object Windows.Forms.Label; $tlpTen.Text = 'Thời lượng pin (3 mức)'; $tlpTen.Font = $tlpMn.Font; $tlpTen.ForeColor = $tlpMn.ForeColor; $tlpTen.AutoEllipsis = $true; $tlpTen.TextAlign = 'MiddleLeft'; $tlpTen.Location = $tlpMn.Location; $tlpTen.Size = $tlpMn.Size; $script:tlpHang.Controls.Add($tlpTen)
+  $tlpNut = New-Object Windows.Forms.Button; $tlpNut.Text = 'Chạy test'; $tlpNut.Font = $tlpMb.Font; $tlpNut.FlatStyle = $tlpMb.FlatStyle; $tlpNut.BackColor = $tlpMb.BackColor; $tlpNut.ForeColor = $tlpMb.ForeColor; $tlpNut.Location = $tlpMb.Location; $tlpNut.Size = $tlpMb.Size; $script:tlpHang.Controls.Add($tlpNut)
+  $script:tlpDg = New-Object Windows.Forms.Label; $script:tlpDg.Text = 'Chưa test'; $script:tlpDg.Font = $tlpMt.Font; $script:tlpDg.ForeColor = [Drawing.Color]::DimGray; $script:tlpDg.AutoEllipsis = $true; $script:tlpDg.TextAlign = 'MiddleLeft'; $script:tlpDg.Location = $tlpMt.Location; $script:tlpDg.Size = $tlpMt.Size; $script:tlpHang.Controls.Add($script:tlpDg)
   try { $script:TT.SetToolTip($tlpTen, 'Rút sạc, chọn mức Nhẹ / Vừa / Nặng: app tự tạo tải, đo pin tụt thật rồi tính số giờ dùng khi sạc đầy.') } catch {}
-  $deepPanel.Controls.Add($script:tlpHang); if ($tlpMoc) { $deepPanel.Controls.SetChildIndex($script:tlpHang, $deepPanel.Controls.GetChildIndex($tlpMoc) + 1) }
-  $script:tlpVua = { try { $tlpR = $deepPanel.ClientSize.Width - $deepPanel.Padding.Horizontal - 8; if ($tlpR -gt ($script:tlpDg.Left + 120)) { $script:tlpHang.Width = $tlpR; $script:tlpDg.Width = $tlpR - $script:tlpDg.Left - 6 } } catch {} }
-  $deepPanel.Add_SizeChanged($script:tlpVua); $deepPanel.Add_VisibleChanged($script:tlpVua); & $script:tlpVua
+  $deepPanel.Controls.Add($script:tlpHang); $deepPanel.Controls.SetChildIndex($script:tlpHang, $deepPanel.Controls.GetChildIndex($tlpMoc) + 1)
+  # dong moi luon theo dung be rong cua dong Do pin (khong tu tinh rieng)
+  $script:tlpVua = { try { if ($script:tlpHang.Width -ne $script:tlpMoc.Width) { $script:tlpHang.Width = $script:tlpMoc.Width }; if ($script:tlpDg.Width -ne $script:tlpMt.Width) { $script:tlpDg.Width = $script:tlpMt.Width } } catch {} }
+  $tlpMoc.Add_SizeChanged($script:tlpVua); $tlpMt.Add_SizeChanged($script:tlpVua); & $script:tlpVua
   $tlpNut.Add_Click({ try { TLP-Mo } catch { Write-AppLog "loi thoi luong pin: mo man: $($_.Exception.Message)"; Msg "Chưa mở được bài Test thời lượng pin: $($_.Exception.Message)" } })
 } catch { try { Write-AppLog "loi thoi luong pin: them nut: $($_.Exception.Message)" } catch {} }
