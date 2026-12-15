@@ -71,7 +71,7 @@ function SCO-Chay {
     while (-not [TmnSaoO]::Het) {
       [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 400
       $scoX = [TmnSaoO]::Xong; $scoGi = ((Get-Date) - $scoT0).TotalSeconds; $scoTd = $(if ($scoGi -gt 1) { $scoX / 1MB / $scoGi } else { 0 })
-      $script:scoPb.Value = [int][math]::Min(100, [math]::Floor($scoX * 100 / [math]::Max(1, $scoA.size)))
+      try { $script:scoPb.Value = [int][math]::Min([double]100, [math]::Floor([double]$scoX * 100 / [math]::Max([double]1, [double]$scoA.size))) } catch {}
       $script:scoKq.Text = "Đang chép $([math]::Round($scoX / 1GB, 1)) / $($scoA.gb) GB · $([math]::Round($scoTd)) MB/giây · còn khoảng $(if ($scoTd -gt 0) { [math]::Ceiling(($scoA.size - $scoX) / 1MB / $scoTd / 60) } else { '?' }) phút$(if ([TmnSaoO]::KhoiLoi) { " · ĐỌC LỖI $([TmnSaoO]::KhoiLoi) chỗ" }). Đừng tắt máy."
     }
     $scoPhut = [math]::Round(((Get-Date) - $scoT0).TotalMinutes, 1); $scoHong = [TmnSaoO]::KhoiLoi
@@ -80,7 +80,12 @@ function SCO-Chay {
     elseif ([TmnSaoO]::Dung) { $script:scoKq.Text = 'Đã dừng giữa chừng. Ổ đích đang dở, không dùng được cho tới khi chép lại.'; Write-AppLog "sao chep o: tho bam dung tai $([math]::Round([TmnSaoO]::Xong / 1GB, 1)) GB" }
     elseif ($scoHong) { $script:scoPb.Value = 100; $script:scoKq.ForeColor = [Drawing.Color]::FromArgb(200, 110, 0); $script:scoKq.Text = "XONG sau $scoPhut phút NHƯNG Ổ NGUỒN ĐỌC LỖI $scoHong chỗ (mỗi chỗ 64 KB, đã thay bằng số 0). Ổ nguồn đang hỏng; vài tệp trên ổ đích có thể lỗi.`r`nTắt máy, tháo ổ nguồn ra rồi mới bật máy bằng ổ đích."; Write-AppLog "loi sao chep o: xong nhung o nguon doc loi $scoHong cho | $scoPhut phut" }
     else { $script:scoPb.Value = 100; $script:scoKq.ForeColor = [Drawing.Color]::FromArgb(0, 130, 60); $script:scoKq.Text = "XONG sau $scoPhut phút, không chỗ nào đọc lỗi.`r`nTắt máy, tháo ổ nguồn ra rồi mới bật máy bằng ổ đích (hai ổ giống hệt nhau cắm cùng lúc Windows sẽ nhầm).$(if ($scoB.size -gt $scoA.size) { "`r`nỔ đích lớn hơn: phần dư $([math]::Round(($scoB.size - $scoA.size) / 1GB)) GB chưa chia, vào Windows mở Disk Management để nới ổ." })"; Write-AppLog "sao chep o: xong | $scoPhut phut | 0 cho loi" }
-  } catch { $script:scoKq.Text = 'LỖI: ' + $_.Exception.Message; Write-AppLog "loi sao chep o: $($_.Exception.Message)" }
+  } catch {
+    # v2: co loi o man hinh thi phai dung luon luong chep nen, khong de no ghi tiep khi tho tuong da dung
+    $scoLoiM = "$($_.Exception.Message)"; $scoDo = $false
+    try { if ([TmnSaoO]::DangChay -and -not [TmnSaoO]::Het) { $scoDo = $true; [TmnSaoO]::Dung = $true; $scoCho = 0; while (-not [TmnSaoO]::Het -and $scoCho -lt 150) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 200; $scoCho++ } } } catch {}
+    $script:scoKq.ForeColor = [Drawing.Color]::FromArgb(200, 30, 30); $script:scoKq.Text = 'LỖI: ' + $scoLoiM + $(if ($scoDo) { "`r`nĐã dừng chép. Ổ đích đang dở, không dùng được cho tới khi chép lại." }); Write-AppLog "loi sao chep o: $scoLoiM$(if ($scoDo) { ' | da dung luong chep' })"
+  }
   finally { $script:scoB1.Enabled = $true; $script:scoBm.Enabled = $true; $script:scoC1.Enabled = $true; $script:scoC2.Enabled = $true; $script:scoBh.Enabled = $false }
 }
 function SCO-Mo {
