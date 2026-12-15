@@ -63,8 +63,17 @@ function SCO-Chay {
   try {
     SCO-Nap
     # go het phan vung tren o dich truoc (Windows khong cho ghi de len phan vung dang gan)
-    $scoS = Join-Path $env:TEMP 'tmn-sco-dp.txt'; Set-Content -LiteralPath $scoS -Value @("select disk $($scoB.n)", 'online disk noerr', 'attributes disk clear readonly noerr', 'clean', 'exit') -Encoding ASCII
-    $scoPr = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\diskpart.exe') -ArgumentList '/s', "`"$scoS`"" -WindowStyle Hidden -PassThru; $null = $scoPr.Handle; $scoPr.WaitForExit(120000) | Out-Null; Remove-Item -LiteralPath $scoS -Force -ErrorAction SilentlyContinue
+    # v4: clean hong chap chon ngay sau lan Dung truoc -> thu toi 3 lan, cho 4 giay + rescan giua cac lan, ghi loi diskpart vao nhat ky
+    $scoS = Join-Path $env:TEMP 'tmn-sco-dp.txt'; $scoRa = Join-Path $env:TEMP 'tmn-sco-dp-ra.txt'; $scoPr = $null
+    for ($scoLan = 1; $scoLan -le 3; $scoLan++) {
+      Set-Content -LiteralPath $scoS -Value @('rescan', "select disk $($scoB.n)", 'online disk noerr', 'attributes disk clear readonly noerr', 'clean', 'exit') -Encoding ASCII
+      $scoPr = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\diskpart.exe') -ArgumentList '/s', "`"$scoS`"" -WindowStyle Hidden -PassThru -RedirectStandardOutput $scoRa; $null = $scoPr.Handle; $scoPr.WaitForExit(120000) | Out-Null
+      if ($scoPr.ExitCode -eq 0) { break }
+      $scoDp = ''; try { $scoDp = ((@(Get-Content -LiteralPath $scoRa -ErrorAction Stop) | Where-Object { "$_".Trim() } | Select-Object -Last 3) -join ' / ') } catch {}
+      Write-AppLog "loi sao chep o: clean o dich lan $scoLan ma $($scoPr.ExitCode) | $scoDp"
+      if ($scoLan -lt 3) { $script:scoKq.Text = "Ổ đích chưa xoá được, thử lại lần $($scoLan + 1)..."; for ($scoI = 0; $scoI -lt 20; $scoI++) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 200 } }
+    }
+    Remove-Item -LiteralPath $scoS, $scoRa -Force -ErrorAction SilentlyContinue
     if ($scoPr.ExitCode -ne 0) { $script:scoKq.ForeColor = [Drawing.Color]::FromArgb(200, 30, 30); $script:scoKq.Text = "Ổ ĐÍCH LỖI: không xoá được ổ đích (mã $($scoPr.ExitCode)). Ổ có thể đang khoá ghi hoặc hỏng. Chưa chép gì."; Write-AppLog "loi sao chep o: clean o dich ma $($scoPr.ExitCode)"; return }
     Write-AppLog "sao chep o: bat dau | o $($scoA.n) $($scoA.model) $($scoA.gb) GB -> o $($scoB.n) $($scoB.model) $($scoB.gb) GB"
     $scoT0 = Get-Date; [TmnSaoO]::BatDau([int]$scoA.n, [int]$scoB.n, [long]$scoA.size)
