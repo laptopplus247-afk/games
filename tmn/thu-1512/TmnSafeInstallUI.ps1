@@ -100,9 +100,13 @@ function global:SIM-NoiLuu([int]$simN, [long]$simCan) {
   foreach ($simV in @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and "$($_.DriveLetter)" -match '[A-Za-z]' -and "$($_.DriveLetter)" -ne 'X' -and "$($_.FileSystem)" -in 'NTFS', 'exFAT' })) {
     $simPp = $null; try { $simPp = $simV | Get-Partition -ErrorAction Stop } catch {}; if (-not $simPp -or $simPp.DiskNumber -eq $simN) { continue }
     if ([long]$simV.SizeRemaining -lt ($simCan + 1GB)) { continue }
-    [void]$simKq.Add(@{ chu = "$($simV.DriveLetter)".ToUpper(); chuoi = "$("$($simV.DriveLetter)".ToUpper()): $($simV.FileSystemLabel) · còn trống $(SIM-Co ([long]$simV.SizeRemaining))" })
+    # v2: bo o RAM (tat may la mat); o USB/o ngoai xep truoc, nhieu cho trong xep truoc
+    $simDk = $null; try { $simDk = Get-Disk -Number $simPp.DiskNumber -ErrorAction Stop } catch {}
+    if (-not $simDk -or "$($simDk.FriendlyName) $($simDk.Model) $($simV.FileSystemLabel)" -match 'Ram ?disk|ImDisk|Arsenal|Virtual Disk' -or "$($simDk.BusType)" -in 'File Backed Virtual', 'Virtual', 'RAM Disk') { continue }
+    [void]$simKq.Add(@{ chu = "$($simV.DriveLetter)".ToUpper(); trong = [long]$simV.SizeRemaining; chuoi = "$("$($simV.DriveLetter)".ToUpper()): $($simV.FileSystemLabel) · còn trống $(SIM-Co ([long]$simV.SizeRemaining))" })
   }
-  , $simKq
+  $simXep = New-Object System.Collections.ArrayList; foreach ($simM in @($simKq | Sort-Object { -[double]$_.trong })) { [void]$simXep.Add($simM) }
+  , $simXep
 }
 function global:SIM-SaoLuu($simMuc, [string]$simChu, $simNhan) {
   # chep du lieu cu sang <chu>:\TMN-saoluu-du-lieu\<may>-<gio>\...; tra ve @{ok; dich; loi}
