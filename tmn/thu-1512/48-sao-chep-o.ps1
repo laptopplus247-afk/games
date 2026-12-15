@@ -63,7 +63,7 @@ function SCO-Chay {
   try {
     SCO-Nap
     # go het phan vung tren o dich truoc (Windows khong cho ghi de len phan vung dang gan)
-    $scoS = Join-Path $env:TEMP 'tmn-sco-dp.txt'; Set-Content -LiteralPath $scoS -Value @("select disk $($scoB.n)", 'clean', 'exit') -Encoding ASCII
+    $scoS = Join-Path $env:TEMP 'tmn-sco-dp.txt'; Set-Content -LiteralPath $scoS -Value @("select disk $($scoB.n)", 'online disk noerr', 'attributes disk clear readonly noerr', 'clean', 'exit') -Encoding ASCII
     $scoPr = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\diskpart.exe') -ArgumentList '/s', "`"$scoS`"" -WindowStyle Hidden -PassThru; $null = $scoPr.Handle; $scoPr.WaitForExit(120000) | Out-Null; Remove-Item -LiteralPath $scoS -Force -ErrorAction SilentlyContinue
     if ($scoPr.ExitCode -ne 0) { $script:scoKq.ForeColor = [Drawing.Color]::FromArgb(200, 30, 30); $script:scoKq.Text = "Ổ ĐÍCH LỖI: không xoá được ổ đích (mã $($scoPr.ExitCode)). Ổ có thể đang khoá ghi hoặc hỏng. Chưa chép gì."; Write-AppLog "loi sao chep o: clean o dich ma $($scoPr.ExitCode)"; return }
     Write-AppLog "sao chep o: bat dau | o $($scoA.n) $($scoA.model) $($scoA.gb) GB -> o $($scoB.n) $($scoB.model) $($scoB.gb) GB"
