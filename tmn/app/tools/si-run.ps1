@@ -154,9 +154,19 @@ if ($S.sp -and -not $env:TMN_TEST_NOWATCH) {
   function Set-BootNext { try { $fw = (& bcdedit /enum firmware) -join "`n"; $blk = @($fw -split "`n\s*`n" | Where-Object { $_ -match 'Windows Boot Manager' }); if (-not $blk.Count) { return $false }
       $idn = [regex]::Match($blk[0], '(?m)^identifier\s+(\{[^}]+\})').Groups[1].Value; if (-not $idn) { return $false }
       $o = & bcdedit /set '{fwbootmgr}' bootsequence $idn 2>&1; if ($LASTEXITCODE -eq 0) { return $idn } else { CW "dat boot ke tiep loi: $o"; return $false } } catch { return $false } }
+  # 15/12 (sep go "cho sua loi cai win"): HP Spectre 13-ae0 Setup bao "could not update the computer's boot configuration";
+  # nhat ky: vong nay da ghi bien khoi dong UEFI 227 lan (3 giay/lan) TRONG LUC Setup chay. Sua: khong ghi gi vao firmware
+  # cho toi khi Setup da tu dat xong file khoi dong len phan vung EFI cua o dich; khi do cho 6 giay roi ghi DUNG 1 lan
+  # (loi thi thu lai toi da 3 lan, cach 5 giay). Setup thoat ma chua ghi thi ghi 1 lan nhu cu.
+  function Test-EspXong { try { foreach ($pe in @(Get-Partition -DiskNumber ([int]$J.disk) -ErrorAction Stop | Where-Object { "$($_.GptType)" -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })) { foreach ($ap in @($pe.AccessPaths)) { if ("$ap") { $gk = "$ap".TrimEnd('\') + '\EFI\Microsoft\Boot'; if ((Test-Path -LiteralPath "$gk\bootmgfw.efi") -and (Test-Path -LiteralPath "$gk\BCD")) { $bcdF = Get-Item -LiteralPath "$gk\BCD" -Force -ErrorAction Stop; if ($bcdF.LastWriteTime -ge $canhTu) { return $true } } } } } } catch {}; return $false }
+  $canhTu = (Get-Date).AddSeconds(-5); $espLuc = $null; $thuDat = 0
   while ((Get-Date) -lt $tEnd) {
     $up = @(Get-Process -Name SetupHost, setup -ErrorAction SilentlyContinue)
-    if ($J.uefi) { $rs = Set-BootNext; if ($rs -and $setNext -eq 0) { CW "da dat lan khoi dong ke tiep (1 lan) vao Windows Boot Manager $rs" }; if ($rs) { $setNext++ } }
+    if ($J.uefi -and $setNext -eq 0 -and $thuDat -lt 3) {
+      if (-not $espLuc -and (Test-EspXong)) { $espLuc = Get-Date; CW 'Setup da dat file khoi dong len phan vung EFI cua o dich' }
+      $denLuc = ($espLuc -and ((Get-Date) - $espLuc).TotalSeconds -ge (6 + 5 * $thuDat)) -or (-not $up.Count)
+      if ($denLuc) { $thuDat++; $rs = Set-BootNext; if ($rs) { $setNext++; CW "da dat lan khoi dong ke tiep (1 lan) vao Windows Boot Manager $rs | lan thu $thuDat | $(if ($espLuc) { 'sau khi Setup dat file khoi dong' } else { 'Setup da thoat, chua thay file khoi dong' })" } }
+    }
     if (-not $up.Count) { break }; Start-Sleep 3 }
   # Legacy: Setup co the ghi file khoi dong len o BIOS dau tien (USB). Tra lai USB nhu cu, va dat file khoi dong Windows len chinh o vua cai.
   if (-not $J.uefi -and $S.ub) { try { $bk = 'X:\tmn-usb-boot-bak'; $now2 = (Get-FileHash "$($S.ub)\Boot\BCD").Hash

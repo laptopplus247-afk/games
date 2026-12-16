@@ -1,6 +1,6 @@
 {
- "build": "c1214-1938",
- "seq": 202612141938,
+ "build": "c1216-1041",
+ "seq": 202612161041,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -149,14 +149,38 @@
    "old": []
   },
   {
+   "p": "tools/mo-rong/47-sao-luu-win.ps1",
+   "sha": "afe1f1f1b5811c4683f86bae2bcce57b50bb2b4eb7e39d8adc31251fb2b85a6e",
+   "size": 21886,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/48-sao-chep-o.ps1",
+   "sha": "c9024fbb5e9a771a627fc2c46bd5ebe22e457aa4c2218cca710ce26d3798e95d",
+   "size": 15332,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/49-quan-ly-o.ps1",
+   "sha": "7733b257ab1461941b4248345bcbd787a97ab0be0f4822ae1640731dabe88b3e",
+   "size": 45250,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/51-thoi-luong-pin.ps1",
+   "sha": "529378d64a1f0aa1e606cf58f62aa885282038d29eb98b402787996b1c8198cd",
+   "size": 20038,
+   "old": []
+  },
+  {
    "p": "tools/si-run.ps1",
-   "sha": "69d9f5ac3100c5bb4d92b13916411aba2199e22454a3058ba0e7f424b226c232",
-   "size": 25941,
+   "sha": "0c7c670339069b2dd0861418b18b845130a80d8aeb857c386256a42de215d0d6",
+   "size": 27432,
    "old": [
     "13143f3c",
-    "28c97f1a"
-   ],
-   "d": "1bh13Nwb81n4OfhUV78c0UfMCunYInhlT"
+    "28c97f1a",
+    "69d9f5ac"
+   ]
   }
  ]
 }

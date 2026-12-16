@@ -43,7 +43,8 @@
  "tools/si-run.ps1": [
   "13143f3c",
   "28c97f1a",
-  "69d9f5ac"
+  "69d9f5ac",
+  "0c7c6703"
  ],
  "tools/game-shop.ps1": [
   "67950bf4",
@@ -87,5 +88,24 @@
  ],
  "tools/mo-rong/45-dinh-dang-o.ps1": [
   "f8157494"
+ ],
+ "tools/TmnSafeInstall.ps1": [
+  "a9646a80",
+  "a5af9efc"
+ ],
+ "tools/TmnSafeInstallUI.ps1": [
+  "6a5a10da"
+ ],
+ "tools/mo-rong/51-thoi-luong-pin.ps1": [
+  "529378d6"
+ ],
+ "tools/mo-rong/48-sao-chep-o.ps1": [
+  "c9024fbb"
+ ],
+ "tools/mo-rong/47-sao-luu-win.ps1": [
+  "afe1f1f1"
+ ],
+ "tools/mo-rong/49-quan-ly-o.ps1": [
+  "7733b257"
  ]
 }
