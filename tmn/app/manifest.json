@@ -1,6 +1,6 @@
 {
- "build": "c1216-1041",
- "seq": 202612161041,
+ "build": "c1216-1550",
+ "seq": 202612161550,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -170,6 +170,12 @@
    "p": "tools/mo-rong/51-thoi-luong-pin.ps1",
    "sha": "529378d64a1f0aa1e606cf58f62aa885282038d29eb98b402787996b1c8198cd",
    "size": 20038,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/52-test-quat.ps1",
+   "sha": "f627be25449c863d0b57f03ca1cef0f486da50f50e75e4ec98c5acc9a037801f",
+   "size": 20669,
    "old": []
   },
   {
