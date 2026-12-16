@@ -40,7 +40,7 @@ function TQU-Ghi([string]$tquMuc, [string]$tquChu) {
   $tquMau = $(if ($tquMuc -eq 'ok') { [Drawing.Color]::FromArgb(26, 127, 55) } elseif ($tquMuc -eq 'warn') { [Drawing.Color]::FromArgb(154, 103, 0) } else { [Drawing.Color]::FromArgb(207, 34, 46) })
   $tquNhan = $(if ($tquMuc -eq 'ok') { 'Đạt' } elseif ($tquMuc -eq 'warn') { 'Cần xem lại' } else { 'Lỗi' })
   try { $script:tquTt.ForeColor = $tquMau; $script:tquTt.Text = "$($tquNhan): $tquChu" } catch {}
-  try { $script:tquDg.ForeColor = $tquMau; $script:tquDg.Text = "$tquNhan · $tquChu"; $script:TT.SetToolTip($script:tquDg, "$tquNhan · $tquChu") } catch {}
+  try { $script:tquDg.ForeColor = $tquMau; $script:tquDg.Text = "$tquNhan · $(($tquChu -split '\. ')[0].TrimEnd('.'))"; $script:TT.SetToolTip($script:tquDg, "$tquNhan · $tquChu") } catch {}
   try { $script:tquBd.Text = 'Test lại'; $script:tquBd.Visible = $true; foreach ($tquC in @($script:tquH1, $script:tquH2, $script:tquH3)) { $tquC.Visible = $false } } catch {}
   try { Write-AppLog "test quat: ket qua $tquMuc | $tquChu | nghi $($script:tquT0) C / $($script:tquQ0) v/p | tai $($script:tquT1) C / $($script:tquQ1) v/p | sau nghi $($script:tquT2) C / $($script:tquQ2) v/p" } catch {}
 }
@@ -113,15 +113,15 @@ function TQU-BatDau {
 function TQU-Mo {
   TQU-Nap; $script:tquChay = $false; $script:tquPha = 0
   $script:tquF = New-Object Windows.Forms.Form; $script:tquF.Text = 'Test quạt'; $script:tquF.StartPosition = 'CenterParent'; $script:tquF.FormBorderStyle = 'FixedDialog'; $script:tquF.MaximizeBox = $false; $script:tquF.MinimizeBox = $false
-  $script:tquF.BackColor = [Drawing.Color]::White; $script:tquF.ForeColor = [Drawing.Color]::FromArgb(27, 31, 36); $script:tquF.Font = New-Object Drawing.Font('Segoe UI', 9.5); $script:tquF.ClientSize = New-Object Drawing.Size(640, 250)
+  $script:tquF.BackColor = [Drawing.Color]::White; $script:tquF.ForeColor = [Drawing.Color]::FromArgb(27, 31, 36); $script:tquF.Font = New-Object Drawing.Font('Segoe UI', 9.5); $script:tquF.ClientSize = New-Object Drawing.Size(640, 228)
   $tquL = New-Object Windows.Forms.Label; $tquL.SetBounds(16, 12, 608, 60); $tquL.Text = 'App đo lúc máy nghỉ 10 giây, cho CPU chạy hết công suất 90 giây rồi nghỉ 60 giây, xem quạt có tăng tốc và máy có hạ nhiệt không. Tổng gần 3 phút, nên cắm sạc. Máy không cho đọc số vòng quạt thì cuối bài app hỏi anh/chị 1 câu.'
   $script:tquTt = New-Object Windows.Forms.Label; $script:tquTt.SetBounds(16, 82, 608, 84); $script:tquTt.BackColor = [Drawing.Color]::FromArgb(246, 247, 249); $script:tquTt.Padding = '8,6,8,6'; $script:tquTt.ForeColor = [Drawing.Color]::FromArgb(31, 95, 191); $script:tquTt.Text = 'Đang chuẩn bị...'
   $tquXanh = [Drawing.Color]::FromArgb(31, 95, 191)
   $script:tquBd = New-Object Windows.Forms.Button; $script:tquBd.Text = 'Dừng'; $script:tquBd.FlatStyle = 'Flat'; $script:tquBd.FlatAppearance.BorderSize = 0; $script:tquBd.BackColor = $tquXanh; $script:tquBd.ForeColor = [Drawing.Color]::White; $script:tquBd.SetBounds(16, 180, 130, 32)
   $script:tquH1 = New-Object Windows.Forms.Button; $script:tquH1.Text = 'Có, quạt quay'; $script:tquH1.FlatStyle = 'Flat'; $script:tquH1.FlatAppearance.BorderSize = 0; $script:tquH1.BackColor = [Drawing.Color]::FromArgb(26, 127, 55); $script:tquH1.ForeColor = [Drawing.Color]::White; $script:tquH1.SetBounds(16, 180, 150, 32); $script:tquH1.Visible = $false
   $script:tquH2 = New-Object Windows.Forms.Button; $script:tquH2.Text = 'Không nghe, không thấy gió'; $script:tquH2.FlatStyle = 'Flat'; $script:tquH2.FlatAppearance.BorderSize = 0; $script:tquH2.BackColor = [Drawing.Color]::FromArgb(207, 34, 46); $script:tquH2.ForeColor = [Drawing.Color]::White; $script:tquH2.SetBounds(176, 180, 210, 32); $script:tquH2.Visible = $false
-  $script:tquH3 = New-Object Windows.Forms.Button; $script:tquH3.Text = 'Máy không có quạt'; $script:tquH3.FlatStyle = 'Flat'; $script:tquH3.SetBounds(396, 180, 150, 32); $script:tquH3.Visible = $false
-  $tquDong = New-Object Windows.Forms.Button; $tquDong.Text = 'Đóng'; $tquDong.FlatStyle = 'Flat'; $tquDong.SetBounds(534, 206, 90, 32)
+  $script:tquH3 = New-Object Windows.Forms.Button; $script:tquH3.Text = 'Máy không có quạt'; $script:tquH3.FlatStyle = 'Flat'; $script:tquH3.SetBounds(396, 180, 130, 32); $script:tquH3.Visible = $false
+  $tquDong = New-Object Windows.Forms.Button; $tquDong.Text = 'Đóng'; $tquDong.FlatStyle = 'Flat'; $tquDong.SetBounds(534, 180, 90, 32)
   $script:tquF.Controls.AddRange(@($tquL, $script:tquTt, $script:tquBd, $script:tquH1, $script:tquH2, $script:tquH3, $tquDong))
   $script:tquTm = New-Object Windows.Forms.Timer; $script:tquTm.Interval = 2000
   $script:tquTm.Add_Tick({ try { TQU-Nhip } catch { try { Write-AppLog "loi test quat: nhip: $($_.Exception.Message)" } catch {} } })
