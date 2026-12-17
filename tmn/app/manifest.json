@@ -1,11 +1,11 @@
 {
- "build": "c1217-0952",
- "seq": 202612170952,
+ "build": "c1217-1046",
+ "seq": 202612171046,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
-   "sha": "e6c30bd97e5b7cc3281281f8a8c0d821fe7fbfffe6f8e7c926474e8d1b1e1359",
-   "size": 497987,
+   "sha": "d4fd796f2572e69cf96ad849eb854c91d83d216165f5a3c46daa7aeb875a61ef",
+   "size": 498347,
    "old": [
     "712ad069",
     "f6394c29",
@@ -21,7 +21,8 @@
     "471af374",
     "80b166ba",
     "59328a68",
-    "250aa7c2"
+    "250aa7c2",
+    "e6c30bd9"
    ]
   },
   {

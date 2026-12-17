@@ -67,7 +67,7 @@ try { if (-not ('TmnNs.TmnAumid' -as [type])) { Add-Type -Namespace TmnNs -Name 
 try { $icoF = @((Join-Path $Root 'desktop\tmn.ico'), (Join-Path $Root 'tmn.ico'), (Join-Path (Split-Path $Root) 'desktop\tmn.ico')) | Where-Object { Test-Path $_ } | Select-Object -First 1; if ($icoF) { $script:TmnIco = New-Object Drawing.Icon($icoF); [Windows.Forms.Form].GetField('defaultIcon', [Reflection.BindingFlags]'NonPublic,Static').SetValue($null, $script:TmnIco) } } catch {}   # bo bieu tuong linh kien tu ve (kieu A)
 $Smart   = Join-Path $LibDir 'smartctl.exe'
 $Version = '2.3.3'
-$Build = 'b1205-1300'   # ghi cung khi dong goi
+$Build = 'b1205-1300'; try { $tmnBanF = Join-Path $Root 'build.txt'; if (Test-Path -LiteralPath $tmnBanF) { $tmnBanD = "$(@(Get-Content -LiteralPath $tmnBanF -ErrorAction Stop | Where-Object { "$_".Trim() })[0])".Trim() -replace '^build=', ''; if ($tmnBanD -match '^[A-Za-z0-9][A-Za-z0-9\.-]{3,29}$') { $Build = $tmnBanD } } } catch {}   # so ban: doc build.txt cua bo cap nhat, khong co thi giu so ghi cung
 # chay trong WinPE (TMN Boot): tu quet ngay khi mo, bo qua kiem tra ban moi (PE thuong khong co mang)
 $script:InPE = (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\MiniNT') -or [bool]$env:LPCHECK_PE
 # 01/12 (sep): trong USB boot chi cho 1 ban app chay; mo lan 2 (bam bieu tuong khi app da mo) thi dua cua so dang co len truoc
