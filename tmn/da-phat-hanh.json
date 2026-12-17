@@ -110,5 +110,9 @@
  ],
  "tools/mo-rong/52-test-quat.ps1": [
   "f627be25"
+ ],
+ "lib/cai-phan-mem.ps1": [
+  "15fce8b3",
+  "f5a65393"
  ]
 }

@@ -1,6 +1,6 @@
 {
- "build": "c1216-1550",
- "seq": 202612161550,
+ "build": "c1217-0853",
+ "seq": 202612170853,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -49,6 +49,14 @@
    "old": [
     "5efddc2c",
     "2928b7d1"
+   ]
+  },
+  {
+   "p": "lib/cai-phan-mem.ps1",
+   "sha": "f5a653931b72a8d2bed8d9ad1e37b2d591890a582a526ef3e3fd100287490708",
+   "size": 14957,
+   "old": [
+    "15fce8b3"
    ]
   },
   {
