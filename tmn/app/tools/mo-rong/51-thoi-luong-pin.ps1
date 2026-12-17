@@ -38,7 +38,7 @@ function TLP-Doc {
 function TLP-Gio([double]$tlpH) { if ($tlpH -le 0) { return '?' }; "{0} giờ {1:00} phút" -f [math]::Floor($tlpH), [math]::Floor(($tlpH % 1) * 60) }
 function TLP-Xong([string]$tlpLyDo) {
   try { $script:tlpTm.Stop() } catch {}; [TmnTai]::Dung = $true; try { [TmnTai]::GiuSang($false) } catch {}
-  $script:tlpChay = $false; $script:tlpBd.Text = 'Bắt đầu đo'; foreach ($tlpC in @($script:tlpR1, $script:tlpR2, $script:tlpR3, $script:tlpCt)) { $tlpC.Enabled = $true }
+  $script:tlpChay = $false; try { $script:tlpDhL.ForeColor = [Drawing.Color]::White; $script:tlpDhN.Text = 'đã dừng' } catch {}; $script:tlpBd.Text = 'Bắt đầu đo'; foreach ($tlpC in @($script:tlpR1, $script:tlpR2, $script:tlpR3, $script:tlpCt)) { $tlpC.Enabled = $true }
   $tlpPhut = 0.0; if ($script:tlpT0) { $tlpPhut = ((Get-Date) - $script:tlpT0).TotalMinutes }
   $tlpB = $null; try { $tlpB = TLP-Doc } catch {}
   $tlpDung = 0; if ($tlpB -and $script:tlpCon0) { $tlpDung = [long]$script:tlpCon0 - [long]$tlpB.con }
@@ -75,7 +75,7 @@ function TLP-BatDau {
   $tlpNhan = [math]::Max(1, [Environment]::ProcessorCount)
   if ($script:tlpMuc -eq 'Nặng') { [TmnTai]::BatDau($tlpNhan, 100) } elseif ($script:tlpMuc -eq 'Vừa') { [TmnTai]::BatDau([math]::Max(1, [int]($tlpNhan / 2)), 50) } else { [TmnTai]::BatDau(1, 10) }
   [TmnTai]::GiuSang($true)
-  $script:tlpChay = $true; $script:tlpT0 = $null; $script:tlpCon0 = $null; $script:tlpHong = 0
+  try { $script:tlpDhL.Text = '00:00:00'; $script:tlpDhN.Text = 'thời gian đã đo' } catch {}; $script:tlpChay = $true; $script:tlpT0 = $null; $script:tlpCon0 = $null; $script:tlpHong = 0
   $script:tlpBd.Text = 'Dừng'; foreach ($tlpC in @($script:tlpR1, $script:tlpR2, $script:tlpR3, $script:tlpCt)) { $tlpC.Enabled = $false }
   $script:tlpTt.Text = $(if ($tlpB.sac) { 'ĐANG CẮM SẠC: rút sạc ra thì app mới bắt đầu tính.' } else { 'Bắt đầu đo...' })
   Write-AppLog "thoi luong pin: bat dau | muc $($script:tlpMuc) | han $($script:tlpHan) phut | $tlpNhan nhan"
@@ -85,7 +85,7 @@ function TLP-Mo {
   TLP-Nap
   if (-not $script:tlpKq) { $script:tlpKq = @{} }; $script:tlpChay = $false
   $script:tlpF = New-Object Windows.Forms.Form; $script:tlpF.Text = 'Test thời lượng pin'; $script:tlpF.StartPosition = 'CenterParent'; $script:tlpF.FormBorderStyle = 'FixedDialog'; $script:tlpF.MaximizeBox = $false; $script:tlpF.MinimizeBox = $false
-  $script:tlpF.BackColor = [Drawing.Color]::White; $script:tlpF.ForeColor = [Drawing.Color]::FromArgb(27, 31, 36); $script:tlpF.Font = New-Object Drawing.Font('Segoe UI', 9.5); $script:tlpF.ClientSize = New-Object Drawing.Size(640, 400)
+  $script:tlpF.BackColor = [Drawing.Color]::White; $script:tlpF.ForeColor = [Drawing.Color]::FromArgb(27, 31, 36); $script:tlpF.Font = New-Object Drawing.Font('Segoe UI', 9.5); $script:tlpF.ClientSize = New-Object Drawing.Size(640, 476)
   $tlpL = New-Object Windows.Forms.Label; $tlpL.SetBounds(16, 12, 608, 40); $tlpL.Text = 'Rút sạc, chọn mức tải và thời gian đo. App tự tạo tải, giữ màn hình sáng, đo pin tụt thật rồi tính số giờ dùng khi sạc đầy. Để nguyên độ sáng màn hình như khách dùng.'; $script:tlpF.Controls.Add($tlpL)
   $script:tlpR1 = New-Object Windows.Forms.RadioButton; $script:tlpR1.Text = 'Nhẹ: văn phòng, đọc web (CPU gần như nghỉ)'; $script:tlpR1.SetBounds(16, 60, 600, 24)
   $script:tlpR2 = New-Object Windows.Forms.RadioButton; $script:tlpR2.Text = 'Vừa: xem phim, học online (CPU khoảng 25%)'; $script:tlpR2.SetBounds(16, 86, 600, 24); $script:tlpR2.Checked = $true
@@ -94,18 +94,24 @@ function TLP-Mo {
   $script:tlpCt = New-Object Windows.Forms.ComboBox; $script:tlpCt.DropDownStyle = 'DropDownList'; $script:tlpCt.SetBounds(120, 144, 260, 24)
   [void]$script:tlpCt.Items.AddRange(@('5 phút (nhanh, sai số lớn)', '10 phút', '20 phút', '30 phút (nên dùng)', '60 phút', 'Xả tới khi pin còn 8% (đo thật nhất)')); $script:tlpCt.SelectedIndex = 1
   $script:tlpBd = New-Object Windows.Forms.Button; $script:tlpBd.Text = 'Bắt đầu đo'; $script:tlpBd.FlatStyle = 'Flat'; $script:tlpBd.FlatAppearance.BorderSize = 0; $script:tlpBd.BackColor = [Drawing.Color]::FromArgb(31, 95, 191); $script:tlpBd.ForeColor = [Drawing.Color]::White; $script:tlpBd.SetBounds(400, 140, 130, 32)
-  $script:tlpTt = New-Object Windows.Forms.Label; $script:tlpTt.SetBounds(16, 188, 608, 44); $script:tlpTt.ForeColor = [Drawing.Color]::FromArgb(31, 95, 191); $script:tlpTt.Text = 'Chưa đo.'
-  $tlpL3 = New-Object Windows.Forms.Label; $tlpL3.Text = 'KẾT QUẢ 3 MỨC'; $tlpL3.Font = New-Object Drawing.Font('Segoe UI', 7.5); $tlpL3.ForeColor = [Drawing.Color]::FromArgb(106, 114, 125); $tlpL3.SetBounds(16, 240, 300, 16)
-  $script:tlpLk = New-Object Windows.Forms.Label; $script:tlpLk.SetBounds(16, 260, 608, 84); $script:tlpLk.BackColor = [Drawing.Color]::FromArgb(246, 247, 249); $script:tlpLk.Padding = '8,6,8,6'
+  # 17/12 (sep 09:26: "hien dang dong ho dem gio"): dong ho so to dem thoi gian da do, moi giay nhay 1 lan
+  $script:tlpDhL = New-Object Windows.Forms.Label; $script:tlpDhL.SetBounds(16, 182, 608, 64); $script:tlpDhL.TextAlign = 'MiddleCenter'; $script:tlpDhL.Font = New-Object Drawing.Font('Consolas', 34, [Drawing.FontStyle]::Bold); $script:tlpDhL.BackColor = [Drawing.Color]::FromArgb(17, 24, 39); $script:tlpDhL.ForeColor = [Drawing.Color]::FromArgb(160, 170, 185); $script:tlpDhL.Text = '00:00:00'
+  $script:tlpDhN = New-Object Windows.Forms.Label; $script:tlpDhN.SetBounds(16, 246, 608, 20); $script:tlpDhN.TextAlign = 'MiddleCenter'; $script:tlpDhN.BackColor = [Drawing.Color]::FromArgb(17, 24, 39); $script:tlpDhN.ForeColor = [Drawing.Color]::FromArgb(160, 170, 185); $script:tlpDhN.Font = New-Object Drawing.Font('Segoe UI', 8.5); $script:tlpDhN.Text = 'thời gian đã đo'
+  $script:tlpTt = New-Object Windows.Forms.Label; $script:tlpTt.SetBounds(16, 272, 608, 44); $script:tlpTt.ForeColor = [Drawing.Color]::FromArgb(31, 95, 191); $script:tlpTt.Text = 'Chưa đo.'
+  $tlpL3 = New-Object Windows.Forms.Label; $tlpL3.Text = 'KẾT QUẢ 3 MỨC'; $tlpL3.Font = New-Object Drawing.Font('Segoe UI', 7.5); $tlpL3.ForeColor = [Drawing.Color]::FromArgb(106, 114, 125); $tlpL3.SetBounds(16, 320, 300, 16)
+  $script:tlpLk = New-Object Windows.Forms.Label; $script:tlpLk.SetBounds(16, 340, 608, 84); $script:tlpLk.BackColor = [Drawing.Color]::FromArgb(246, 247, 249); $script:tlpLk.Padding = '8,6,8,6'
   $script:tlpLk.Text = (@('Nhẹ', 'Vừa', 'Nặng') | ForEach-Object { if ($script:tlpKq[$_]) { $script:tlpKq[$_] } else { "$($_): chưa đo" } }) -join "`r`n"
-  $tlpDg = New-Object Windows.Forms.Button; $tlpDg.Text = 'Đóng'; $tlpDg.FlatStyle = 'Flat'; $tlpDg.SetBounds(534, 356, 90, 32)
-  $script:tlpF.Controls.AddRange(@($script:tlpR1, $script:tlpR2, $script:tlpR3, $tlpL2, $script:tlpCt, $script:tlpBd, $script:tlpTt, $tlpL3, $script:tlpLk, $tlpDg))
+  $tlpDg = New-Object Windows.Forms.Button; $tlpDg.Text = 'Đóng'; $tlpDg.FlatStyle = 'Flat'; $tlpDg.SetBounds(534, 434, 90, 32)
+  $script:tlpF.Controls.AddRange(@($script:tlpR1, $script:tlpR2, $script:tlpR3, $tlpL2, $script:tlpCt, $script:tlpBd, $script:tlpDhL, $script:tlpDhN, $script:tlpTt, $tlpL3, $script:tlpLk, $tlpDg))
   $script:tlpTm = New-Object Windows.Forms.Timer; $script:tlpTm.Interval = 5000
   $script:tlpTm.Add_Tick({ try { TLP-Nhip } catch { try { Write-AppLog "loi thoi luong pin: nhip: $($_.Exception.Message)" } catch {} } })
+  $script:tlpDh = New-Object Windows.Forms.Timer; $script:tlpDh.Interval = 1000
+  $script:tlpDh.Add_Tick({ try { if ($script:tlpChay) { if ($script:tlpT0) { $tlpTs = (Get-Date) - $script:tlpT0; $script:tlpDhL.ForeColor = [Drawing.Color]::FromArgb(74, 222, 128); $script:tlpDhL.Text = '{0:00}:{1:00}:{2:00}' -f [math]::Floor($tlpTs.TotalHours), $tlpTs.Minutes, $tlpTs.Seconds; $script:tlpDhN.Text = $(if ($script:tlpHan) { $tlpCl = [math]::Max(0, [int]($script:tlpHan * 60 - $tlpTs.TotalSeconds)); 'thời gian đã đo · còn {0:00}:{1:00}' -f [math]::Floor($tlpCl / 60), ($tlpCl % 60) } else { 'thời gian đã đo · chạy tới khi pin còn 8%' }) } else { $script:tlpDhL.ForeColor = [Drawing.Color]::FromArgb(250, 204, 21); $script:tlpDhL.Text = '00:00:00'; $script:tlpDhN.Text = 'chờ rút sạc' } } } catch {} })
+  $script:tlpDh.Start()
   $script:tlpBd.Add_Click({ try { TLP-BatDau } catch { Write-AppLog "loi thoi luong pin: $($_.Exception.Message)"; try { [TmnTai]::Dung = $true; [TmnTai]::GiuSang($false) } catch {}; Msg "Chưa đo được: $($_.Exception.Message)" } })
   $tlpDg.Add_Click({ $script:tlpF.Close() })
   $script:tlpF.Add_FormClosing({ param($tlpS, $tlpE) try { if ($script:tlpChay) { if ([TmnBox]::Show('Đang đo pin. Dừng và đóng?', 'Test thời lượng pin', 'YesNo', 'Warning') -ne 'Yes') { $tlpE.Cancel = $true; return }; TLP-Xong 'Thợ đóng màn.' } } catch {} })
-  try { [void]$script:tlpF.ShowDialog($form) } finally { try { $script:tlpTm.Stop(); $script:tlpTm.Dispose() } catch {}; try { [TmnTai]::Dung = $true; [TmnTai]::GiuSang($false) } catch {}; $script:tlpF.Dispose() }
+  try { [void]$script:tlpF.ShowDialog($form) } finally { try { $script:tlpDh.Stop(); $script:tlpDh.Dispose() } catch {}; try { $script:tlpTm.Stop(); $script:tlpTm.Dispose() } catch {}; try { [TmnTai]::Dung = $true; [TmnTai]::GiuSang($false) } catch {}; $script:tlpF.Dispose() }
 }
 try {
   # v3 (sep 15/12 11:38): KHONG dat nut o hang tren; them 1 dong vao trang Test sau, ngay duoi dong Do pin.
