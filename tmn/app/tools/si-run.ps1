@@ -160,14 +160,48 @@ if ($S.sp -and -not $env:TMN_TEST_NOWATCH) {
   # (loi thi thu lai toi da 3 lan, cach 5 giay). Setup thoat ma chua ghi thi ghi 1 lan nhu cu.
   function Test-EspXong { try { foreach ($pe in @(Get-Partition -DiskNumber ([int]$J.disk) -ErrorAction Stop | Where-Object { "$($_.GptType)" -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })) { foreach ($ap in @($pe.AccessPaths)) { if ("$ap") { $gk = "$ap".TrimEnd('\') + '\EFI\Microsoft\Boot'; if ((Test-Path -LiteralPath "$gk\bootmgfw.efi") -and (Test-Path -LiteralPath "$gk\BCD")) { $bcdF = Get-Item -LiteralPath "$gk\BCD" -Force -ErrorAction Stop; if ($bcdF.LastWriteTime -ge $canhTu) { return $true } } } } } } catch {}; return $false }
   $canhTu = (Get-Date).AddSeconds(-5); $espLuc = $null; $thuDat = 0
+  # 18/12 (UT-23, sep 15/12 09:07: cua so Setup bao huy khong tat duoc, che man): trong luc Setup chay co 1 nut nho o goc duoi phai.
+  # Tho bam -> hoi 1 lan -> dong Setup -> bao tieng Viet, ve app hoac khoi dong lai. Thay Setup hien chu bao loi thi nut tu doi thanh bang lon hon (khong tu dong Setup).
+  $sdgHuy = $false; $sdgF = $null; $sdgB = $null; $sdgLoi = $false; $sdgDem = 0
+  function SDG-Hoi([string]$chu, [string[]]$nut) { $kq = $nut[-1]; try { $h = New-Object Windows.Forms.Form; $h.Text = 'Cài Windows'; $h.FormBorderStyle = 'FixedDialog'; $h.MaximizeBox = $false; $h.MinimizeBox = $false; $h.ControlBox = $false; $h.StartPosition = 'CenterScreen'; $h.TopMost = $true; $h.ShowInTaskbar = $false; $h.Font = New-Object Drawing.Font('Segoe UI', 10); $h.AutoSize = $true; $h.AutoSizeMode = 'GrowAndShrink'; $h.Padding = New-Object Windows.Forms.Padding(16)
+      $p = New-Object Windows.Forms.FlowLayoutPanel; $p.FlowDirection = 'TopDown'; $p.WrapContents = $false; $p.AutoSize = $true; $p.AutoSizeMode = 'GrowAndShrink'; $h.Controls.Add($p)
+      $l = New-Object Windows.Forms.Label; $l.AutoSize = $true; $l.MaximumSize = New-Object Drawing.Size(([int][math]::Min([double]520, [double]([Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Width - 80))), 0); $l.Text = $chu; $l.Margin = New-Object Windows.Forms.Padding(0, 0, 0, 14); $p.Controls.Add($l)
+      $q = New-Object Windows.Forms.FlowLayoutPanel; $q.FlowDirection = 'LeftToRight'; $q.WrapContents = $false; $q.AutoSize = $true; $q.AutoSizeMode = 'GrowAndShrink'; $p.Controls.Add($q)
+      $sdgTag = @{ v = $nut[-1] }; foreach ($n1 in $nut) { $bn = New-Object Windows.Forms.Button; $bn.Text = $n1; $bn.AutoSize = $true; $bn.AutoSizeMode = 'GrowAndShrink'; $bn.Padding = New-Object Windows.Forms.Padding(10, 4, 10, 4); $bn.Margin = New-Object Windows.Forms.Padding(0, 0, 10, 0); $bn.Tag = $sdgTag; $bn.Add_Click({ $this.Tag.v = $this.Text; $this.FindForm().Close() }); $q.Controls.Add($bn) }
+      $h.Add_Shown({ try { $this.Activate() } catch {} }); $h.Add_Deactivate({ try { $this.TopMost = $true } catch {} }); [void]$h.ShowDialog(); $kq = $sdgTag.v; $h.Dispose() } catch { CW "loi hop hoi dong Setup: $($_.Exception.Message)" }; return $kq }
+  function SDG-Dat { try { if (-not $sdgF) { return }; $wa = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; $sdgF.Location = New-Object Drawing.Point(([int]($wa.Right - $sdgF.Width - 8)), ([int]($wa.Bottom - $sdgF.Height - 8))) } catch {} }
+  try { Add-Type -Namespace TmnSdg -Name W -MemberDefinition @'
+public delegate bool EP(System.IntPtr h, System.IntPtr l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool EnumWindows(EP f, System.IntPtr l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool EnumChildWindows(System.IntPtr p, EP f, System.IntPtr l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint p);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern int GetWindowText(System.IntPtr h, System.Text.StringBuilder s, int n);
+public static string Chu(uint[] pids) { var sb = new System.Text.StringBuilder();
+  EP con = (h, l) => { if (IsWindowVisible(h)) { var t = new System.Text.StringBuilder(600); GetWindowText(h, t, 600); if (t.Length > 0) sb.Append(t).Append('\n'); } return true; };
+  EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (System.Array.IndexOf(pids, p) >= 0 && IsWindowVisible(h)) { con(h, l); EnumChildWindows(h, con, System.IntPtr.Zero); } return true; }, System.IntPtr.Zero);
+  return sb.ToString(); }
+'@ -ErrorAction Stop } catch { CW "khong nap duoc bo do chu cua so Setup (van co nut dong tay): $($_.Exception.Message)" }
+  try { $sdgF = New-Object Windows.Forms.Form; $sdgF.FormBorderStyle = 'None'; $sdgF.ShowInTaskbar = $false; $sdgF.TopMost = $true; $sdgF.StartPosition = 'Manual'; $sdgF.AutoSize = $true; $sdgF.AutoSizeMode = 'GrowAndShrink'; $sdgF.BackColor = [Drawing.Color]::FromArgb(45, 45, 48)
+    $sdgB = New-Object Windows.Forms.Button; $sdgB.FlatStyle = 'Flat'; $sdgB.FlatAppearance.BorderColor = [Drawing.Color]::FromArgb(110, 110, 115); $sdgB.BackColor = [Drawing.Color]::FromArgb(45, 45, 48); $sdgB.ForeColor = [Drawing.Color]::White; $sdgB.Font = New-Object Drawing.Font('Segoe UI', 9); $sdgB.AutoSize = $true; $sdgB.AutoSizeMode = 'GrowAndShrink'; $sdgB.Padding = New-Object Windows.Forms.Padding(8, 3, 8, 3); $sdgB.Margin = New-Object Windows.Forms.Padding(0); $sdgB.Text = 'TMN · Bộ cài lỗi hoặc đứng? Bấm đây'; $sdgF.Controls.Add($sdgB)
+    $sdgB.Add_Click({ try { if ((SDG-Hoi "Đóng bộ cài Windows đang chạy?`n`nChỉ đóng khi bộ cài báo lỗi hoặc đứng yên. Máy đang cài dở sẽ phải cài lại từ đầu." @('Đóng bộ cài', 'Không, để cài tiếp')) -eq 'Đóng bộ cài') { $script:sdgHuy = $true; CW 'UT-23: tho bam dong bo cai Windows'; Get-Process -Name SetupHost, setup -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } } catch { CW "loi nut dong Setup: $($_.Exception.Message)" } })
+    $sdgF.Add_Shown({ SDG-Dat }); $sdgF.Show(); SDG-Dat; CW 'UT-23: da hien nut dong bo cai o goc man hinh' } catch { CW "khong hien duoc nut dong Setup: $($_.Exception.Message)"; $sdgF = $null }
   while ((Get-Date) -lt $tEnd) {
     $up = @(Get-Process -Name SetupHost, setup -ErrorAction SilentlyContinue)
-    if ($J.uefi -and $setNext -eq 0 -and $thuDat -lt 3) {
+    if ($J.uefi -and $setNext -eq 0 -and $thuDat -lt 3 -and -not $script:sdgHuy) {
       if (-not $espLuc -and (Test-EspXong)) { $espLuc = Get-Date; CW 'Setup da dat file khoi dong len phan vung EFI cua o dich' }
       $denLuc = ($espLuc -and ((Get-Date) - $espLuc).TotalSeconds -ge (6 + 5 * $thuDat)) -or (-not $up.Count)
       if ($denLuc) { $thuDat++; $rs = Set-BootNext; if ($rs) { $setNext++; CW "da dat lan khoi dong ke tiep (1 lan) vao Windows Boot Manager $rs | lan thu $thuDat | $(if ($espLuc) { 'sau khi Setup dat file khoi dong' } else { 'Setup da thoat, chua thay file khoi dong' })" } }
     }
-    if (-not $up.Count) { break }; Start-Sleep 3 }
+    if (-not $up.Count) { break }
+    if ($sdgF) { $sdgDem++
+      if (-not $sdgLoi -and ($sdgDem % 2) -eq 0 -and ('TmnSdg.W' -as [type])) { try { $sdgChu = [TmnSdg.W]::Chu([uint32[]]@($up | ForEach-Object { [uint32]$_.Id }))
+          if ($sdgChu -match '(?i)installation was cancel|installation cannot proceed|could not update the computer|encountered an unexpected error|setup cannot continue') { $sdgLoi = $true; CW "UT-23: Setup dang hien chu bao loi: $((($Matches[0]) -replace '\s+', ' '))"; $sdgB.Font = New-Object Drawing.Font('Segoe UI', 11, [Drawing.FontStyle]::Bold); $sdgB.BackColor = [Drawing.Color]::FromArgb(160, 40, 40); $sdgF.BackColor = $sdgB.BackColor; $sdgB.Text = 'Bộ cài Windows đang báo lỗi · Bấm đây để đóng bộ cài'; SDG-Dat } } catch { CW "loi do chu cua so Setup: $($_.Exception.Message)"; $sdgLoi = $true } }
+      for ($sdgI = 0; $sdgI -lt 30; $sdgI++) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100; if ($script:sdgHuy) { break } }
+      if ($script:sdgHuy) { $sdgHuy = $true; Start-Sleep -Milliseconds 800 } }
+    else { Start-Sleep 3 } }
+  if ($script:sdgHuy) { $sdgHuy = $true }; try { if ($sdgF) { $sdgF.Close(); $sdgF.Dispose(); $sdgF = $null } } catch {}
+  if ($sdgHuy -and $J.uefi -and $setNext -gt 0) { try { $o = & bcdedit /deletevalue '{fwbootmgr}' bootsequence 2>&1; CW "UT-23: bo lan khoi dong ke tiep da dat (vi dong bo cai giua chung): $o" } catch {} }
   # Legacy: Setup co the ghi file khoi dong len o BIOS dau tien (USB). Tra lai USB nhu cu, va dat file khoi dong Windows len chinh o vua cai.
   if (-not $J.uefi -and $S.ub) { try { $bk = 'X:\tmn-usb-boot-bak'; $now2 = (Get-FileHash "$($S.ub)\Boot\BCD").Hash
       if ($now2 -ne $S.ubh) { CW 'Legacy: Setup da sua menu USB de vao Windows -> giu nguyen toi luc dang nhap (cai-app tra lai tu BCD.tmn-bak)' } else { CW 'Legacy: file khoi dong cua USB khong bi doi' }
@@ -178,10 +212,11 @@ if ($S.sp -and -not $env:TMN_TEST_NOWATCH) {
       if ($L -match '[A-Z]') { if ($J.uefi -and (Test-Path "$($L):\EFI\Microsoft\Boot\bootmgfw.efi")) { $sysOk = $true }; if (-not $J.uefi -and (Test-Path "$($L):\bootmgr") -and (Test-Path "$($L):\Boot\BCD")) { $sysOk = $true } } }
     CW "het pha dau Setup: o $($J.disk) $(if ($J.uefi) { 'UEFI' } else { 'Legacy' }) co file khoi dong: $sysOk | dat boot ke tiep: $setNext lan" } catch { CW "kiem o sau cai loi: $($_.Exception.Message)" }
   # Setup dung som (khong tao file khoi dong): chep nhat ky cua bo cai len USB va bao 1 cau, khong im lang quay ve man TMN (13/11, may ao co mang tu dau)
-  if (-not $sysOk) { try { $ld = Join-Path $tmn ('logs\setup-dung-som-' + (Get-Date).ToString('MMdd-HHmmss')); New-Item -ItemType Directory -Force $ld | Out-Null
+  if (-not $sysOk) { try { $ld = Join-Path (Split-Path -Parent $J.tools) ('logs\setup-dung-som-' + (Get-Date).ToString('MMdd-HHmmss')); New-Item -ItemType Directory -Force $ld | Out-Null
       foreach ($pf in @('X:\$WINDOWS.~BT\Sources\Panther\setupact.log', 'X:\$WINDOWS.~BT\Sources\Panther\setuperr.log', 'X:\Windows\Panther\setupact.log', 'X:\Windows\Panther\setuperr.log', 'X:\Windows\Panther\UnattendGC\setupact.log')) { if (Test-Path -LiteralPath $pf) { Copy-Item -LiteralPath $pf (Join-Path $ld (($pf -replace '[:\\$~]', '_').Trim('_'))) -Force } }
       foreach ($dl in [char[]](67..90)) { $pb = "$($dl):\`$WINDOWS.~BT\Sources\Panther"; if (Test-Path -LiteralPath $pb) { Copy-Item -LiteralPath "$pb\setupact.log", "$pb\setuperr.log" $ld -Force -ErrorAction SilentlyContinue } }
       $er = @(Get-ChildItem $ld -Filter '*setuperr*' -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 5 }) | Select-Object -Last 5; CW "SETUP DUNG SOM, nhat ky: $ld | $($er -join ' / ')"
-      [void][Windows.Forms.MessageBox]::Show("Bộ cài Windows dừng sớm, máy chưa được cài.`nBấm Cài Win lại; vẫn dừng thì rút dây mạng rồi thử. Nhật ký đã lưu trên USB.", 'Cài Windows') } catch { CW "chep nhat ky Setup loi: $($_.Exception.Message)" } }
+      if (-not $sdgHuy) { [void][Windows.Forms.MessageBox]::Show("Bộ cài Windows dừng sớm, máy chưa được cài.`nBấm Cài Win lại; vẫn dừng thì rút dây mạng rồi thử. Nhật ký đã lưu trên USB.", 'Cài Windows') } } catch { CW "chep nhat ky Setup loi: $($_.Exception.Message)" } }
+  if ($sdgHuy) { try { if ((SDG-Hoi "Đã đóng bộ cài Windows. Máy CHƯA cài xong.`n`nMuốn cài lại: về app rồi bấm Cài Windows. Nhật ký bộ cài đã lưu trên USB (nếu có)." @('Khởi động lại máy', 'Về app TMN')) -eq 'Khởi động lại máy') { CW 'UT-23: tho chon khoi dong lai sau khi dong bo cai'; & wpeutil reboot } } catch { CW "loi hop bao sau khi dong Setup: $($_.Exception.Message)" } }
 }
 CW 'tien trinh cai rieng ket thuc'
