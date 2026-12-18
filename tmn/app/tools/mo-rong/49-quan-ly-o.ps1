@@ -79,7 +79,8 @@ function QLO-VeLai {
   QLO-XemTruoc
   $script:qloLv.BeginUpdate(); $script:qloLv.Items.Clear()
   foreach ($qloO in $script:qloXem) {
-    $qloI = New-Object Windows.Forms.ListViewItem("Ổ $($qloO.n)   $($qloO.model) · $($qloO.bus) · $($qloO.kieu) · $(QLO-Co $qloO.size)$(if ($qloO.chiDoc) { ' · KHOÁ GHI' } elseif ($qloO.khoe -and $qloO.khoe -ne 'Healthy') { ' · SỨC KHOẺ KÉM' } else { '' })")
+    $qloI = New-Object Windows.Forms.ListViewItem("Ổ $($qloO.n)   $($qloO.model)$(if ($qloO.chiDoc) { ' · KHOÁ GHI' } elseif ($qloO.khoe -and $qloO.khoe -ne 'Healthy') { ' · SỨC KHOẺ KÉM' } else { '' })")
+    [void]$qloI.SubItems.Add((QLO-Co $qloO.size)); [void]$qloI.SubItems.Add(''); [void]$qloI.SubItems.Add(''); [void]$qloI.SubItems.Add("$($qloO.kieu)"); [void]$qloI.SubItems.Add("$($qloO.bus)")   # 18/12: tach cot, man 1024x768 khong con cat dong ten o
     $qloI.Font = $script:qloFd; $qloI.BackColor = QLO-Mau 246 247 249; $qloI.Tag = @{ o = $qloO.n; off = [long]-1 }
     [void]$script:qloLv.Items.Add($qloI)
     foreach ($qloP in $qloO.pv) {
@@ -113,14 +114,14 @@ function QLO-Ve($qloG) {
   $qloSf = New-Object Drawing.StringFormat; $qloSf.FormatFlags = 'NoWrap'; $qloSf.Trimming = 'EllipsisCharacter'
   try {
     foreach ($qloO in $script:qloXem) {
-      $qloR0 = New-Object Drawing.Rectangle(8, $qloY, 118, 56)
+      $qloR0 = New-Object Drawing.Rectangle(8, $qloY, 132, 56)
       $qloG.FillRectangle([Drawing.Brushes]::White, $qloR0); $qloG.DrawRectangle($qloVien, $qloR0)
       if ($script:qloChon -and $script:qloChon.o -eq $qloO.n) { $qloG.FillRectangle($qloXanh.Brush, 8, $qloY, 3, 57) }
-      $qloG.DrawString("Ổ $($qloO.n)", $qloFb, $qloChu, 18, $qloY + 8); $qloG.DrawString("$($qloO.kieu) · $(QLO-Co $qloO.size)", $qloFn, $qloMo, 18, $qloY + 28)
+      $qloG.DrawString("Ổ $($qloO.n)", $qloFb, $qloChu, (New-Object Drawing.RectangleF(16, ($qloY + 8), 122, 18)), $qloSf); $qloG.DrawString("$($qloO.kieu) · $(QLO-Co $qloO.size)", $qloFn, $qloMo, (New-Object Drawing.RectangleF(16, ($qloY + 28), 122, 18)), $qloSf)
       [void]$script:qloO2.Add(@{ r = $qloR0; o = $qloO.n; off = [long]-1 })
-      $qloX = 134; $qloRong = $qloW - $qloX - 10; $qloSoP = @($qloO.pv).Count
+      $qloX = 148; $qloRong = $qloW - $qloX - 10; $qloSoP = @($qloO.pv).Count
       if ($qloSoP -eq 0) { $qloG.DrawRectangle($qloVien, $qloX, $qloY, $qloRong, 56); $qloG.DrawString('Ổ trống', $qloFn, $qloMo, $qloX + 10, $qloY + 18) }
-      $qloToi = [math]::Min(46, [int]($qloRong / [math]::Max(1, $qloSoP))); $qloDu = $qloRong - $qloToi * $qloSoP; $qloTong = 0.0; foreach ($qloP in $qloO.pv) { $qloTong += [double]$qloP.size }
+      $qloToi = [math]::Min(66, [int]($qloRong / [math]::Max(1, $qloSoP))); $qloDu = $qloRong - $qloToi * $qloSoP; $qloTong = 0.0; foreach ($qloP in $qloO.pv) { $qloTong += [double]$qloP.size }
       $qloDem = 0
       foreach ($qloP in $qloO.pv) {
         $qloDem++
@@ -133,9 +134,12 @@ function QLO-Ve($qloG) {
         if (-not $qloP.gap -and $qloP.dung -gt 0 -and $qloP.size -gt 0) { $qloBd = New-Object Drawing.SolidBrush((QLO-Mau 200 211 228)); $qloG.FillRectangle($qloBd, $qloX, $qloY, [int]($qloPw * [math]::Min(1.0, [double]$qloP.dung / [double]$qloP.size)), 56); $qloBd.Dispose() }
         $qloG.DrawRectangle($qloVien, $qloR)
         if ($script:qloChon -and $script:qloChon.o -eq $qloO.n -and $script:qloChon.off -eq $qloP.off) { $qloG.DrawRectangle($qloXanh, $qloX + 1, $qloY + 1, $qloPw - 2, 54) }
-        $qloRt = New-Object Drawing.RectangleF(($qloX + 6), ($qloY + 8), ($qloPw - 8), 18); $qloG.DrawString((QLO-Ten $qloP), $qloFb, $qloChu, $qloRt, $qloSf)
-        $qloRt = New-Object Drawing.RectangleF(($qloX + 6), ($qloY + 28), ($qloPw - 8), 18)
-        $qloG.DrawString(("$(if ($qloP.fs) { "$($qloP.fs) · " } else { '' })$(QLO-Co $qloP.size)$(if ($qloP.cho) { " · $($qloP.cho)" } else { '' })"), $qloFn, $qloMo, $qloRt, $qloSf)
+        # 18/12: o hep (< 100 diem) thi chu nho hon, dong 1 chi chu o hoac loai, dong 2 chi dung luong -> khong con "E..." o man 1024x768
+        if ($qloPw -lt 100) { $qloRt = New-Object Drawing.RectangleF(($qloX + 3), ($qloY + 9), ($qloPw - 4), 16); $qloG.DrawString($(if ($qloP.gap) { 'Trống' } elseif ($qloP.chu) { "$($qloP.chu):" } else { "$($qloP.loai)" }), $script:qloFh, $qloChu, $qloRt, $qloSf)
+          $qloRt = New-Object Drawing.RectangleF(($qloX + 3), ($qloY + 29), ($qloPw - 4), 16); $qloG.DrawString((QLO-Co $qloP.size), $script:qloFh, $qloMo, $qloRt, $qloSf) }
+        else { $qloRt = New-Object Drawing.RectangleF(($qloX + 6), ($qloY + 8), ($qloPw - 8), 18); $qloG.DrawString((QLO-Ten $qloP), $qloFb, $qloChu, $qloRt, $qloSf)
+          $qloRt = New-Object Drawing.RectangleF(($qloX + 6), ($qloY + 28), ($qloPw - 8), 18)
+          $qloG.DrawString(("$(if ($qloP.fs) { "$($qloP.fs) · " } else { '' })$(QLO-Co $qloP.size)$(if ($qloP.cho) { " · $($qloP.cho)" } else { '' })"), $qloFn, $qloMo, $qloRt, $qloSf) }
         [void]$script:qloO2.Add(@{ r = $qloR; o = $qloO.n; off = [long]$qloP.off })
         $qloX += $qloPw
       }
@@ -360,7 +364,7 @@ function QLO-NutTrai([string]$qloChu, [int]$qloY, [bool]$qloDo, [scriptblock]$ql
 }
 function QLO-TieuDe([string]$qloChu, [int]$qloY) { $qloL = New-Object Windows.Forms.Label; $qloL.Text = $qloChu.ToUpper(); $qloL.Font = New-Object Drawing.Font('Segoe UI', 7.5); $qloL.ForeColor = QLO-Mau 106 114 125; $qloL.SetBounds(12, $qloY, 200, 16); $script:qloTrai.Controls.Add($qloL) }
 function QLO-Mo {
-  $script:qloFs = New-Object Drawing.Font('Segoe UI', 9.5); $script:qloFd = New-Object Drawing.Font('Segoe UI', 9.5, [Drawing.FontStyle]::Bold)
+  $script:qloFs = New-Object Drawing.Font('Segoe UI', 9.5); $script:qloFd = New-Object Drawing.Font('Segoe UI', 9.5, [Drawing.FontStyle]::Bold); $script:qloFh = New-Object Drawing.Font('Segoe UI', 8)
   $script:qloCho = New-Object System.Collections.ArrayList; $script:qloChon = $null; $script:qloO2 = New-Object System.Collections.ArrayList
   $script:qloThat = QLO-Doc
   $qloMan = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
@@ -389,7 +393,11 @@ function QLO-Mo {
   QLO-NutTrai 'Đổi chữ ổ, nhãn' 198 $false { try { QLO-DoiTen } catch { Write-AppLog "loi quan ly o: doi ten: $($_.Exception.Message)" } }
   QLO-NutTrai 'Xoá phân vùng' 226 $true { try { QLO-Xoa } catch { Write-AppLog "loi quan ly o: xoa: $($_.Exception.Message)" } }
   $script:qloLc = New-Object Windows.Forms.Label; $script:qloLc.Font = $script:qloFd; $script:qloLc.SetBounds(12, 266, 200, 20); $script:qloTrai.Controls.Add($script:qloLc)
-  $script:qloLb = New-Object Windows.Forms.ListBox; $script:qloLb.BorderStyle = 'None'; $script:qloLb.BackColor = QLO-Mau 246 247 249; $script:qloLb.ForeColor = QLO-Mau 46 125 87; $script:qloLb.HorizontalScrollbar = $true; $script:qloLb.SelectionMode = 'None'
+  $script:qloLb = New-Object Windows.Forms.ListBox; $script:qloLb.BorderStyle = 'None'; $script:qloLb.BackColor = QLO-Mau 246 247 249; $script:qloLb.ForeColor = QLO-Mau 46 125 87; $script:qloLb.HorizontalScrollbar = $false; $script:qloLb.SelectionMode = 'None'
+  # 18/12: moi thao tac cho tu xuong dong trong khung 200 diem (truoc phai keo thanh cuon ngang moi doc het)
+  $script:qloLb.DrawMode = 'OwnerDrawVariable'
+  $script:qloLb.Add_MeasureItem({ param($qloS, $qloE) try { if ($qloE.Index -ge 0) { $qloCao = [int][math]::Ceiling([double]$qloE.Graphics.MeasureString("$($qloS.Items[$qloE.Index])", $qloS.Font, [int]([math]::Max(60, $qloS.ClientSize.Width - 4))).Height) + 4; $qloE.ItemHeight = [int][math]::Min([double]250, [math]::Max([double]18, [double]$qloCao)) } } catch {} })
+  $script:qloLb.Add_DrawItem({ param($qloS, $qloE) try { if ($qloE.Index -ge 0) { $qloBn = New-Object Drawing.SolidBrush($qloS.BackColor); $qloBc = New-Object Drawing.SolidBrush($qloS.ForeColor); try { $qloE.Graphics.FillRectangle($qloBn, $qloE.Bounds); $qloE.Graphics.DrawString("$($qloS.Items[$qloE.Index])", $qloS.Font, $qloBc, (New-Object Drawing.RectangleF(($qloE.Bounds.X + 1), ($qloE.Bounds.Y + 2), ($qloE.Bounds.Width - 3), ($qloE.Bounds.Height - 2)))) } finally { $qloBn.Dispose(); $qloBc.Dispose() } } } catch {} })
   $script:qloLb.SetBounds(12, 288, 200, [math]::Max(40, $qloTh - 288 - 52)); $script:qloTrai.Controls.Add($script:qloLb)
   $script:qloBa = New-Object Windows.Forms.Button; $script:qloBa.Text = '✓ Áp dụng'; $script:qloBa.FlatStyle = 'Flat'; $script:qloBa.FlatAppearance.BorderSize = 0; $script:qloBa.BackColor = QLO-Mau 31 95 191; $script:qloBa.ForeColor = [Drawing.Color]::White; $script:qloBa.Font = $script:qloFd
   $script:qloBa.SetBounds(12, ($qloTh - 44), 100, 34); $script:qloTrai.Controls.Add($script:qloBa); $script:qloBa.Add_Click({ try { QLO-ApDung } catch { Write-AppLog "loi quan ly o: ap dung: $($_.Exception.Message)"; Msg "LỖI khi áp dụng: $($_.Exception.Message)" } })
@@ -415,7 +423,7 @@ function QLO-Mo {
   QLO-VeLai
   if (-not @($script:qloThat).Count) { $script:qloTt.Text = 'KHÔNG THẤY Ổ CỨNG NÀO trong máy (USB boot và ổ cắm ngoài không tính).' }
   Write-AppLog "quan ly o: mo man | $(@($script:qloThat).Count) o | $($qloW)x$($qloH)"
-  try { [void]$script:qloF.ShowDialog($form) } finally { $script:qloF.Dispose(); $script:qloFs.Dispose(); $script:qloFd.Dispose() }
+  try { [void]$script:qloF.ShowDialog($form) } finally { $script:qloF.Dispose(); $script:qloFs.Dispose(); $script:qloFd.Dispose(); $script:qloFh.Dispose() }
 }
 if ($script:InPE) {
   try {
