@@ -39,17 +39,17 @@ if ($script:InPE) {
     $script:tmsO.BackColor = [Drawing.Color]::Black; $script:tmsO.Opacity = 0.02; $script:tmsO.Size = New-Object Drawing.Size(1, 1); $script:tmsO.Location = New-Object Drawing.Point(-200, -200)
     $script:tmsO.Add_MouseUp({ TMS-Hien })
     $script:tmsDaGhi = $false; $script:tmsWin = $false; $script:tmsKhac = $false; $script:tmsDem = 0
-    $script:tmsT = New-Object Windows.Forms.Timer; $script:tmsT.Interval = 120
+    $script:tmsT = New-Object Windows.Forms.Timer; $script:tmsT.Interval = 40
     $script:tmsT.Add_Tick({
         try {
           # phim Windows: nha phim ma khong kem phim khac thi hien menu
-          $tmsDn = (([TmnStart.W]::GetAsyncKeyState(0x5B) -band 0x8000) -ne 0) -or (([TmnStart.W]::GetAsyncKeyState(0x5C) -band 0x8000) -ne 0)
+          $tmsDn = (([TmnStart.W]::GetAsyncKeyState(0x5B) -band 0x8001) -ne 0) -or (([TmnStart.W]::GetAsyncKeyState(0x5C) -band 0x8001) -ne 0)   # 0x0001 = da nhan tu lan hoi truoc (cu go ngan)
           if ($tmsDn) {
             if (-not $script:tmsWin) { $script:tmsWin = $true; $script:tmsKhac = $false }
             foreach ($tmsK in 0x41..0x5A + 0x30..0x39 + @(0x09, 0x0D, 0x20, 0x25, 0x26, 0x27, 0x28)) { if (([TmnStart.W]::GetAsyncKeyState($tmsK) -band 0x8000) -ne 0) { $script:tmsKhac = $true; break } }
           } elseif ($script:tmsWin) { $script:tmsWin = $false; if (-not $script:tmsKhac) { if ($script:tmsM.Visible) { $script:tmsM.Close() } else { TMS-Hien } } }
-          # moi ~2 giay: dat lai o phu len nut Start (thanh tac vu co the hien cham hoac doi cho)
-          $script:tmsDem++; if ($script:tmsDem % 16 -ne 1) { return }
+          # moi ~2 giay (50 nhip x 40 ms): dat lai o phu len nut Start (thanh tac vu co the hien cham hoac doi cho)
+          $script:tmsDem++; if ($script:tmsDem % 50 -ne 1) { return }
           $tmsV = TMS-Vung; if (-not $tmsV) { return }
           if (-not $script:tmsO.Visible) {
             $script:tmsO.Show()
