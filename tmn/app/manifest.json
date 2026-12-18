@@ -1,6 +1,6 @@
 {
- "build": "c1218-1200",
- "seq": 202612181200,
+ "build": "c1218-1341",
+ "seq": 202612181341,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -153,9 +153,11 @@
   },
   {
    "p": "tools/mo-rong/46-bao-loi-o.ps1",
-   "sha": "652d08a55f0d9defb0624e1ea0389235cf4cb54d0dc179c1397b52c5586e80a8",
-   "size": 8632,
-   "old": []
+   "sha": "900726efd6f8bc8160e43ccf82624a02e0b774ca34b3c1f219d32afc7836e815",
+   "size": 9596,
+   "old": [
+    "652d08a5"
+   ]
   },
   {
    "p": "tools/mo-rong/47-sao-luu-win.ps1",

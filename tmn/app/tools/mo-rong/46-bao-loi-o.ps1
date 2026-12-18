@@ -15,6 +15,11 @@ function BLO-Hien($bloDong, $bloCuoi) {
     $script:bloB.Add_Click({ try { $script:bloF.Close() } catch {} })
     $script:bloF.Controls.AddRange(@($script:bloL1, $script:bloL2, $script:bloB))
     $script:bloF.Show()   # khong chan app: tho van bam test khac duoc
+    # 18/12: bang nay hien khi mot hop khac cua app dang mo kieu chan (vd Sao chep o) thi bi Windows khoa theo, khong bam "Da hieu" duoc -> tu mo khoa lai moi 0,7 giay
+    try { if (-not ('TmnBlo.W' -as [type])) { Add-Type -Namespace TmnBlo -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool EnableWindow(System.IntPtr h, bool e); [DllImport("user32.dll")] public static extern bool IsWindowEnabled(System.IntPtr h);' }
+      $script:bloMo = New-Object Windows.Forms.Timer; $script:bloMo.Interval = 700
+      $script:bloMo.Add_Tick({ try { if (-not $script:bloF -or $script:bloF.IsDisposed -or -not $script:bloF.Visible) { $script:bloMo.Stop(); return }; if (-not [TmnBlo.W]::IsWindowEnabled($script:bloF.Handle)) { [void][TmnBlo.W]::EnableWindow($script:bloF.Handle, $true) } } catch {} })
+      $script:bloMo.Start() } catch { try { Write-AppLog "loi o cung: khong dat duoc tu mo khoa bang: $($_.Exception.Message)" } catch {} }
   } catch { try { Write-AppLog "loi bao o cung: hien bang: $($_.Exception.Message)" } catch {} }
 }
 if ($script:InPE) {
