@@ -1,6 +1,6 @@
 {
- "build": "c1217-1046",
- "seq": 202612171046,
+ "build": "c1218-1035",
+ "seq": 202612181035,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -36,12 +36,12 @@
   },
   {
    "p": "capnhat/updater.ps1",
-   "sha": "ce520c2a4f7cb30bb0cd2323871f4851fda3d00cc604ad39c1b929d003d1ceac",
-   "size": 11900,
+   "sha": "48ab6d49c6ba905735206c5970688b5b9ed26208f896a2449d1f76cf5dbe57e0",
+   "size": 12688,
    "old": [
-    "9485c32b"
-   ],
-   "d": "1oWm14lwSA_uUo1jd5LXobbeVnOtHzW6H"
+    "9485c32b",
+    "ce520c2a"
+   ]
   },
   {
    "p": "desktop/tmn-bang-may.ps1",

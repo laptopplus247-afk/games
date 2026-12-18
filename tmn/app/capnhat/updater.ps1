@@ -6,7 +6,8 @@
 param(
   [string]$Root = $(Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)),
   [string]$Base = 'https://laptopplus247-afk.github.io/games/tmn/app/',
-  [switch]$Kiem, [Alias('Rollback')][switch]$QuayLai, [switch]$Im, [switch]$Auto
+  [Alias('Check')][switch]$Kiem, [Alias('Rollback')][switch]$QuayLai, [switch]$Im, [switch]$Auto,
+  [string]$KqFile = ''   # 18/12: app tren Windows goi -Check -KqFile <tep> (kieu updater cu 11/11) -> ghi 1 dong: moi|<ban>, xong|<ban>, khong, mang, loi
 )
 if ($Auto) { $Im = $true }
 if (-not $Im) { try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {} }
@@ -138,4 +139,7 @@ try {
 $kq = Chay
 if ($Auto) { try { Set-Content -LiteralPath (Join-Path $cn 'ket-qua.txt') -Value $kq.msg -Encoding UTF8 } catch {} }
 if (-not $Im -and $kq) { Write-Host ''; Write-Host $kq.msg }
+if ($KqFile) { try { $kqD = $(if (-not $kq) { 'loi' } elseif ($kq.msg -like 'Có bản mới*') { "moi|$($kq.len)" } elseif ($kq.msg -like 'Đã cập nhật lên bản*') { "xong|$($kq.len)" } elseif ($kq.msg -like 'Đang là bản mới nhất*') { 'khong' } elseif ($kq.msg -like 'Không có mạng*') { 'mang' } else { 'loi' })
+    $kqT = Split-Path -Parent $KqFile; if ($kqT -and -not (Test-Path -LiteralPath $kqT)) { New-Item -ItemType Directory $kqT -Force | Out-Null }; Set-Content -LiteralPath $KqFile -Value $kqD -Encoding UTF8 } catch {}
+  if ($kq -and $kq.msg -like 'Đang bận cài*') { exit 3 } }
 $kq
