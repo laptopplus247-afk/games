@@ -24,7 +24,7 @@ function BLO-Hien($bloDong, $bloCuoi) {
 }
 if ($script:InPE) {
   try {
-    $script:bloTT = [hashtable]::Synchronized(@{ dang = ''; kq = @(); soO = 0; xong = $false; loi = '' })
+    $script:bloTT = [hashtable]::Synchronized(@{ dang = ''; kq = @(); soO = 0; xong = $false; loi = ''; bo = @(); boTrong = 0 })
     $script:bloT0 = Get-Date; $script:bloPS = $null; $script:bloBd = $null
     $script:bloGoc = @("$Root", "$PSScriptRoot")
     $script:bloSB = {
@@ -53,11 +53,11 @@ public static class TmnDocO {
         foreach ($p in @($goc) + @("$env:SystemDrive\")) { try { if ("$p" -match '^([A-Za-z]):') { $boot += (Get-Partition -DriveLetter $Matches[1] -ErrorAction Stop).DiskNumber } } catch {} }
         foreach ($l in [char[]](67..90)) { foreach ($d in 'TMN-thu-re11', 'TMN-Boot', 'TMN', 'ventoy\ventoy.json', 'PhoenixPE-UserConfig.au3', 'sources\boot.wim') { try { if (Test-Path -LiteralPath "$($l):\$d") { $boot += (Get-Partition -DriveLetter $l -ErrorAction Stop).DiskNumber; break } } catch {} } }
         try { foreach ($v in @(Get-Volume -ErrorAction Stop | Where-Object { "$($_.FileSystemLabel)" -match '^TMN-(BOOT|DATA|CAM)$' })) { try { $boot += ($v | Get-Partition -ErrorAction Stop).DiskNumber } catch {} } } catch {}
-        $kq = @(); $so = 0
+        $kq = @(); $so = 0; $bo = @(); $boTrong = 0   # ban 4: ghi ly do bo qua tung o de biet vi sao bao 'khong thay o'
         foreach ($o in @(Get-Disk -ErrorAction Stop | Sort-Object Number)) {
-          if ("$($o.FriendlyName)" -match 'Arsenal|ImDisk|RAM ?disk|Virtual Disk') { continue }
-          if ($boot -contains $o.Number) { continue }
-          if ("$($o.BusType)" -in 'USB', 'SD', 'MMC', 'File Backed Virtual', 'Virtual') { continue }
+          if ("$($o.FriendlyName)" -match 'Arsenal|ImDisk|RAM ?disk|Virtual Disk') { $bo += "o $($o.Number) $($o.BusType) ao"; continue }
+          if ($boot -contains $o.Number) { $bo += "o $($o.Number) $($o.BusType) $([math]::Round([double]$o.Size / 1GB)) GB coi la o boot"; if ("$($o.BusType)" -notin 'USB', 'SD', 'MMC', 'File Backed Virtual', 'Virtual') { $boTrong++ }; continue }
+          if ("$($o.BusType)" -in 'USB', 'SD', 'MMC', 'File Backed Virtual', 'Virtual') { $bo += "o $($o.Number) $($o.BusType) o ngoai"; continue }
           $so++; $ten = "$("$($o.FriendlyName)".Trim()) ($([math]::Round([double]$o.Size / 1GB)) GB)"; $tt.dang = $ten; $ly = @()
           if (-not $o.Size) { $ly += 'máy nhận ra ổ nhưng dung lượng báo 0 (ổ chết hoặc lỏng chân cắm)' }
           else {
@@ -72,7 +72,7 @@ public static class TmnDocO {
           }
           if ($ly.Count) { $kq += ("$ten`: " + ($ly -join '; ')) }
         }
-        $tt.soO = $so; $tt.kq = @($kq); $tt.dang = ''
+        $tt.soO = $so; $tt.kq = @($kq); $tt.bo = @($bo); $tt.boTrong = $boTrong; $tt.dang = ''
       } catch { $tt.loi = "$($_.Exception.Message)" }
       $tt.xong = $true
     }
@@ -93,7 +93,7 @@ public static class TmnDocO {
           $bloGiay = [math]::Round(((Get-Date) - $script:bloBd).TotalSeconds)
           if ($script:bloTT.loi) { Write-AppLog "loi bao o cung: $($script:bloTT.loi)" }
           if ($bloKq.Count) { foreach ($bloD in $bloKq) { Write-AppLog "loi o cung: $bloD" }; BLO-Hien $bloKq 'Ổ như thế này thường không định dạng và không cài Windows được. Nên thay ổ hoặc cắm lại ổ rồi thử lại.' }
-          elseif (-not $script:bloTT.loi) { if ($script:bloTT.soO -eq 0) { Write-AppLog "loi o cung: khong thay o nao trong may (thieu driver o, hoac o chet/long) | $bloGiay giay"; BLO-Hien @('KHÔNG THẤY Ổ CỨNG NÀO trong máy.') 'Có thể ổ đã chết hoặc lỏng chân cắm, hoặc bản boot này chưa có driver cho ổ của máy. Chưa thấy ổ thì chưa định dạng và chưa cài Windows được. Thử cắm lại ổ rồi boot lại.' } else { Write-AppLog "o cung doc thu: $($script:bloTT.soO) o, khong thay loi | $bloGiay giay" } }
+          elseif (-not $script:bloTT.loi) { if ($script:bloTT.soO -eq 0 -and [int]$script:bloTT.boTrong -gt 0) { Write-AppLog "o cung doc thu: 0 o duoc doc, co $($script:bloTT.boTrong) o trong may bi coi la o boot nen KHONG bao 'khong thay o' | bo qua: $(@($script:bloTT.bo) -join ' ; ') | $bloGiay giay" } elseif ($script:bloTT.soO -eq 0) { Write-AppLog "loi o cung: khong thay o nao trong may (thieu driver o, hoac o chet/long) | bo qua: $(@($script:bloTT.bo) -join ' ; ') | $bloGiay giay"; BLO-Hien @('KHÔNG THẤY Ổ CỨNG NÀO trong máy.') 'Có thể ổ đã chết hoặc lỏng chân cắm, hoặc bản boot này chưa có driver cho ổ của máy. Chưa thấy ổ thì chưa định dạng và chưa cài Windows được. Thử cắm lại ổ rồi boot lại.' } else { Write-AppLog "o cung doc thu: $($script:bloTT.soO) o, khong thay loi | $bloGiay giay" } }
         } catch { try { $script:bloTm.Stop(); Write-AppLog "loi bao o cung: $($_.Exception.Message)" } catch {} }
       })
     $script:bloTm.Start()
