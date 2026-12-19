@@ -1,6 +1,6 @@
 {
- "build": "c1218-1341",
- "seq": 202612181341,
+ "build": "c1219-0915",
+ "seq": 202612190915,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -153,10 +153,11 @@
   },
   {
    "p": "tools/mo-rong/46-bao-loi-o.ps1",
-   "sha": "900726efd6f8bc8160e43ccf82624a02e0b774ca34b3c1f219d32afc7836e815",
-   "size": 9596,
+   "sha": "2630bcff7848f785c90255c45e0edb7c54d69134c6226e2070a5845774c2abf3",
+   "size": 10348,
    "old": [
-    "652d08a5"
+    "652d08a5",
+    "900726ef"
    ]
   },
   {
@@ -191,6 +192,12 @@
    "p": "tools/mo-rong/52-test-quat.ps1",
    "sha": "f627be25449c863d0b57f03ca1cef0f486da50f50e75e4ec98c5acc9a037801f",
    "size": 20669,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/53-menu-start.ps1",
+   "sha": "84ba3a8c49278ae81443bc2a28f242438955d74c1be0a6a2e449aff59a188c58",
+   "size": 6972,
    "old": []
   },
   {

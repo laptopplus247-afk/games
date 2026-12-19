@@ -88,7 +88,8 @@
  ],
  "tools/mo-rong/46-bao-loi-o.ps1": [
   "652d08a5",
-  "900726ef"
+  "900726ef",
+  "2630bcff"
  ],
  "tools/mo-rong/45-dinh-dang-o.ps1": [
   "f8157494"
@@ -120,5 +121,8 @@
  "lib/cai-phan-mem.ps1": [
   "15fce8b3",
   "f5a65393"
+ ],
+ "tools/mo-rong/53-menu-start.ps1": [
+  "84ba3a8c"
  ]
 }
