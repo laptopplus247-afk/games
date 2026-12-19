@@ -1,6 +1,6 @@
 {
- "build": "c1219-0915",
- "seq": 202612190915,
+ "build": "c1219-1424",
+ "seq": 202612191424,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -198,6 +198,12 @@
    "p": "tools/mo-rong/53-menu-start.ps1",
    "sha": "84ba3a8c49278ae81443bc2a28f242438955d74c1be0a6a2e449aff59a188c58",
    "size": 6972,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/54-cuu-du-lieu-cong-cu.ps1",
+   "sha": "da956f7d743d3d40d527cebd103ba5547bd7fe2963c151a5d8cfdcaed6cfd4d6",
+   "size": 1976,
    "old": []
   },
   {
