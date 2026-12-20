@@ -1,6 +1,6 @@
 {
- "build": "c1219-1424",
- "seq": 202612191424,
+ "build": "c1220-1034",
+ "seq": 202612201034,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -204,6 +204,12 @@
    "p": "tools/mo-rong/54-cuu-du-lieu-cong-cu.ps1",
    "sha": "da956f7d743d3d40d527cebd103ba5547bd7fe2963c151a5d8cfdcaed6cfd4d6",
    "size": 1976,
+   "old": []
+  },
+  {
+   "p": "tools/mo-rong/55-cai-do-legacy.ps1",
+   "sha": "b429c45eb602c250904a039703271331ed5cc8bfce2f4579f00932900f3c891a",
+   "size": 3524,
    "old": []
   },
   {
