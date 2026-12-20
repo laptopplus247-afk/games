@@ -418,5 +418,145 @@
   "e": "Tập thơ viết bằng chữ Hán trong thời gian 1942–1943 gồm 133 bài.",
   "s": "Ngữ văn THPT, Bộ GD&ĐT",
   "d": "2026-12-21"
+ },
+ {
+  "l": 1,
+  "c": "dl",
+  "q": "Cầu Long Biên ở Hà Nội bắc qua con sông nào?",
+  "o": [
+   "Sông Hồng",
+   "Sông Đuống",
+   "Sông Cầu",
+   "Sông Đáy"
+  ],
+  "e": "Cầu Long Biên là cây cầu thép lịch sử bắc qua sông Hồng, hoàn thành đầu thế kỷ XX.",
+  "s": "SGK Lịch sử và Địa lí, Bộ GD&ĐT",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 1,
+  "c": "vh",
+  "q": "Ngày Nhà giáo Việt Nam được tổ chức vào ngày nào hằng năm?",
+  "o": [
+   "20/11",
+   "8/3",
+   "1/6",
+   "10/10"
+  ],
+  "e": "Ngày 20/11 hằng năm là dịp học trò tri ân thầy cô giáo.",
+  "s": "Cổng thông tin Bộ Giáo dục và Đào tạo",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 1,
+  "c": "vh",
+  "q": "Tết Trung thu của người Việt rơi vào ngày nào âm lịch?",
+  "o": [
+   "Rằm tháng 8",
+   "Mùng 1 tháng 1",
+   "Mùng 5 tháng 5",
+   "Rằm tháng Giêng"
+  ],
+  "e": "Rằm tháng 8 là Tết Trung thu, còn gọi là Tết của thiếu nhi, có rước đèn và phá cỗ.",
+  "s": "Phong tục lễ hội Việt Nam",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 1,
+  "c": "ls",
+  "q": "Nhà nước đầu tiên của người Việt cổ, do các vua Hùng đứng đầu, có tên là gì?",
+  "o": [
+   "Văn Lang",
+   "Âu Lạc",
+   "Vạn Xuân",
+   "Đại Cồ Việt"
+  ],
+  "e": "Nước Văn Lang là nhà nước đầu tiên, kinh đô ở Phong Châu; sau đó đến nước Âu Lạc của An Dương Vương.",
+  "s": "SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 1,
+  "c": "vh",
+  "q": "Đại thi hào Nguyễn Du là tác giả của tác phẩm nổi tiếng nào?",
+  "o": [
+   "Truyện Kiều",
+   "Lục Vân Tiên",
+   "Bình Ngô đại cáo",
+   "Chinh phụ ngâm"
+  ],
+  "e": "Nguyễn Du (1765–1820) sáng tác Truyện Kiều, kiệt tác của văn học Việt Nam.",
+  "s": "Ngữ văn THPT, Bộ GD&ĐT",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 2,
+  "c": "vh",
+  "q": "Quần thể di tích Cố đô Huế, di sản đầu tiên của Việt Nam được UNESCO ghi danh di sản thế giới, vào năm nào?",
+  "o": [
+   "1993",
+   "1994",
+   "1999",
+   "2003"
+  ],
+  "e": "Quần thể di tích Huế được ghi danh tháng 12/1993 tại kỳ họp thứ 17 của Ủy ban Di sản thế giới.",
+  "s": "UNESCO (whc.unesco.org, ich.unesco.org)",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 2,
+  "c": "vh",
+  "q": "Khu đền tháp Mỹ Sơn của người Chăm được UNESCO ghi danh di sản văn hóa thế giới vào năm nào?",
+  "o": [
+   "1999",
+   "1993",
+   "2003",
+   "2010"
+  ],
+  "e": "Mỹ Sơn được ghi danh cùng năm với phố cổ Hội An (1999).",
+  "s": "UNESCO (whc.unesco.org, ich.unesco.org)",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 2,
+  "c": "vh",
+  "q": "Nghệ thuật Đờn ca tài tử Nam Bộ được UNESCO ghi danh là di sản văn hóa phi vật thể đại diện của nhân loại vào năm nào?",
+  "o": [
+   "2013",
+   "2009",
+   "2003",
+   "2019"
+  ],
+  "e": "Đờn ca tài tử Nam Bộ được ghi danh tháng 12/2013.",
+  "s": "UNESCO (whc.unesco.org, ich.unesco.org)",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 2,
+  "c": "ls",
+  "q": "Cuộc kháng chiến chống quân Mông Cổ lần thứ nhất của nhà Trần diễn ra vào năm nào?",
+  "o": [
+   "1258",
+   "1285",
+   "1288",
+   "1075"
+  ],
+  "e": "Đầu năm 1258, vua Trần Thái Tông lãnh đạo quân dân phản công ở Đông Bộ Đầu, buộc quân Mông Cổ rút lui.",
+  "s": "SGK Lịch sử THPT, Bộ GD&ĐT",
+  "d": "2026-12-28"
+ },
+ {
+  "l": 2,
+  "c": "dl",
+  "q": "Việt Nam có đường biên giới đất liền với những nước nào?",
+  "o": [
+   "Trung Quốc, Lào, Campuchia",
+   "Trung Quốc, Lào, Thái Lan",
+   "Lào, Campuchia, Thái Lan",
+   "Trung Quốc, Campuchia, Myanmar"
+  ],
+  "e": "Việt Nam giáp Trung Quốc ở phía bắc, Lào và Campuchia ở phía tây.",
+  "s": "SGK Địa lí THPT, Bộ GD&ĐT",
+  "d": "2026-12-28"
  }
 ]

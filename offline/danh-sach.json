@@ -1,5 +1,5 @@
 {
- "phienBan": "2026-12-14",
+ "phienBan": "2026-12-20",
  "game": [
   {
    "id": "be-thong-minh",
@@ -34,8 +34,8 @@
   {
    "id": "trang-nguyen-viet",
    "ten": "Trạng Nguyên Việt (sử, địa)",
-   "sha256": "2f598c4cabbaca08a99091fcdf6a894b8d0b0b4847fe40d5f13292b6f7730725",
-   "bytes": 69488
+   "sha256": "841a4f353dd901f1637f5df244ce7de066af9d9fc866de8e239a78fe48a15472",
+   "bytes": 73165
   }
  ]
 }
