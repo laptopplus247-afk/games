@@ -1,5 +1,5 @@
 {
- "phienBan": "2026-12-20",
+ "phienBan": "2026-12-21",
  "game": [
   {
    "id": "be-thong-minh",
@@ -16,8 +16,8 @@
   {
    "id": "go-phim-viet",
    "ten": "Gõ Phím Việt (luyện gõ, Word)",
-   "sha256": "47eb20788957a29baba5333ef726f6fcdbf1d2e7247a83b6d0cb994fb449a8f9",
-   "bytes": 57188
+   "sha256": "c48926e8b94e85863e26929b727f8e20678ceddf435f0535e2b41541d6e1d23a",
+   "bytes": 58078
   },
   {
    "id": "hieu-may-tinh",
