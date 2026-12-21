@@ -276,5 +276,155 @@
 "w": "Kẻ gian giả thư của lãnh đạo bằng tên miền gần giống để đổi số tài khoản nhận tiền. Chúng cố ý chỉ trả lời qua thư để bạn không gọi xác minh.",
 "tip": "Mọi thay đổi số tài khoản nhận tiền đều phải xác nhận bằng cuộc gọi tới số cũ.",
 "d": "2026-12-14"
+},
+{
+"k": "sms",
+"lv": 1,
+"h": "Số lạ",
+"t": "Vé tàu Tết giá rẻ, còn đúng 3 vé giường nằm. Chuyển cọc 500.000đ vào số tài khoản này để giữ chỗ, hết hạn sau 1 giờ.",
+"s": 1,
+"o": [
+"Bắt chuyển cọc vào tài khoản cá nhân để giữ vé, hạn 1 giờ",
+"Nói còn 3 vé",
+"Nhắc vé giường nằm",
+"Nhắn từ số điện thoại"
+],
+"w": "Vé tàu Tết khan hiếm nên kẻ gian dùng giá rẻ và \"còn ít vé\" để bạn chuyển tiền vội. Vé thật được bán qua kênh chính thức, không bắt cọc vào tài khoản cá nhân.",
+"tip": "Mua vé ở trang, ứng dụng hoặc quầy chính thức, không mua qua tin nhắn lạ.",
+"d": "2026-12-21"
+},
+{
+"k": "sms",
+"lv": 1,
+"h": "Nhà xe Gió Xuân (số bạn đã lưu sau khi đặt vé trong ứng dụng)",
+"t": "Nhà xe Gió Xuân: vé của anh chị đã được xác nhận, xe chạy 6h sáng ngày 30/01 từ bến cũ. Mã vé xem trong ứng dụng, không cần chuyển khoản thêm.",
+"s": 0,
+"w": "Tin khớp với vé bạn vừa đặt trong ứng dụng, chỉ báo giờ chạy và nói rõ không cần chuyển thêm tiền.",
+"tip": "Đối chiếu tin với vé bạn đặt trong ứng dụng.",
+"d": "2026-12-21"
+},
+{
+"k": "chat",
+"lv": 2,
+"h": "Fanpage \"Vé Tàu Nhanh\" nhắn tin cho bạn (có nhiều bình luận khen bên dưới bài)",
+"seg": [
+"Chào bạn, bên mình còn vé tàu Tết giường nằm. ",
+"Bạn chuyển 100% tiền vào tài khoản cá nhân của nhân viên để giữ vé, ",
+"vì nhiều người đang hỏi, chậm là hết."
+],
+"bad": 1,
+"s": 1,
+"w": "Trang bán vé không bắt chuyển trước toàn bộ tiền vào tài khoản cá nhân. Kẻ gian còn tự đăng bình luận khen, rồi giục \"chậm là hết\" để bạn không kịp kiểm tra.",
+"tip": "Tra số tổng đài và địa chỉ trang bán vé trên kênh chính thức trước khi chuyển tiền.",
+"d": "2026-12-21",
+"t": "Chào bạn, bên mình còn vé tàu Tết giường nằm. Bạn chuyển 100% tiền vào tài khoản cá nhân của nhân viên để giữ vé, vì nhiều người đang hỏi, chậm là hết."
+},
+{
+"k": "mail",
+"lv": 2,
+"h": "Từ: no-reply@vitienloi.example\nTiêu đề: Thanh toán thành công",
+"seg": [
+"Bạn vừa thanh toán 450.000đ cho đơn vé xe Gió Xuân trong ứng dụng Ví Tiện Lợi. ",
+"Nếu không phải bạn, hãy khóa ví trong mục Bảo mật của ứng dụng. ",
+"Chúng tôi không bao giờ hỏi mật khẩu hay mã OTP."
+],
+"bad": -1,
+"s": 0,
+"w": "Thư báo giao dịch bạn vừa làm, hướng bạn xử lý ngay trong ứng dụng, không link, không đòi mã và còn nhắc không chia sẻ OTP.",
+"tip": "Nếu bạn không hề thanh toán, mở ứng dụng chính thức để kiểm tra, đừng bấm gì trong thư.",
+"d": "2026-12-21",
+"t": "Bạn vừa thanh toán 450.000đ cho đơn vé xe Gió Xuân trong ứng dụng Ví Tiện Lợi. Nếu không phải bạn, hãy khóa ví trong mục Bảo mật của ứng dụng. Chúng tôi không bao giờ hỏi mật khẩu hay mã OTP."
+},
+{
+"k": "web",
+"lv": 3,
+"h": "Trang đặt vé máy bay giá rẻ (bạn tìm thấy từ quảng cáo)",
+"u": "maybay-giare-tet.example/dat-cho",
+"t": "Mã đặt chỗ của bạn: XK7P2Q. Hành trình Hà Nội - Đà Nẵng đã được giữ thành công.\nChuyển khoản 3.200.000đ vào tài khoản cá nhân bên dưới trong 30 phút để xuất vé.",
+"s": 1,
+"o": [
+"Gửi mã giữ chỗ rồi bắt chuyển khoản vào tài khoản cá nhân trong 30 phút",
+"Có mã đặt chỗ",
+"Có hành trình cụ thể",
+"Có số tiền cụ thể"
+],
+"w": "Mã giữ chỗ có thể là thật trên hệ thống của hãng nhưng đó chưa phải vé đã thanh toán. Kẻ gian dùng nó để bạn tưởng vé đã xuất rồi chuyển tiền cho họ.",
+"tip": "Mua vé trên trang chính thức của hãng, thanh toán qua cổng của hãng.",
+"d": "2026-12-21"
+},
+{
+"k": "chat",
+"lv": 3,
+"h": "Zalo: đại lý vé bạn đã mua nhiều lần (có lịch sử trò chuyện)",
+"t": "Chị ơi vé đã xuất xong, em gửi ảnh vé ở trên. Chị nhớ kiểm tra vé trên trang chính thức bằng mã vé trong ảnh trước ngày đi nhé. Có gì chị nhắn em ạ.",
+"s": 0,
+"w": "Đại lý quen, có lịch sử trò chuyện, không đòi thêm tiền và còn chủ động nhắc bạn tự kiểm tra vé trên trang chính thức.",
+"tip": "Người bán đáng tin sẵn sàng để bạn tự kiểm tra.",
+"d": "2026-12-21"
+},
+{
+"k": "chat",
+"lv": 4,
+"h": "Zalo: người lạ trong nhóm \"Săn vé Tết\"",
+"seg": [
+"Mình có suất vé nội bộ tàu Tết, giá chỉ bằng 60% giá niêm yết. ",
+"Bạn chuyển tiền trước, mình gửi vé điện tử sau khi nhận đủ, ",
+"hôm nay là hạn cuối vì cuối ngày hết suất."
+],
+"bad": 1,
+"s": 1,
+"w": "Vé nội bộ giá rẻ là mồi nhử. Điểm quyết định là bắt chuyển tiền trước khi bạn thấy vé thật. Người bán đáng tin cho bạn kiểm tra vé trước hoặc giao dịch trực tiếp.",
+"tip": "Vé giờ chót, suất nội bộ và giá rẻ bất thường: cứ coi là báo động.",
+"d": "2026-12-21",
+"t": "Mình có suất vé nội bộ tàu Tết, giá chỉ bằng 60% giá niêm yết. Bạn chuyển tiền trước, mình gửi vé điện tử sau khi nhận đủ, hôm nay là hạn cuối vì cuối ngày hết suất."
+},
+{
+"k": "web",
+"lv": 4,
+"h": "Kết quả quảng cáo khi bạn tìm \"tải ứng dụng xác thực\"",
+"u": "tai-ungdung-xacthuc.example/download",
+"t": "Tải ứng dụng xác thực chính thức, miễn phí.\nBấm để tải tệp APK cho Android. Khi cài, hãy cấp quyền đọc tin nhắn và quyền trợ năng để ứng dụng hoạt động.",
+"s": 1,
+"o": [
+"Quảng cáo dẫn tới tệp APK ngoài kho ứng dụng và đòi quyền đọc tin nhắn, trợ năng",
+"Có chữ chính thức và miễn phí",
+"Hướng dẫn cài đặt rõ ràng",
+"Hiện ở đầu kết quả tìm kiếm"
+],
+"w": "Kẻ gian mua quảng cáo để đẩy trang giả lên đầu kết quả tìm kiếm. Quyền đọc tin nhắn và trợ năng cho phép chúng đọc OTP và thao tác thay bạn.",
+"tip": "Chỉ tải ứng dụng từ kho ứng dụng chính thức, kể cả khi trang đứng đầu tìm kiếm.",
+"d": "2026-12-21"
+},
+{
+"k": "sms",
+"lv": 5,
+"h": "Nhà xe Gió Xuân (số bạn đã lưu)",
+"seg": [
+"Nhà xe Gió Xuân: chuyến 6h ngày 30/01 đổi giờ xuất bến sang 7h do thời tiết. ",
+"Vé của anh chị vẫn giữ nguyên, không cần làm gì thêm. ",
+"Cần đổi hoặc hoàn vé, gọi số hotline in trên vé hoặc xem trong ứng dụng."
+],
+"bad": -1,
+"s": 0,
+"w": "Tin báo đổi giờ có lý do rõ ràng, khẳng định vé vẫn giữ nguyên, không link, không đòi tiền và hướng bạn tới số in trên vé.",
+"tip": "Tin có chữ \"đổi\" hay \"hoàn\" chưa chắc là lừa đảo. Hãy xem nó bắt bạn làm gì.",
+"d": "2026-12-21",
+"t": "Nhà xe Gió Xuân: chuyến 6h ngày 30/01 đổi giờ xuất bến sang 7h do thời tiết. Vé của anh chị vẫn giữ nguyên, không cần làm gì thêm. Cần đổi hoặc hoàn vé, gọi số hotline in trên vé hoặc xem trong ứng dụng."
+},
+{
+"k": "call",
+"lv": 5,
+"h": "Số lạ gọi bạn trước chuyến đi",
+"t": "\"Chào anh Hải, em bên nhà xe. Chuyến 30/01 ghế B12 của anh bị trùng, em đổi sang xe khác được. Anh chuyển giúp em phí đổi vé 150.000đ qua mã QR em vừa gửi, của nhân viên em, cho nhanh.\"",
+"s": 1,
+"o": [
+"Biết đúng thông tin chuyến đi nhưng đòi phí đổi vé qua QR của tài khoản cá nhân",
+"Gọi từ số lạ",
+"Gọi bạn bằng anh",
+"Phí chỉ 150.000đ"
+],
+"w": "Thông tin đặt vé có thể bị lộ nên kẻ gian biết đúng ngày đi và số ghế. Biết thông tin không chứng minh họ là nhà xe, và nhà xe thật không thu phí qua QR cá nhân.",
+"tip": "Cúp máy, gọi lại số hotline in trên vé của bạn.",
+"d": "2026-12-21"
 }
 ]
