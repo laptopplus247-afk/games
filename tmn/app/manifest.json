@@ -1,6 +1,6 @@
 {
- "build": "c1220-1034",
- "seq": 202612201034,
+ "build": "c1223-0944",
+ "seq": 202612230944,
  "files": [
   {
    "p": "TestMayNhanh.ps1",
@@ -153,11 +153,12 @@
   },
   {
    "p": "tools/mo-rong/46-bao-loi-o.ps1",
-   "sha": "2630bcff7848f785c90255c45e0edb7c54d69134c6226e2070a5845774c2abf3",
-   "size": 10348,
+   "sha": "910445ea32da6a101e6241f5a781adcfcb78a452bd08ce0753e043b2bfe83836",
+   "size": 11242,
    "old": [
     "652d08a5",
-    "900726ef"
+    "900726ef",
+    "2630bcff"
    ]
   },
   {
